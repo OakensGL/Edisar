@@ -40,6 +40,21 @@
     SD.state = 'levels';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && (shot[1] === 'achievements' || shot[1] === 'achieve')) {
+    SD.game = new SD.AchievementsScreen({ shot: true });
+    SD.state = 'achievements';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && shot[1] === 'daily') {
+    SD.game = new SD.DailyScreen({ shot: true });
+    SD.state = 'daily';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && (shot[1] === 'skins' || shot[1] === 'skinpicker')) {
+    SD.game = new SD.SkinsScreen({ shot: true });
+    SD.state = 'skins';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
   } else if (shot && (shot[1] === 'armory' || shot[1] === 'joe' || shot[1] === 'bazooka' || shot[1] === 'bazookajoe' || shot[1] === 'avrillarmory' || shot[1] === 'avrillskin')) {
     const arm = new SD.Armory({ shot: shot[1] === 'armory' ? 'armory' : (shot[1].indexOf('avrill') === 0 ? 'armory' : 'joe') });
     if (shot[1] === 'avrillarmory' || shot[1] === 'avrillskin') {
@@ -72,7 +87,7 @@
   const _bootStart = (s, opt = {}) => {
     if (s === 'play' || s === 'level') {
       SD.state = 'play';
-      SD.game = new SD.Defense({ levelIndex: opt.index || 0, hero: opt.hero, auto: opt.auto, bought: opt.bought, difficulty: opt.difficulty });
+      SD.game = new SD.Defense({ levelIndex: opt.index || 0, hero: opt.hero, auto: opt.auto, bought: opt.bought, difficulty: opt.difficulty, daily: !!opt.daily, challenge: opt.challenge });
       if (credit) credit.style.display = 'none';
       if (SD.Audio.stopMusic) SD.Audio.stopMusic();
     } else if (s === 'siege') {
@@ -88,6 +103,21 @@
     } else if (s === 'armory') {
       SD.state = 'armory';
       SD.game = new SD.Armory({ from: opt.from });
+      if (credit) credit.style.display = 'none';
+      if (SD.Audio.playTitle) SD.Audio.playTitle();
+    } else if (s === 'achievements') {
+      SD.state = 'achievements';
+      SD.game = new SD.AchievementsScreen({ from: opt.from });
+      if (credit) credit.style.display = 'none';
+      if (SD.Audio.playTitle) SD.Audio.playTitle();
+    } else if (s === 'daily') {
+      SD.state = 'daily';
+      SD.game = new SD.DailyScreen({ from: opt.from });
+      if (credit) credit.style.display = 'none';
+      if (SD.Audio.playTitle) SD.Audio.playTitle();
+    } else if (s === 'skins') {
+      SD.state = 'skins';
+      SD.game = new SD.SkinsScreen({ from: opt.from });
       if (credit) credit.style.display = 'none';
       if (SD.Audio.playTitle) SD.Audio.playTitle();
     } else if (s === 'crawl') {

@@ -63,8 +63,10 @@
     return this.avrillTurrets().some(a => Math.hypot(a.x - t.x, a.y - t.y) <= range);
   };
   P.shotRgbFor = function (t, base) {
-    if (t && this.avrillBuffed(t)) return mixRgb(base, buffRgb(), 0.55);
-    return base;
+    let rgb = base;
+    if (SD.Skins && SD.Skins.shotRgb) rgb = SD.Skins.shotRgb(this.progress, t && t.kind, base);
+    if (t && this.avrillBuffed(t)) return mixRgb(rgb, buffRgb(), 0.55);
+    return rgb;
   };
 
   P.beginCutscene = function (kind, lines, opt) {
@@ -284,6 +286,10 @@
       if (!s.dead && s.type === 'saibot') this.kill(s, false);
     }
     const rec = this.shot ? { first: false, progress: this.progress || {} } : SD.Progress.recordAvrill();
+    if (!this.shot && rec && rec.progress) {
+      this.progress = rec.progress;
+      if (this.checkAchievements) this.checkAchievements({ avrill: true });
+    }
     this._avrillReward = rec;
     if (this.progress && rec.progress) {
       this.progress.avrillStars = rec.progress.avrillStars;

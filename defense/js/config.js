@@ -1,6 +1,6 @@
 /* Starlight: Last Station — global namespace + tunables. */
 window.SD = window.SD || {};
-SD.VERSION = '0.4.8';
+SD.VERSION = '0.4.9';
 SD.W = 1024; SD.H = 576;
 SD.TILE = 32;
 // Pink/magenta aura used by the Avrill support turret. Change this to recolor buffs.
@@ -755,7 +755,7 @@ SD.Progress = {
   empty() {
     const n = (SD.CONFIG.levels && SD.CONFIG.levels.length) || 6;
     const z = () => Array.from({ length: n }, () => 0);
-    return { unlocked: 1, stars: z(), diffStars: { easy: z(), medium: z(), hard: z() }, difficulty: 'easy', bought: [], siegeBest: 0, siegeBestWave: 0, siegeStars: 0, avrillStars: 0, avrillKilled: 0, avrillMedal: 0, avrillTurret: 0, nebulaSkin: 0, nebulaSkinOn: 0 };
+    return { unlocked: 1, stars: z(), diffStars: { easy: z(), medium: z(), hard: z() }, difficulty: 'easy', bought: [], siegeBest: 0, siegeBestWave: 0, siegeStars: 0, avrillStars: 0, avrillKilled: 0, avrillMedal: 0, avrillTurret: 0, nebulaSkin: 0, nebulaSkinOn: 0, daily: (SD.Daily && SD.Daily.empty) ? SD.Daily.empty() : { stars: 0, streak: 0, lastClear: '', best: {}, lastScore: 0 }, achievements: (SD.Achievements && SD.Achievements.empty) ? SD.Achievements.empty() : { unlocked: {}, stats: { kills: 0, types: [], mk3: 0, avrillPlaced: 0 } }, skins: (SD.Skins && SD.Skins.empty) ? SD.Skins.empty() : { current: 'default', unlocked: { default: 1 } } };
   },
   load() {
     const base = SD.Progress.empty();
@@ -776,9 +776,17 @@ SD.Progress = {
         base.avrillTurret = v.avrillTurret ? 1 : 0;
         base.nebulaSkin = v.nebulaSkin ? 1 : 0;
         base.nebulaSkinOn = v.nebulaSkinOn ? 1 : 0;
+        base.daily = (SD.Daily && SD.Daily.migrate) ? SD.Daily.migrate(v.daily) : v.daily;
+        base.achievements = (SD.Achievements && SD.Achievements.migrate) ? SD.Achievements.migrate(v.achievements) : v.achievements;
+        base.skins = (SD.Skins && SD.Skins.migrate) ? SD.Skins.migrate(v.skins, v) : v.skins;
       }
     } catch (e) {}
-    return SD.migrateDiffStars(base);
+    const p = SD.migrateDiffStars(base);
+    let dirty = false;
+    if (SD.Achievements && SD.Achievements.sync) dirty = !!SD.Achievements.sync(p) || dirty;
+    if (SD.Skins && SD.Skins.sync) dirty = !!SD.Skins.sync(p).length || dirty;
+    if (dirty) SD.Progress.save(p);
+    return p;
   },
   save(p) { SD.store.set(SD.CONFIG.storage.progress, JSON.stringify(p)); },
   record(levelIndex, stars, diff) {
@@ -823,6 +831,7 @@ SD.Progress = {
     p.avrillTurret = 1;
     p.nebulaSkin = 1;
     if (!p.avrillStars) p.avrillStars = 5;
+    if (SD.Skins && SD.Skins.sync) SD.Skins.sync(p);
     SD.Progress.save(p);
     return { progress: p, first };
   },
@@ -852,7 +861,10 @@ SD.StarShop = {
   // difficulty). LAST STAND milestones (max 3) and the Dark Avrill reward
   // (5) still add on top. Old saves that only stored a best-of-three count
   // keep that total as Easy stars, so existing unlocks stay valid.
-  max() { return ((SD.CONFIG.levels && SD.CONFIG.levels.length) || 0) * 9 + 3 + 5; },
+  max() {
+    const dailyCap = (SD.Daily && SD.Daily.STAR_CAP) || 30;
+    return ((SD.CONFIG.levels && SD.CONFIG.levels.length) || 0) * 9 + 3 + 5 + dailyCap;
+  },
   earned(p) {
     const n = ((SD.CONFIG.levels && SD.CONFIG.levels.length) || (p && p.stars && p.stars.length) || 0);
     let campaign = 0;
@@ -866,7 +878,9 @@ SD.StarShop = {
     }
     const siege = Math.max(0, Math.min(3, (p && p.siegeStars) | 0));
     const avrill = (p && p.avrillStars) ? 5 : 0;
-    return campaign + siege + avrill;
+    const dailyCap = (SD.Daily && SD.Daily.STAR_CAP) || 30;
+    const daily = Math.max(0, Math.min(dailyCap, (p && p.daily && p.daily.stars) | 0));
+    return campaign + siege + avrill + daily;
   },
   spent(p) { return (p.bought || []).reduce((a, id) => { const it = this.item(id); return a + (it ? it.cost : 0); }, 0); },
   available(p) { return this.earned(p) - this.spent(p); },

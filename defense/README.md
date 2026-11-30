@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.4.8
+# Starlight: Last Station v0.4.9
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -13,9 +13,27 @@ unlocks after a Medium clear. Stars are saved per level per difficulty;
 each of the three slots shows the color of the highest difficulty that
 star was earned at (yellow Easy, blue Medium, red Hard), with higher
 difficulties filling from the left. The ARMORY counts stars from every
-difficulty (up to 3 per level per difficulty), plus LAST STAND milestones
-and a hidden reward, for 89 maximum. LAST STAND is unchanged and does
-not use these modes.
+difficulty (up to 3 per level per difficulty), plus LAST STAND milestones,
+a hidden reward, and up to 30 stars from Daily Challenges, for 119
+maximum. LAST STAND is unchanged and does not use difficulty modes.
+
+ACHIEVEMENTS (from the title) track story clears, bosses, LAST STAND
+milestones, combat feats, and two secrets. Progress is saved and older
+saves are backfilled where the data already exists (clears, waves, the
+Dark Avrill kill, and ARMORY capstones).
+
+DAILY is one seeded story challenge each local calendar day: a map, a
+difficulty, and one or two modifiers. The first clear of the day awards
+1 ARMORY star, up to 30 lifetime daily stars. A streak counts consecutive
+days and is shown on the challenge card with the countdown to midnight
+and your best score for that day.
+
+SKINS (from the title or the ARMORY) equips one turret skin set for every
+turret. Royal Gold unlocks by clearing all 9 levels on Hard, Dark Avrill
+by defeating Dark Avrill, Stealth Carbon by a Medium or Hard flawless
+clear, Scrapyard by a Daily Challenge clear, and Crystal Plasma by 5
+daily clears or 3-starring all 9 on Medium. Unlocks are backfilled from
+existing save data where that data already exists.
 
 There are nine levels of ten waves, each with
 its own map: Orbital Station, Asteroid Belt, Moon Base, Solar Drydock,
@@ -54,7 +72,7 @@ bonuses, time, and 1–3 stars) appears only after you finish a level.
 
 Stars are kept per campaign level and per difficulty (up to 3 on Easy,
 Medium, and Hard, or 9 per level), plus up to 3 from LAST STAND and a
-hidden 5-star reward, for 89 maximum. An ARMORY on the title screen and
+hidden 5-star reward, plus up to 30 from Daily Challenges, for 119 maximum. An ARMORY on the title screen and
 the level map spends those stars on a three-branch tree (Offense, Control,
 and Engineering), sold by Bazooka Joe, the station's mad-scientist
 weapons inventor. Lower tiers in every branch can all be bought. Only

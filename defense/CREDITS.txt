@@ -1,4 +1,4 @@
-STARLIGHT: LAST STATION v0.4.8
+STARLIGHT: LAST STATION v0.4.9
 =============================
 
 A tower defense set in the Project Starlight universe.
@@ -314,4 +314,18 @@ The UI is a metallic sci-fi redesign: animated title art, a galaxy
 level map, lit ARMORY connectors, metal HUD panels, and turret icons
 on the build bar. Screen fades and a soft UI click are synthesized
 in-game (WebAudio).
+
+v0.4.9
+------
+ACHIEVEMENTS track story clears, every campaign boss, LAST STAND waves
+10 / 25 / 50 / 75 / 100, Dark Avrill, combat feats, Daily streaks, and
+two secrets. Unlocks are saved and backfilled from existing progress.
+A compact in-game toast appears when one unlocks.
+DAILY CHALLENGE is one seeded story run per local day, with a map, a
+difficulty, and one or two modifiers. The first clear of the day awards
+1 ARMORY star (30 lifetime cap). Daily stars count toward the ARMORY
+total (119 maximum with campaign, siege, and hidden rewards).
+Five turret skin sets (Default, Royal Gold, Dark Avrill, Stealth Carbon,
+Scrapyard, Crystal Plasma) remap the existing canvas turret art at bake
+time. SKINS on the title or ARMORY equips one set globally.
 

@@ -370,8 +370,11 @@ SD.Title = class {
     this.play = { x: 304, y: 182, w: 180, h: 48, label: 'PLAY', rgb: '80,170,255', size: 22, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.armoryBtn = { x: 502, y: 182, w: 180, h: 48, label: 'ARMORY', rgb: '255,220,120', size: 20, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.helpBtn = { x: 710, y: 182, w: 200, h: 48, label: 'HOW TO PLAY', rgb: '180,210,255', size: 17, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.story = { x: W / 2 - 90, y: 236, w: 150, h: 28, label: 'STORY', rgb: '255,210,90', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.creditsBtn = { x: W / 2 + 90, y: 236, w: 150, h: 28, label: 'CREDITS', rgb: '200,210,230', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.dailyBtn = { x: 212, y: 236, w: 136, h: 30, label: 'DAILY', rgb: '255,200,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.achBtn = { x: 362, y: 236, w: 148, h: 30, label: 'ACHIEVEMENTS', rgb: '200,220,255', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.skinsBtn = { x: 512, y: 236, w: 136, h: 30, label: 'SKINS', rgb: '232,196,96', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.story = { x: 662, y: 236, w: 136, h: 30, label: 'STORY', rgb: '255,210,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.creditsBtn = { x: 812, y: 236, w: 136, h: 30, label: 'CREDITS', rgb: '200,210,230', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.mute = { x: W - 58, y: 28, w: 96, h: 32, label: SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON', rgb: '180,200,255', size: 13 };
     this.closeHelp = { x: W / 2, y: 522, w: 180, h: 36, label: 'CLOSE', rgb: '80,170,255', size: 16 };
     this.showCredits = false;
@@ -404,11 +407,14 @@ SD.Title = class {
         flagship7: SD.Sprites.flagship7(),
         flagship8: SD.Sprites.flagship8(),
         flagship9: SD.Sprites.flagship9(),
-        turret: {
-          laser: { base: SD.Sprites.turretBase('laser', 2), head: SD.Sprites.turretHead('laser', 2) },
-          missile: { base: SD.Sprites.turretBase('missile', 1), head: SD.Sprites.turretHead('missile', 1) },
-          ice: { base: SD.Sprites.turretBase('ice', 2), head: SD.Sprites.turretHead('ice', 2) },
-        },
+        turret: (function () {
+          const skin = (SD.Skins && SD.Progress) ? SD.Skins.current(SD.Progress.load()) : 'default';
+          return {
+            laser: { base: SD.Sprites.turretBase('laser', 2, skin), head: SD.Sprites.turretHead('laser', 2, skin) },
+            missile: { base: SD.Sprites.turretBase('missile', 1, skin), head: SD.Sprites.turretHead('missile', 1, skin) },
+            ice: { base: SD.Sprites.turretBase('ice', 2, skin), head: SD.Sprites.turretHead('ice', 2, skin) },
+          };
+        })(),
       };
     } catch (e) { this.spr = null; }
   }
@@ -433,10 +439,16 @@ SD.Title = class {
     if (SD.Input.hit('Escape') || SD.Input.hit('KeyH')) { this.help = true; SD.Audio.click(); }
     if (SD.Input.hit('KeyC')) { this.showCredits = true; SD.Audio.click(); }
     if (SD.Input.hit('KeyA')) { SD.Audio.click(); SD.start('armory', { from: 'title' }); return; }
+    if (SD.Input.hit('KeyD')) { SD.Audio.click(); SD.start('daily', { from: 'title' }); return; }
+    if (SD.Input.hit('KeyY')) { SD.Audio.click(); SD.start('achievements', { from: 'title' }); return; }
+    if (SD.Input.hit('KeyK')) { SD.Audio.click(); SD.start('skins', { from: 'title' }); return; }
     for (const p of SD.Input.takeClicks()) {
       if (SD.inBtn(this.mute, p)) { SD.Audio.toggleMute(); SD.Audio.click(); }
       else if (SD.inBtn(this.play, p)) { SD.Audio.click(); SD.start('levels'); }
       else if (SD.inBtn(this.armoryBtn, p)) { SD.Audio.click(); SD.start('armory', { from: 'title' }); }
+      else if (SD.inBtn(this.dailyBtn, p)) { SD.Audio.click(); SD.start('daily', { from: 'title' }); }
+      else if (SD.inBtn(this.achBtn, p)) { SD.Audio.click(); SD.start('achievements', { from: 'title' }); }
+      else if (SD.inBtn(this.skinsBtn, p)) { SD.Audio.click(); SD.start('skins', { from: 'title' }); }
       else if (SD.inBtn(this.story, p)) { SD.Audio.click(); SD.start('crawl'); }
       else if (SD.inBtn(this.creditsBtn, p)) { this.showCredits = true; SD.Audio.click(); }
       else if (SD.inBtn(this.helpBtn, p)) { this.help = true; SD.Audio.click(); }
@@ -482,6 +494,9 @@ SD.Title = class {
     SD.drawButton(g, this.play, mouse.over && SD.inBtn(this.play, mouse), this.T);
     SD.drawButton(g, this.armoryBtn, mouse.over && SD.inBtn(this.armoryBtn, mouse), this.T);
     SD.drawButton(g, this.helpBtn, mouse.over && SD.inBtn(this.helpBtn, mouse), this.T);
+    SD.drawButton(g, this.dailyBtn, mouse.over && SD.inBtn(this.dailyBtn, mouse), this.T);
+    SD.drawButton(g, this.achBtn, mouse.over && SD.inBtn(this.achBtn, mouse), this.T);
+    SD.drawButton(g, this.skinsBtn, mouse.over && SD.inBtn(this.skinsBtn, mouse), this.T);
     SD.drawButton(g, this.story, mouse.over && SD.inBtn(this.story, mouse), this.T);
     SD.drawButton(g, this.creditsBtn, mouse.over && SD.inBtn(this.creditsBtn, mouse), this.T);
     SD.drawButton(g, this.mute, SD.Audio.muted || (mouse.over && SD.inBtn(this.mute, mouse)), this.T);
@@ -525,7 +540,7 @@ SD.Title = class {
     SD.neonText(g, 'HOW TO PLAY', W / 2, 68, 24, '200,230,255', { blur: 12 });
     const raw = [
       'Nine campaign levels, ten waves each. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
-      'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty and a hidden reward (89 maximum). Something waits at wave 50...',
+      'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (119 maximum). Something waits at wave 50...',
       'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
       'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
       'LASER · MISSILES · ICE · RAILGUN · TESLA · PULSE (strips shields and poisons hulls; MK III toxin spreads).',
@@ -538,6 +553,7 @@ SD.Title = class {
       'Bring Oakens or Nebula. Tap them, then a tile to move. R or SPECIAL hits every ship (Oakens: missile rain, Nebula: red lightning).',
       'Hover or long-press a turret in the build bar to see what it does. Long-press does not place it. Drag a turret onto a pad to build. T retries the level (with a confirm).',
       'The HUD speed button (or F) cycles x1 / x2 / x3. It only speeds the battle, not the music.',
+      'ACHIEVEMENTS on the title tracks story clears, bosses, LAST STAND, and a few secrets. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS equips one turret skin set globally; unlocks are listed on each locked card and on the related achievement.',
       '',
       SD.Input.touchMode
         ? 'PHONE  ·  DRAG A TURRET ONTO A PAD  ·  SPECIAL AND SEND WAVE ARE ON THE HUD  ·  LANDSCAPE'
@@ -783,6 +799,350 @@ SD.Crawl = class {
   }
 };
 
+
+/* ======================================================== Achievements */
+SD.AchievementsScreen = class {
+  constructor(opt = {}) {
+    this.T = 0;
+    this.stars = new SD.Starfield(1.05);
+    this.shot = opt.shot || false;
+    this.from = opt.from === 'title' ? 'title' : 'title';
+    this.progress = this.shot ? this.shotProgress() : SD.Progress.load();
+    this.hover = null;
+    this.back = { x: 70, y: 26, w: 100, h: 30, label: 'BACK', rgb: '180,200,255', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.layout = this.buildLayout();
+  }
+  shotProgress() {
+    const p = SD.Progress.empty();
+    p.unlocked = 9;
+    p.diffStars = {
+      easy:   [3, 3, 3, 3, 2, 3, 1, 3, 3],
+      medium: [3, 2, 1, 0, 0, 0, 0, 0, 0],
+      hard:   [2, 0, 0, 0, 0, 0, 0, 0, 0],
+    };
+    p.stars = p.diffStars.easy.map((e, i) => Math.max(e, p.diffStars.medium[i], p.diffStars.hard[i]));
+    p.siegeBestWave = 22; p.siegeStars = 2;
+    p.avrillKilled = 0;
+    p.bought = ['laser-reach', 'offense-cap'];
+    p.daily = { stars: 4, streak: 4, lastClear: '2026-11-29', best: {}, lastScore: 0 };
+    p.achievements = SD.Achievements.empty();
+    p.achievements.stats = { kills: 420, types: ['laser', 'missile', 'ice', 'tesla'], mk3: 1, avrillPlaced: 0 };
+    SD.Achievements.sync(p);
+    // Reveal one secret for the screenshot
+    p.achievements.unlocked['close-call'] = Date.now();
+    return p;
+  }
+  buildLayout() {
+    const items = SD.Achievements.list;
+    const cols = 8, rows = 4;
+    const gapX = 8, gapY = 8;
+    const x0 = 20, y0 = 86;
+    const w = (W - x0 * 2 - gapX * (cols - 1)) / cols;
+    const h = (H - y0 - 36 - gapY * (rows - 1)) / rows;
+    return items.map((it, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      return { it, i, x: x0 + c * (w + gapX) + w / 2, y: y0 + r * (h + gapY) + h / 2, w, h };
+    });
+  }
+  cardAt(p) {
+    return this.layout.find(c => Math.abs(p.x - c.x) <= c.w / 2 && Math.abs(p.y - c.y) <= c.h / 2) || null;
+  }
+  update(dt) {
+    this.T += dt;
+    this.stars.update(dt);
+    const mouse = SD.Input.mouse;
+    this.hover = (mouse.over && this.cardAt(mouse)) || this.hover && this.shot && this.layout[4] || null;
+    if (this.shot) this.hover = this.layout.find(c => c.it.id === 'kills-1000') || this.hover;
+    if (SD.Input.hit('Escape')) { SD.Audio.click(); SD.start('title'); return; }
+    for (const p of SD.Input.takeClicks()) {
+      if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); }
+      else {
+        const hit = this.cardAt(p);
+        if (hit) { this.hover = hit; SD.Audio.click(); }
+      }
+    }
+  }
+  draw(g) {
+    SD.drawSpaceBg(g, 'orbital');
+    this.stars.draw(g, this.T);
+    const mouse = SD.Input.mouse;
+    SD.drawButton(g, this.back, mouse.over && SD.inBtn(this.back, mouse), this.T);
+    SD.neonText(g, 'ACHIEVEMENTS', W / 2, 28, 22, '255,220,140', { blur: 10 });
+    const tot = SD.Achievements.totals(this.progress);
+    SD.neonText(g, tot.have + '  /  ' + tot.denom + '  UNLOCKED', W / 2, 56, 12, '200,210,220', { blur: 4, alpha: 0.9 });
+    for (const c of this.layout) this.drawCard(g, c, this.hover === c);
+    const tip = this.hover && this.hover.it;
+    if (tip) {
+      const locked = !SD.Achievements.isUnlocked(this.progress, tip.id);
+      const secret = tip.secret && locked;
+      const text = secret ? 'CLASSIFIED' : (tip.name + '  —  ' + tip.hint);
+      SD.neonText(g, text, W / 2, H - 16, 11, secret ? '160,165,175' : (tip.rgb || '200,210,220'), { blur: 3, alpha: 0.9 });
+    }
+    SD.drawScanlines(g);
+  }
+  drawCard(g, c, hover) {
+    const it = c.it;
+    const p = this.progress;
+    const owned = SD.Achievements.isUnlocked(p, it.id);
+    const secret = it.secret && !owned;
+    const rgb = secret ? '140,150,160' : (it.rgb || '180,200,220');
+    const x = c.x - c.w / 2, y = c.y - c.h / 2;
+    SD.drawMetalPanel(g, x, y, c.w, c.h, 10, {
+      rgb: hover || owned ? rgb : '130,140,150',
+      edge: hover ? 0.7 : owned ? 0.45 : 0.22,
+      line: hover ? 1.6 : 1.1,
+    });
+    if (!owned) {
+      g.save();
+      SD.roundRect(g, x, y, c.w, c.h, 10);
+      g.fillStyle = 'rgba(4,6,10,0.28)'; g.fill();
+      g.restore();
+    }
+    SD.drawAchIcon(g, it, c.x, c.y - 22, 16, rgb, !owned);
+    const title = secret ? '???' : it.name;
+    SD.neonText(g, title, c.x, c.y + 4, 9, rgb, { blur: 3, alpha: owned ? 1 : 0.7 });
+    if (!secret && it.goal) {
+      const cur = SD.Achievements.progress(p, it) || 0;
+      SD.drawAchBar(g, x + 10, c.y + 18, c.w - 20, 6, cur / it.goal, rgb);
+      SD.neonText(g, cur + ' / ' + it.goal, c.x, c.y + 34, 8, rgb, { blur: 2, alpha: 0.8 });
+    } else if (owned) {
+      SD.neonText(g, 'UNLOCKED', c.x, c.y + 26, 8, rgb, { blur: 2, alpha: 0.75 });
+    } else if (secret) {
+      SD.drawLockIcon(g, c.x, c.y + 26, 8, rgb, 0.7);
+    } else {
+      SD.drawLockIcon(g, c.x, c.y + 26, 8, rgb, 0.6);
+    }
+  }
+};
+
+/* ======================================================== Daily Challenge */
+SD.DailyScreen = class {
+  constructor(opt = {}) {
+    this.T = 0;
+    this.stars = new SD.Starfield(1.05);
+    this.shot = opt.shot || false;
+    this.progress = this.shot ? this.shotProgress() : SD.Progress.load();
+    this.chal = this.shot && opt.challenge ? opt.challenge : (this.shot ? this.shotChallenge() : SD.Daily.today());
+    this.back = { x: 70, y: 26, w: 100, h: 30, label: 'BACK', rgb: '180,200,255', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.play = { x: W / 2, y: 470, w: 240, h: 48, label: 'START CHALLENGE', rgb: '255,200,90', size: 18, fill: 'rgba(6,8,16,0.88)', drop: true };
+  }
+  shotProgress() {
+    const p = SD.Progress.empty();
+    p.unlocked = 9;
+    p.diffStars = { easy: [3,3,3,3,3,3,3,3,3], medium: [2,2,1,0,0,0,0,0,0], hard: [0,0,0,0,0,0,0,0,0] };
+    p.stars = p.diffStars.easy.slice();
+    p.daily = { stars: 6, streak: 6, lastClear: '2026-11-29', best: {}, lastScore: 1840 };
+    return p;
+  }
+  shotChallenge() {
+    return {
+      date: SD.Daily.todayKey(),
+      levelIndex: 4,
+      difficulty: 'medium',
+      mods: [
+        { id: 'speed', name: 'DOUBLE SPEED', blurb: 'Every ship, including bosses, moves twice as fast.' },
+        { id: 'nosell', name: 'NO SELLING', blurb: 'Turrets cannot be sold this run.' },
+      ],
+      types: null,
+      levelName: 'TWIN GATES',
+      short: 'Twin Gates',
+    };
+  }
+  update(dt) {
+    this.T += dt;
+    this.stars.update(dt);
+    this.play.label = SD.Daily.clearedToday(this.progress, this.chal.date) ? 'PLAY AGAIN' : 'START CHALLENGE';
+    if (SD.Input.hit('Escape')) { SD.Audio.click(); SD.start('title'); return; }
+    if (SD.Input.confirm()) { this.startRun(); return; }
+    for (const p of SD.Input.takeClicks()) {
+      if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); }
+      else if (SD.inBtn(this.play, p)) this.startRun();
+    }
+  }
+  startRun() {
+    if (this.shot) return;
+    SD.Audio.click();
+    SD.start('level', { index: this.chal.levelIndex, difficulty: this.chal.difficulty, daily: true, challenge: this.chal });
+  }
+  draw(g) {
+    SD.drawSpaceBg(g, 'canyon');
+    this.stars.draw(g, this.T);
+    const mouse = SD.Input.mouse;
+    SD.drawButton(g, this.back, mouse.over && SD.inBtn(this.back, mouse), this.T);
+    SD.neonText(g, 'DAILY CHALLENGE', W / 2, 30, 22, '255,220,140', { blur: 10 });
+    SD.neonText(g, this.chal.date, W / 2, 54, 12, '180,200,220', { blur: 3, alpha: 0.85 });
+
+    const cx = W / 2, cy = 268, cw = 640, ch = 320;
+    SD.drawMetalPanel(g, cx - cw / 2, cy - ch / 2, cw, ch, 16, { rgb: '200,170,90', edge: 0.4, line: 1.4 });
+    const dconf = SD.diffConf(this.chal.difficulty);
+    SD.neonText(g, this.chal.levelName || this.chal.short, cx, cy - 126, 26, '230,235,245', { blur: 8 });
+    SD.neonText(g, dconf.name, cx, cy - 92, 16, dconf.rgb, { blur: 6 });
+    (this.chal.mods || []).forEach((m, i) => {
+      const label = SD.Daily.modTitle(m, this.chal);
+      const y = cy - 52 + i * 36;
+      SD.drawMetalPanel(g, cx - 200, y - 14, 400, 28, 8, { rgb: '180,200,220', edge: 0.35, line: 1 });
+      SD.neonText(g, label, cx, y + 1, 14, '220,230,240', { blur: 4 });
+    });
+    const streak = SD.Daily.liveStreak(this.progress.daily, this.chal.date);
+    const best = SD.Daily.bestToday(this.progress, this.chal.date);
+    const cleared = SD.Daily.clearedToday(this.progress, this.chal.date);
+    const stars = (this.progress.daily && this.progress.daily.stars) | 0;
+    const cap = SD.Daily.STAR_CAP;
+    SD.neonText(g, 'STREAK  ' + streak, cx - 150, cy + 46, 14, '255,220,120', { blur: 4 });
+    SD.neonText(g, best ? ('BEST  ' + best) : 'NO SCORE YET', cx + 150, cy + 46, 14, '200,210,230', { blur: 4 });
+    const reward = cleared
+      ? (stars >= cap ? 'STAR CAP REACHED  ·  ' + stars + ' / ' + cap : 'STAR EARNED TODAY  ·  ' + stars + ' / ' + cap)
+      : (stars >= cap ? 'STREAK ONLY  ·  STAR CAP  ' + stars + ' / ' + cap : 'FIRST CLEAR  +1 ARMORY STAR  ·  ' + stars + ' / ' + cap);
+    SD.neonText(g, reward, cx, cy + 78, 12, '255,210,120', { blur: 4 });
+    SD.neonText(g, 'NEXT CHALLENGE  ' + SD.Daily.countdown(), cx, cy + 112, 13, '180,200,220', { blur: 3, alpha: 0.9 });
+
+    SD.drawButton(g, this.play, mouse.over && SD.inBtn(this.play, mouse), this.T);
+    SD.drawScanlines(g);
+  }
+};
+
+
+
+/* ======================================================== Turret skins */
+SD.SkinsScreen = class {
+  constructor(opt = {}) {
+    this.T = 0;
+    this.stars = new SD.Starfield(1.05);
+    this.shot = opt.shot || false;
+    this.from = opt.from === 'armory' ? 'armory' : 'title';
+    this.progress = this.shot ? this.shotProgress() : SD.Progress.load();
+    this.hover = null;
+    this.back = { x: 70, y: 26, w: 100, h: 30, label: 'BACK', rgb: '180,200,255', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.cards = this.buildCards();
+    this.preview = {};
+    this.bakePreviews();
+  }
+  shotProgress() {
+    const p = SD.Progress.empty();
+    p.unlocked = 9;
+    p.diffStars = {
+      easy:   [3, 3, 3, 3, 3, 3, 3, 3, 3],
+      medium: [3, 3, 2, 0, 0, 0, 0, 0, 0],
+      hard:   [2, 0, 0, 0, 0, 0, 0, 0, 0],
+    };
+    p.stars = p.diffStars.easy.slice();
+    p.avrillKilled = 1; p.avrillMedal = 1; p.nebulaSkin = 1; p.nebulaSkinOn = 1;
+    p.daily = { stars: 2, streak: 2, lastClear: '2026-11-30', best: {}, lastScore: 1200 };
+    p.achievements = SD.Achievements.empty();
+    p.skins = SD.Skins.empty();
+    p.skins.unlocked.carbon = 1;
+    SD.Skins.sync(p);
+    p.skins.current = 'avrill';
+    return p;
+  }
+  buildCards() {
+    const items = SD.Skins.list;
+    const cols = 3, rows = 2, gapX = 16, gapY = 16;
+    const w = 300, h = 200;
+    const gridW = cols * w + (cols - 1) * gapX;
+    const x0 = (W - gridW) / 2 + w / 2;
+    const y0 = 150;
+    return items.map((it, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      return { it, x: x0 + c * (w + gapX), y: y0 + r * (h + gapY), w, h };
+    });
+  }
+  bakePreviews() {
+    const kinds = ['laser', 'tesla', 'nebula'];
+    for (const it of SD.Skins.list) {
+      this.preview[it.id] = kinds.map(k => {
+        const lv = k === 'nebula' ? 1 : 3;
+        try {
+          return {
+            k,
+            base: SD.Sprites.turretBase(k, lv, it.id),
+            head: SD.Sprites.turretHead(k, lv, it.id),
+          };
+        } catch (e) { return null; }
+      }).filter(Boolean);
+    }
+  }
+  cardAt(p) {
+    return this.cards.find(c => Math.abs(p.x - c.x) <= c.w / 2 && Math.abs(p.y - c.y) <= c.h / 2) || null;
+  }
+  goBack() {
+    SD.Audio.click();
+    if (this.from === 'armory') SD.start('armory', { from: 'title' });
+    else SD.start('title');
+  }
+  update(dt) {
+    this.T += dt;
+    this.stars.update(dt);
+    const mouse = SD.Input.mouse;
+    this.hover = (mouse.over && this.cardAt(mouse)) || null;
+    if (this.shot) this.hover = this.cards.find(c => c.it.id === 'royal') || this.hover;
+    if (SD.Input.hit('Escape')) { this.goBack(); return; }
+    for (const p of SD.Input.takeClicks()) {
+      if (SD.inBtn(this.back, p)) this.goBack();
+      else {
+        const hit = this.cardAt(p);
+        if (hit) this.pick(hit.it);
+      }
+    }
+  }
+  pick(it) {
+    if (this.shot) return;
+    if (!SD.Skins.isUnlocked(this.progress, it.id)) { SD.Audio.deny(); return; }
+    this.progress = SD.Skins.select(this.progress, it.id);
+    SD.Audio.click();
+  }
+  draw(g) {
+    SD.drawSpaceBg(g, 'orbital');
+    this.stars.draw(g, this.T);
+    const mouse = SD.Input.mouse;
+    SD.drawButton(g, this.back, mouse.over && SD.inBtn(this.back, mouse), this.T);
+    SD.neonText(g, 'SKINS', W / 2, 28, 22, '255,220,140', { blur: 10 });
+    SD.neonText(g, 'ONE SET FOR EVERY TURRET', W / 2, 54, 12, '200,210,220', { blur: 3, alpha: 0.85 });
+    const cur = SD.Skins.current(this.progress);
+    for (const c of this.cards) this.drawCard(g, c, this.hover === c, c.it.id === cur);
+    const tip = this.hover && this.hover.it;
+    if (tip) {
+      const open = SD.Skins.isUnlocked(this.progress, tip.id);
+      const text = open ? (tip.tagline || '') : ('LOCKED  ·  ' + tip.unlock);
+      SD.neonText(g, text, W / 2, H - 16, 12, tip.banner || '200,210,220', { blur: 3, alpha: 0.92 });
+    }
+    SD.drawScanlines(g);
+  }
+  drawCard(g, c, hover, selected) {
+    const it = c.it;
+    const open = SD.Skins.isUnlocked(this.progress, it.id);
+    const rgb = it.banner || '180,200,220';
+    const x = c.x - c.w / 2, y = c.y - c.h / 2;
+    SD.drawMetalPanel(g, x, y, c.w, c.h, 12, {
+      rgb: selected || hover ? rgb : '130,140,150',
+      edge: selected ? 0.8 : hover ? 0.6 : open ? 0.35 : 0.2,
+      line: selected ? 1.8 : 1.15,
+    });
+    if (!open) {
+      g.save();
+      SD.roundRect(g, x, y, c.w, c.h, 12);
+      g.fillStyle = 'rgba(4,6,10,0.32)'; g.fill();
+      g.restore();
+    }
+    const prev = this.preview[it.id] || [];
+    prev.forEach((spr, i) => {
+      const px = c.x + (i - (prev.length - 1) / 2) * 78;
+      const py = c.y - 28;
+      if (spr.base) SD.blit(g, spr.base, px, py, 0, 0.95);
+      if (spr.head) SD.blit(g, spr.head, px, py, 0, 0.95);
+    });
+    SD.neonText(g, it.name, c.x, c.y + 46, 15, rgb, { blur: 5, alpha: open ? 1 : 0.7 });
+    if (selected) SD.neonText(g, 'SELECTED', c.x, c.y + 70, 11, rgb, { blur: 3 });
+    else if (!open) {
+      SD.drawLockIcon(g, c.x - 40, c.y + 70, 8, rgb, 0.75);
+      SD.neonText(g, 'LOCKED', c.x + 8, c.y + 70, 11, rgb, { blur: 3, alpha: 0.8 });
+    } else {
+      SD.neonText(g, 'EQUIP', c.x, c.y + 70, 11, rgb, { blur: 3, alpha: 0.75 });
+    }
+  }
+};
+
+
 SD.LevelSelect = class {
   constructor(opt = {}) {
     this.T = 0;
@@ -986,9 +1346,10 @@ SD.Armory = class {
   }
   prepSprites() {
     const turret = {};
+    const skin = SD.Skins ? SD.Skins.current(this.progress) : 'default';
     for (const k of SD.StarShop.kinds.concat(['nebula'])) {
       const lv = k === 'nebula' ? 1 : 3;
-      try { turret[k] = { base: SD.Sprites.turretBase(k, lv), head: SD.Sprites.turretHead(k, lv) }; }
+      try { turret[k] = { base: SD.Sprites.turretBase(k, lv, skin), head: SD.Sprites.turretHead(k, lv, skin) }; }
       catch (e) { turret[k] = null; }
     }
     let station = null, oakens = null, nebula = null;
@@ -1082,6 +1443,19 @@ SD.Armory = class {
       this.focus = id;
       this.sayJoe(id);
       SD.Audio.upgrade();
+      const it = SD.StarShop.item(id);
+      if (it && it.capstone) {
+        const got = SD.Achievements.unlockFrom(this.progress, {});
+        if (got.length) {
+          SD.Progress.save(this.progress);
+          this.achToasts = this.achToasts || [];
+          got.forEach(gid => {
+            const a = SD.Achievements.item(gid);
+            if (a) this.achToasts.push({ id: gid, name: a.name, rgb: a.rgb || '255,220,120', life: 3.4, max: 3.4 });
+          });
+          if (SD.Audio.achieve) SD.Audio.achieve();
+        }
+      }
     } else {
       this.focus = id;
       SD.Audio.deny();
@@ -1136,8 +1510,8 @@ SD.Armory = class {
     for (const p of SD.Input.takeClicks()) {
       if (SD.inBtn(this.back, p)) { SD.Audio.click(); this.leave(); }
       else if (this.skinBtn && SD.inBtn(this.skinBtn, p)) {
-        this.progress = SD.Progress.setNebulaSkinOn(!this.progress.nebulaSkinOn);
         SD.Audio.click();
+        if (!this.shot) SD.start('skins', { from: 'armory' });
       }
       else if (SD.inBtn(this.respec, p)) {
         if ((this.progress.bought || []).length) { this.respecAsk = true; this.respecSel = 0; SD.Audio.click(); }
@@ -1838,14 +2212,9 @@ SD.Armory = class {
     if (this.progress.avrillMedal) {
       SD.neonText(g, 'AVRILL MEDAL', 220, 18, 11, '255,80,180', { blur: 6, align: 'left' });
     }
-    if (this.progress.nebulaSkin) {
-      this.skinBtn = this.skinBtn || { x: 220, y: 40, w: 154, h: 22, label: '', rgb: '255,70,120', size: 10 };
-      this.skinBtn.x = 220; this.skinBtn.y = 40;
-      this.skinBtn.label = this.progress.nebulaSkinOn ? 'NEBULA SKIN  ·  DARK' : 'NEBULA SKIN  ·  RED';
-    } else {
-      this.skinBtn = null;
-    }
-    if (this.skinBtn) SD.drawButton(g, this.skinBtn, mouse.over && SD.inBtn(this.skinBtn, mouse), this.T);
+    this.skinBtn = this.skinBtn || { x: 220, y: 40, w: 130, h: 24, label: 'SKINS', rgb: '232,196,96', size: 12, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.skinBtn.x = 220; this.skinBtn.y = 40; this.skinBtn.label = 'SKINS';
+    SD.drawButton(g, this.skinBtn, mouse.over && SD.inBtn(this.skinBtn, mouse), this.T);
     if (this.progress.avrillTurret) {
       SD.neonText(g, 'AVRILL TURRET UNLOCKED', 220, 72, 10, '255,140,200', { blur: 5, align: 'left' });
     }
@@ -1882,7 +2251,12 @@ SD.Defense = class {
     this._armoryBought = Array.isArray(opt.bought) ? opt.bought.slice() : (this.progress.bought || []);
     const wantSiege = !!(opt.siege || opt.startWave || opt.shot === 'siege' || opt.shot === 'siegemid' || opt.shot === 'siegescore' || (opt.shot && String(opt.shot).indexOf('avrill') === 0));
     const wantDiff = SD.diffId(opt.difficulty || (this.progress && this.progress.difficulty));
-    if (wantSiege) {
+    this.daily = !!opt.daily;
+    this.dailyChal = opt.challenge || (this.daily ? SD.Daily.today() : null);
+    if (this.daily && this.dailyChal) {
+      this.difficulty = SD.diffId(this.dailyChal.difficulty);
+      this.setLevel(this.dailyChal.levelIndex);
+    } else if (wantSiege) {
       this.difficulty = 'easy';
       this.setLevel('siege');
     } else {
@@ -1924,18 +2298,7 @@ SD.Defense = class {
       hero: { oakens: SD.Sprites.hero('oakens'), nebula: SD.Sprites.hero('nebula') },
       turret: {},
     };
-    const shopSpr = ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse', 'nebula', 'avrill'];
-    for (const k of shopSpr) {
-      for (let lv = 1; lv <= 3; lv++) {
-        this.spr.turret[k + 'Base' + lv] = SD.Sprites.turretBase(k, lv);
-        this.spr.turret[k + 'Head' + lv] = SD.Sprites.turretHead(k, lv);
-      }
-      this.spr.turret[k + 'Flash'] = SD.Sprites.turretFlash(k);
-    }
-    for (let lv = 1; lv <= 3; lv++) {
-      this.spr.turret['nebulaDarkBase' + lv] = SD.Sprites.turretBase('nebula', lv, 'dark');
-      this.spr.turret['nebulaDarkHead' + lv] = SD.Sprites.turretHead('nebula', lv, 'dark');
-    }
+    this.rebakeTurrets();
     this.reset();
     if (opt.startWave && this.prepareSiegeAt) this.prepareSiegeAt(opt.startWave);
     if (opt.shot) this.applyShot(opt.shot);
@@ -1948,6 +2311,21 @@ SD.Defense = class {
     if (this._diffBanner && !this.banner) {
       this.banner = { text: this._diffBanner, life: 2.8, rgb: '180,190,200' };
       this._diffBanner = null;
+    }
+  }
+
+  rebakeTurrets(skinId) {
+    const skin = skinId || (SD.Skins ? SD.Skins.current(this.progress) : 'default');
+    this._bakedSkin = skin;
+    this.spr = this.spr || {};
+    this.spr.turret = this.spr.turret || {};
+    const shopSpr = ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse', 'nebula', 'avrill'];
+    for (const k of shopSpr) {
+      for (let lv = 1; lv <= 3; lv++) {
+        this.spr.turret[k + 'Base' + lv] = SD.Sprites.turretBase(k, lv, skin);
+        this.spr.turret[k + 'Head' + lv] = SD.Sprites.turretHead(k, lv, skin);
+      }
+      this.spr.turret[k + 'Flash'] = SD.Sprites.turretFlash(k, skin);
     }
   }
 
@@ -1991,6 +2369,28 @@ SD.Defense = class {
     this.initPads();
   }
 
+  applyDailyMods() {
+    const chal = this.dailyChal;
+    if (!chal) return;
+    if (!this.endless) {
+      const d = SD.diffConf(this.difficulty);
+      this.speedMul = d.speed;
+      this.bossHpMul = d.bossHp;
+    }
+    const ids = (chal.mods || []).map(m => m.id);
+    this._dailySpeed = ids.indexOf('speed') >= 0;
+    this._noSell = ids.indexOf('nosell') >= 0;
+    this._noIce = ids.indexOf('noice') >= 0;
+    this._dailyTypes = (ids.indexOf('types') >= 0) ? (chal.types || []) : null;
+    if (this._dailySpeed) this.speedMul = (this.speedMul || 1) * 2;
+    if (ids.indexOf('bosses') >= 0) this.bossHpMul = (this.bossHpMul || 1) * 2;
+    if (ids.indexOf('halfcredits') >= 0) this.credits = Math.max(1, Math.round(this.credits * 0.5));
+    if (ids.indexOf('fastwaves') >= 0) {
+      this.waveGap = Math.max(8, Math.round((C().waveGap || 22) * 0.45));
+      this.callAfter = Math.max(1.2, (C().callAfter || 3) * 0.5);
+    }
+  }
+
   initPads() {
     const list = (this.level && this.level.pads) || [];
     this.pads = list.map(p => ({ tx: p.tx, ty: p.ty, premium: !!p.premium, cost: p.cost || 0, open: !p.premium }));
@@ -2011,6 +2411,10 @@ SD.Defense = class {
     this.timeScale = SD.timeScale || this.timeScale || 1;
     this.waveGap = C().waveGap || 22;
     this.callAfter = C().callAfter || 3;
+    this._earlySends = 0;
+    this._runTypes = [];
+    this.achToasts = this.achToasts || [];
+    if (this.daily) this.applyDailyMods();
     this.groups = [];
     this.spawnT = 0;
     this.turrets = [];
@@ -2166,7 +2570,20 @@ SD.Defense = class {
     if (!conf) return false;
     if (conf.minLevel != null && this.levelIndex < conf.minLevel) return false;
     if (conf.unique && this.turrets.filter(t => t.kind === kind).length >= (conf.unique || 1)) return false;
+    if (this._noIce && kind === 'ice') return false;
+    if (this._dailyTypes) {
+      if (['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse'].indexOf(kind) >= 0 && this._dailyTypes.indexOf(kind) < 0) return false;
+      if (kind === 'nebula' || kind === 'avrill') return false;
+    }
     return true;
+  }
+  shopBanned(kind) {
+    if (this._noIce && kind === 'ice') return true;
+    if (this._dailyTypes) {
+      if (['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse'].indexOf(kind) >= 0 && this._dailyTypes.indexOf(kind) < 0) return true;
+      if (kind === 'nebula' || kind === 'avrill') return true;
+    }
+    return false;
   }
 
   tryPlace(tx, ty) {
@@ -2187,6 +2604,8 @@ SD.Defense = class {
     this.shop = null;
     this.picked = null;
     SD.Audio.place();
+    if (this._runTypes.indexOf(kind) < 0) this._runTypes.push(kind);
+    this.noteAchievementPlace(kind);
     if (kind === 'nebula' && !this.auto && !this.shot) this.sayJoeNebula();
     return true;
   }
@@ -2207,6 +2626,7 @@ SD.Defense = class {
     this.fx.ring(t.x, t.y, '255,220,90', 36, 0.4);
     this.fx.burst(t.x, t.y, '255,220,90', 14, 80, 0.4, 2);
     SD.Audio.upgrade();
+    if (t.level >= 3) this.noteAchievementMk3();
     if (!this.auto && !this.shot) this.sayJoeUpgrade(t);
   }
 
@@ -2256,6 +2676,7 @@ SD.Defense = class {
   }
 
   trySell() {
+    if (this._noSell) { SD.Audio.deny(); return; }
     const t = this.picked; if (!t) return;
     const back = Math.round(t.spent * C().sellRefund);
     this.credits += back;
@@ -2373,6 +2794,7 @@ SD.Defense = class {
     }
     this.credits += bonus;
     this.levelStats.early += bonus;
+    if (this.waveActive || this.waveTimer > 0) this._earlySends = (this._earlySends || 0) + 1;
     if (this.endless && bonus > 0) {
       const pts = bonus * 2;
       this.siegeScore = (this.siegeScore || 0) + pts;
@@ -2392,6 +2814,7 @@ SD.Defense = class {
     const hp = def.fixedHp ? def.hp : Math.round(def.hp * hpMul);
     const sh = def.fixedHp ? (def.shield || 0) : (def.shield ? Math.round(def.shield * hpMul) : 0);
     let spdMul = def.boss ? 1 : (this.speedMul || 1);
+    if (def.boss && this._dailySpeed) spdMul = (this.speedMul || 2);
     if (!def.boss && this.hasPerk('control-slow')) spdMul *= 0.94;
     const e = {
       type, name: def.name, hp, max: hp, shield: sh, maxShield: sh,
@@ -2491,6 +2914,7 @@ SD.Defense = class {
       this.waveStats.earned += e.reward;
       this.levelStats.kills++;
       this.levelStats.earned += e.reward;
+      this.noteAchievementKill();
       if (this.endless) {
         const pts = Math.round((e.reward || 0) * 10);
         this.siegeScore = (this.siegeScore || 0) + pts;
@@ -2547,6 +2971,7 @@ SD.Defense = class {
     this.picked = null;
     this.callClock = 0;
     if (this.endless) this.addSiegeWaveScore(n);
+    if (this.endless) this.checkAchievements({ siegeWave: n });
     if (last) {
       this.openLevelScore();
       return;
@@ -2565,6 +2990,7 @@ SD.Defense = class {
     let slots;
     if (!this.shot) {
       const rec = SD.Progress.record(this.levelIndex, stars, diff);
+      this.progress = rec;
       slots = SD.starSlots(rec, this.levelIndex);
     } else {
       const p = JSON.parse(JSON.stringify(this.progress || SD.Progress.empty()));
@@ -2573,6 +2999,12 @@ SD.Defense = class {
       p.diffStars[diff][this.levelIndex] = Math.max(p.diffStars[diff][this.levelIndex] || 0, stars);
       slots = SD.starSlots(p, this.levelIndex);
     }
+    const dailyScore = this.daily ? SD.Daily.scoreOf({
+      kills: this.levelStats.kills, earned: this.levelStats.earned,
+      hull: this.hull, early: this.levelStats.early, time,
+    }) : 0;
+    let dailyRec = null;
+    if (this.daily && !this.shot) dailyRec = SD.Daily.recordClear(SD.Progress.load(), dailyScore);
     this.score = {
       level: true,
       name: this.level.name,
@@ -2586,11 +3018,27 @@ SD.Defense = class {
       stars,
       starSlots: slots,
       difficulty: diff,
+      daily: !!this.daily,
+      dailyScore,
+      dailyAward: dailyRec ? dailyRec.awarded : 0,
+      dailyBest: dailyRec ? dailyRec.best : dailyScore,
+      dailyStreak: dailyRec ? dailyRec.streak : ((this.progress.daily && this.progress.daily.streak) | 0),
     };
     this.shop = null;
     this.picked = null;
-    this.nextBtn = { x: W / 2, y: 456, w: 260, h: 48, label: this.score.last ? 'SECTOR HELD' : 'NEXT LEVEL', rgb: '80,170,255', size: 20 };
+    this.nextBtn = { x: W / 2, y: 456, w: 260, h: 48, label: this.daily ? 'DONE' : (this.score.last ? 'SECTOR HELD' : 'NEXT LEVEL'), rgb: '80,170,255', size: 20 };
     this.menuBtn = { x: W / 2, y: 512, w: 240, h: 44, label: 'MENU', rgb: '255,80,220', size: 18 };
+    const kinds = this._runTypes || [];
+    this.checkAchievements({
+      win: true,
+      stars, levelIndex: this.levelIndex, difficulty: diff,
+      flawless: this.hull >= this.maxHull,
+      specialist: kinds.length === 1,
+      closeCall: this.hull === 1,
+      earlyBird: (this._earlySends || 0) >= 8,
+      daily: !!this.daily,
+      streak: this.score.dailyStreak,
+    });
     if (SD.Audio.playScore) SD.Audio.playScore();
   }
 
@@ -2600,6 +3048,11 @@ SD.Defense = class {
       this.score = null;
       if (toNext) SD.start('siege', { hero: this.heroKind || undefined });
       else SD.start('levels');
+      return;
+    }
+    if (this.score.daily) {
+      this.score = null;
+      SD.start('daily');
       return;
     }
     const next = toNext && !this.score.last;
@@ -3333,6 +3786,7 @@ SD.Defense = class {
   update(dt) {
     this.handleInput();
     this.tickShopTip(dt);
+    this.tickAchToasts(dt);
     if (this.cutscene && !this._freezeSim) {
       this.T += dt;
       this.stars.update(dt);
@@ -4097,7 +4551,11 @@ SD.Defense = class {
   }
   retryLevel() {
     if (this.endless) SD.start('siege', { hero: this.heroKind || undefined });
-    else SD.start('level', { index: this.levelIndex, hero: this.heroKind || undefined, difficulty: this.difficulty });
+    else SD.start('level', { index: this.levelIndex, hero: this.heroKind || undefined, difficulty: this.difficulty, daily: !!this.daily, challenge: this.dailyChal || undefined });
+  }
+  leaveToMenu() {
+    if (this.daily) SD.start('daily');
+    else SD.start('title');
   }
   restartButtons() {
     return {
@@ -4150,14 +4608,15 @@ SD.Defense = class {
     const x0 = kinds.length > 7 ? 36 : 44;
     for (const [i, k] of kinds.entries()) {
       const conf = C().turrets[k];
-      const locked = conf.minLevel != null && this.levelIndex < conf.minLevel;
-      const used = !locked && conf.unique && this.turrets.some(t => t.kind === k);
+      const banned = this.shopBanned && this.shopBanned(k);
+      const locked = !banned && conf.minLevel != null && this.levelIndex < conf.minLevel;
+      const used = !banned && !locked && conf.unique && this.turrets.some(t => t.kind === k);
       const noGold = this.credits < this.costOf(k);
-      const sub = locked ? 'LEVEL 3' : used ? 'USED' : (this.costOf(k) + ' CR');
+      const sub = banned ? 'BANNED' : locked ? 'LEVEL 3' : used ? 'USED' : (this.costOf(k) + ' CR');
       const b = {
         x: x0 + i * gap, y, w: bw, h: 62, label: conf.short, sub, rgb: conf.rgb,
         size: 9, subSize: 9, labelY: 14, subY: 24,
-        click: () => this.toggleShop(k), disabled: locked || used || noGold, id: k, shop: true,
+        click: () => this.toggleShop(k), disabled: banned || locked || used || noGold, id: k, shop: true,
       };
       if (locked) b.tag = 'LV3';
       btns.push(b);
@@ -4173,7 +4632,7 @@ SD.Defense = class {
         mk(610, 100, 'MAXED', cap <= 1 ? 'UNIQUE' : 'MK III', '255,220,90', () => SD.Audio.deny(), true, 'up');
       }
       const back = Math.round(t.spent * C().sellRefund);
-      mk(708, 88, 'SELL', '+' + back + ' CR', '255,110,140', () => this.trySell(), false, 'sell');
+      mk(708, 88, 'SELL', this._noSell ? 'LOCKED' : ('+' + back + ' CR'), '255,110,140', () => this.trySell(), !!this._noSell, 'sell');
       btns.push({ x: 800, y: H - 78, w: 92, h: 22, label: 'TGT '+this.priLabel(t), rgb: '200,220,255', size: 11, click: () => this.cyclePriority(t), id: 'pri' });
     }
     const last = this.waveIndex >= this.wavesLen();
@@ -4232,7 +4691,7 @@ SD.Defense = class {
     const b = this.pauseButtons();
     if (SD.inBtn(b.resume, p)) { this.paused = false; SD.Audio.click(); }
     else if (SD.inBtn(b.retry, p)) this.askRestart('pause');
-    else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); SD.start('title'); }
+    else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); this.leaveToMenu(); }
   }
 
   clickOverlay(p) {
@@ -4244,7 +4703,7 @@ SD.Defense = class {
     if (SD.inBtn(b.again, p)) {
       if (this.over === 'win') { SD.Audio.click(); this.retryLevel(); }
       else this.askRestart('over');
-    } else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); SD.start('title'); }
+    } else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); this.leaveToMenu(); }
   }
 
   /* ---------- draw ---------- */
@@ -4299,6 +4758,7 @@ SD.Defense = class {
     this.drawEnemyInfo(g);
 
     this.drawHud(g);
+    this.drawAchToasts(g);
     if (this.heroHint) this.drawHeroHint(g);
     if (this.banner && !this.bossLine) {
       const a = Math.min(1, this.banner.life, (2.6 - this.banner.life) * 3);
@@ -4593,9 +5053,8 @@ SD.Defense = class {
 
   drawTurretAt(g, t, scale = 1) {
     const lv = t.level || 1;
-    const dark = t.kind === 'nebula' && this.nebulaSkinOn && this.nebulaSkinOn();
-    const base = this.spr.turret[(dark ? 'nebulaDarkBase' : t.kind + 'Base') + lv];
-    const head = this.spr.turret[(dark ? 'nebulaDarkHead' : t.kind + 'Head') + lv];
+    const base = this.spr.turret[t.kind + 'Base' + lv];
+    const head = this.spr.turret[t.kind + 'Head' + lv];
     SD.blit(g, base, t.x, t.y, 0, scale);
     const kick = t.kick || 0;
     const hx = t.x - Math.cos(t.ang) * kick * scale;
@@ -4986,6 +5445,110 @@ SD.Defense = class {
       SD.neonText(g, ln, x + pad, y + pad + titleH + i * lineH + 8, 11, '210,225,240', { blur: 4, align: 'left', alpha: 0.95 });
     });
   }
+  checkAchievements(ctx) {
+    if (this.shot) return [];
+    const p = this.progress || SD.Progress.load();
+    const got = SD.Achievements.unlockFrom(p, ctx || {});
+    let skins = [];
+    if (SD.Skins && SD.Skins.sync) {
+      const extra = {};
+      const diff = (ctx && ctx.difficulty) || this.difficulty;
+      if (ctx && ctx.flawless && !this.endless && (diff === 'medium' || diff === 'hard')) extra.carbon = 1;
+      skins = SD.Skins.sync(p, extra) || [];
+    }
+    if (got.length || skins.length) {
+      SD.Progress.save(p);
+      this.progress = p;
+      if (got.length) this.queueAchToasts(got);
+      if (skins.length) this.queueSkinToasts(skins);
+    }
+    return got;
+  }
+  noteAchievementKill() {
+    if (this.shot) return;
+    const p = this.progress || SD.Progress.load();
+    SD.Achievements.addKills(p, 1);
+    this._killSave = (this._killSave || 0) + 1;
+    const got = SD.Achievements.unlockFrom(p, {});
+    if (got.length || this._killSave >= 25) { SD.Progress.save(p); this._killSave = 0; this.progress = p; }
+    if (got.length) this.queueAchToasts(got);
+  }
+  noteAchievementPlace(kind) {
+    if (this.shot) return;
+    const p = this.progress || SD.Progress.load();
+    SD.Achievements.addType(p, kind);
+    const ctx = {};
+    if (kind === 'avrill') { SD.Achievements.mark(p, 'avrillPlaced'); ctx.avrillPlaced = 1; }
+    SD.Progress.save(p);
+    this.progress = p;
+    this.checkAchievements(ctx);
+  }
+  noteAchievementMk3() {
+    if (this.shot) return;
+    const p = this.progress || SD.Progress.load();
+    SD.Achievements.mark(p, 'mk3');
+    SD.Progress.save(p);
+    this.progress = p;
+    this.checkAchievements({ mk3: 1 });
+  }
+  queueAchToasts(ids) {
+    if (!ids || !ids.length) return;
+    this.achToasts = this.achToasts || [];
+    for (const id of ids) {
+      const it = SD.Achievements.item(id);
+      if (!it) continue;
+      this.achToasts.push({ id, name: it.name, rgb: it.rgb || '255,220,120', life: 3.4, max: 3.4 });
+    }
+    if (SD.Audio.achieve) SD.Audio.achieve(); else SD.Audio.click();
+  }
+  queueSkinToasts(ids) {
+    if (!ids || !ids.length) return;
+    this.achToasts = this.achToasts || [];
+    for (const id of ids) {
+      const it = SD.Skins.item(id);
+      if (!it || it.id === 'default') continue;
+      this.achToasts.push({ id: it.id, name: it.name, rgb: it.banner || '255,220,120', life: 3.6, max: 3.6, kind: 'skin' });
+    }
+    if (SD.Audio.achieve) SD.Audio.achieve(); else SD.Audio.click();
+  }
+  tickAchToasts(dt) {
+    const q = this.achToasts;
+    if (!q || !q.length) return;
+    q[0].life -= dt;
+    if (q[0].life <= 0) q.shift();
+  }
+  drawAchToasts(g) {
+    const q = this.achToasts;
+    if (!q || !q.length) return;
+    const t = q[0];
+    const a = Math.min(1, t.life, (t.max - t.life) * 4);
+    const touch = SD.Input.touchMode;
+    const w = touch ? 220 : 250, h = touch ? 40 : 44;
+    const x = W - 10 - w, y = 54;
+    g.save();
+    g.globalAlpha = a * 0.92;
+    SD.drawMetalPanel(g, x, y, w, h, 8, { rgb: t.rgb, edge: 0.55, line: 1.2, top: 'rgba(24,28,36,0.72)', mid: 'rgba(10,12,18,0.7)', bot: 'rgba(6,8,12,0.7)' });
+    g.restore();
+    SD.drawAchIcon(g, SD.Achievements.item(t.id), x + 20, y + h / 2, 11, t.rgb, false);
+    SD.neonText(g, t.kind === 'skin' ? 'SKIN UNLOCKED' : 'ACHIEVEMENT', x + 38, y + 13, 8, t.rgb, { blur: 2, alpha: a * 0.85, align: 'left' });
+    SD.neonText(g, t.name, x + 38, y + 28, 12, '230,235,245', { blur: 3, alpha: a, align: 'left' });
+  }
+  drawDailyMods(g) {
+    const chal = this.dailyChal;
+    if (!chal || !chal.mods) return;
+    const labels = ['DAILY'].concat(chal.mods.map(m => SD.Daily.modTitle(m, chal)));
+    const dconf = SD.diffConf(chal.difficulty || this.difficulty);
+    if (dconf) labels.splice(1, 0, dconf.name);
+    const text = labels.join('   ·   ');
+    const y = 100;
+    g.save();
+    const tw = 8 * text.length * 0.62 + 28;
+    const w = Math.min(520, Math.max(260, tw));
+    SD.drawMetalPanel(g, (W - w) / 2, y - 11, w, 22, 8, { rgb: '255,200,90', edge: 0.4, line: 1, top: 'rgba(30,28,22,0.7)', mid: 'rgba(12,12,16,0.7)', bot: 'rgba(8,8,12,0.7)' });
+    g.restore();
+    SD.neonText(g, text, W / 2, y + 1, 11, '255,210,130', { blur: 3, alpha: 0.95 });
+  }
+
   drawHud(g) {
     // top bar
     SD.drawMetalPanel(g, 0, 0, W, 48, 0, { rgb: '150,170,190', edge: 0.22, line: 1 });
@@ -5017,6 +5580,7 @@ SD.Defense = class {
       const label = (this.level.short || this.level.name) + (dconf && dconf.id !== 'easy' ? '  ·  ' + dconf.name : '');
       SD.neonText(g, label, 470, 24, 13, (dconf && dconf.id !== 'easy') ? dconf.rgb : '180,200,220', { blur: 6, alpha: 0.85 });
     }
+    if (this.daily && this.dailyChal && !this.score) this.drawDailyMods(g);
 
     // bottom bar
     SD.drawMetalPanel(g, 0, H - C().hud.bottom, W, C().hud.bottom, 0, { rgb: '150,170,190', edge: 0.22, line: 1 });
@@ -5101,16 +5665,32 @@ SD.Defense = class {
       ['EARLY-SEND BONUS', '+' + (s.early || 0)],
       ['TIME', mm + ':' + ss],
     ];
+    if (s.daily) {
+      rows.push(['DAILY SCORE', String(s.dailyScore || 0)]);
+      rows.push(['BEST', String(s.dailyBest || 0)]);
+      if (s.dailyAward) rows.push(['ARMORY STAR', '+1']);
+      else rows.push(['STREAK', String(s.dailyStreak || 0)]);
+    }
+    const rh = s.daily ? 28 : 36;
+    const startY = s.daily ? 200 : 210;
     rows.forEach((row, i) => {
-      const yy = 210 + i * 36;
-      SD.neonText(g, row[0], W / 2 - 220, yy, 16, '180,200,220', { blur: 6, align: 'left' });
-      SD.neonText(g, row[1], W / 2 + 220, yy, 18, '255,220,120', { blur: 8, align: 'right' });
+      const yy = startY + i * rh;
+      SD.neonText(g, row[0], W / 2 - 220, yy, s.daily ? 14 : 16, '180,200,220', { blur: 6, align: 'left' });
+      SD.neonText(g, row[1], W / 2 + 220, yy, s.daily ? 16 : 18, '255,220,120', { blur: 8, align: 'right' });
     });
+    if (s.daily) {
+      this.nextBtn.y = 500; this.menuBtn.y = 500; this.nextBtn.label = 'DONE';
+    }
     const next = this.nextBtn || { x: W / 2, y: 456, w: 260, h: 48, label: s.last ? 'SECTOR HELD' : 'NEXT LEVEL', rgb: '80,170,255', size: 20 };
     const menu = this.menuBtn || { x: W / 2, y: 512, w: 240, h: 44, label: 'MENU', rgb: '255,80,220', size: 18 };
     const mouse = SD.Input.mouse;
-    SD.drawButton(g, next, mouse.over && SD.inBtn(next, mouse), this.T);
-    SD.drawButton(g, menu, mouse.over && SD.inBtn(menu, mouse), this.T);
+    if (s.daily) {
+      next.y = 500; next.label = 'DONE';
+      SD.drawButton(g, next, mouse.over && SD.inBtn(next, mouse), this.T);
+    } else {
+      SD.drawButton(g, next, mouse.over && SD.inBtn(next, mouse), this.T);
+      SD.drawButton(g, menu, mouse.over && SD.inBtn(menu, mouse), this.T);
+    }
   }
 
   drawRestartAsk(g) {
@@ -5305,6 +5885,78 @@ SD.Defense = class {
       this.shop = 'laser';
       this.picked = null;
       this.ghost = { tx: 8, ty: 6 };
+    } else if (id === 'toast' || id === 'achtoast') {
+      plant(layout);
+      this.difficulty = 'hard';
+      this.credits = 260;
+      this.waveIndex = 3;
+      this.startWave();
+      const types = ['scout', 'interceptor', 'fighter', 'armored', 'juggernaut', 'shielded', 'cryo', 'interceptor', 'scout', 'armored', 'fighter', 'cryo', 'interceptor', 'scout'];
+      const dists = [60, 150, 250, 360, 470, 580, 700, 820, 940, 1060, 1180, 1300, 1420, 1540];
+      this.enemies = [];
+      types.forEach((tp, i) => this.spawn(tp, dists[i]));
+      this.groups = [];
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16.4;
+      this.banner = null;
+      this.achToasts = [{ id: 'three-star', name: 'THREE-STAR', rgb: '255,220,120', life: 3.2, max: 3.4 }];
+      this._freezeSim = true;
+    } else if (id === 'dailyhud' || id === 'dailygame') {
+      this.daily = true;
+      this.dailyChal = {
+        date: SD.Daily.todayKey(),
+        levelIndex: 0,
+        difficulty: 'medium',
+        mods: [
+          { id: 'speed', name: 'DOUBLE SPEED' },
+          { id: 'nosell', name: 'NO SELLING' },
+        ],
+        types: null,
+        levelName: 'ORBITAL STATION',
+        short: 'Orbital',
+      };
+      this.difficulty = 'medium';
+      this.setLevel(0);
+      this.reset();
+      plant(layout);
+      this.credits = 260;
+      this.waveIndex = 3;
+      this.startWave();
+      const types = ['scout', 'interceptor', 'fighter', 'armored', 'juggernaut', 'shielded', 'cryo', 'interceptor', 'scout', 'armored', 'fighter', 'cryo'];
+      const dists = [60, 150, 250, 360, 470, 580, 700, 820, 940, 1060, 1180, 1300];
+      this.enemies = [];
+      types.forEach((tp, i) => this.spawn(tp, dists[i]));
+      this.groups = [];
+      this.sim(0.8);
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16.4;
+      this.banner = null;
+      this._freezeSim = true;
+    } else if (id === 'skiningame' || id === 'skinhud') {
+      if (!this.progress) this.progress = SD.Progress.empty();
+      if (!this.progress.skins) this.progress.skins = SD.Skins.empty();
+      this.progress.skins.current = 'royal';
+      this.progress.skins.unlocked = this.progress.skins.unlocked || { default: 1 };
+      this.progress.skins.unlocked.royal = 1;
+      this.rebakeTurrets('royal');
+      plant(layout);
+      this.difficulty = 'hard';
+      this.credits = 260;
+      this.waveIndex = 3;
+      this.startWave();
+      const types = ['scout', 'interceptor', 'fighter', 'armored', 'juggernaut', 'shielded', 'cryo', 'interceptor', 'scout', 'armored', 'fighter', 'cryo', 'interceptor', 'scout'];
+      const dists = [60, 150, 250, 360, 470, 580, 700, 820, 940, 1060, 1180, 1300, 1420, 1540];
+      this.enemies = [];
+      types.forEach((tp, i) => this.spawn(tp, dists[i]));
+      this.groups = [];
+      this.sim(0.9);
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16.4;
+      this.banner = null;
+      this._freezeSim = true;
     } else if (id === 'midwave') {
       plant(layout);
       this.difficulty = 'hard';

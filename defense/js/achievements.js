@@ -1,0 +1,255 @@
+/* Achievements catalog, backfill, unlocks, icons, and toasts. */
+(() => {
+  const LEVELS = () => (SD.CONFIG && SD.CONFIG.levels) || [];
+  const BOSS = [
+    ['boss-orbital', 'ORBITAL WRECK', 'Defeat the boss of Orbital Station.'],
+    ['boss-belt', 'BELT BREAKER', 'Defeat the boss of Asteroid Belt.'],
+    ['boss-moon', 'MOONFALL', 'Defeat the boss of Moon Base.'],
+    ['boss-dock', 'DRYDOCK DOWN', 'Defeat the boss of Solar Drydock.'],
+    ['boss-gates', 'TWIN FALLS', 'Defeat the boss of Twin Gates.'],
+    ['boss-eclipse', 'RIM SILENCE', 'Defeat the boss of Eclipse Rim.'],
+    ['boss-wreck', 'YARD CLEAR', 'Defeat the boss of Wreck Yard.'],
+    ['boss-storm', 'NEEDLE POINT', 'Defeat the boss of Storm Needle.'],
+    ['boss-shatter', 'SHATTERED', 'Defeat the boss of Shatter Gate.'],
+  ];
+
+  const LIST = [
+    { id: 'first-clear', name: 'FIRST LIGHT', hint: 'Clear any story level.', cat: 'story', rgb: '255,220,120' },
+    { id: 'sweep-easy', name: 'EASY SWEEP', hint: 'Clear all 9 story levels on Easy.', cat: 'story', rgb: '255,220,120', bar: 'sweep-easy', goal: 9 },
+    { id: 'sweep-medium', name: 'MEDIUM SWEEP', hint: 'Clear all 9 story levels on Medium.', cat: 'story', rgb: '80,170,255', bar: 'sweep-medium', goal: 9 },
+    { id: 'sweep-hard', name: 'HARD SWEEP', hint: 'Clear all 9 story levels on Hard. Unlocks the Royal Gold turret skin.', cat: 'story', rgb: '255,70,80', bar: 'sweep-hard', goal: 9 },
+    { id: 'three-star', name: 'THREE-STAR', hint: 'Earn 3 stars on any story level.', cat: 'story', rgb: '255,220,120' },
+    { id: 'constellation', name: 'CONSTELLATION', hint: 'Earn 3 stars on every story level. 3-starring all 9 on Medium unlocks the Crystal Plasma turret skin.', cat: 'story', rgb: '255,220,140', bar: 'constellation', goal: 9 },
+  ];
+  BOSS.forEach((b, i) => {
+    LIST.push({ id: b[0], name: b[1], hint: b[2], cat: 'boss', rgb: '200,210,230', level: i });
+  });
+  LIST.push(
+    { id: 'siege-10', name: 'TENTH WAVE', hint: 'Reach wave 10 in LAST STAND.', cat: 'siege', rgb: '255,200,120', bar: 'siege', goal: 10 },
+    { id: 'siege-25', name: 'DEEP WATCH', hint: 'Reach wave 25 in LAST STAND.', cat: 'siege', rgb: '255,180,100', bar: 'siege', goal: 25 },
+    { id: 'siege-50', name: 'THE GATE', hint: 'Reach wave 50 in LAST STAND.', cat: 'siege', rgb: '255,80,160', bar: 'siege', goal: 50 },
+    { id: 'siege-75', name: 'LONG SIEGE', hint: 'Reach wave 75 in LAST STAND.', cat: 'siege', rgb: '255,140,90', bar: 'siege', goal: 75 },
+    { id: 'siege-100', name: 'CENTURION', hint: 'Reach wave 100 in LAST STAND.', cat: 'siege', rgb: '255,220,140', bar: 'siege', goal: 100 },
+    { id: 'dark-avrill', name: 'DARK AVRILL', hint: 'Defeat Dark Avrill in LAST STAND. Unlocks the Dark Avrill turret skin.', cat: 'siege', rgb: '255,80,180' },
+    { id: 'kills-1000', name: 'ACE GUNNER', hint: 'Destroy 1,000 ships.', cat: 'combat', rgb: '255,160,80', bar: 'kills', goal: 1000 },
+    { id: 'mk3', name: 'MAXED OUT', hint: 'Upgrade a turret to MK III.', cat: 'combat', rgb: '255,220,90' },
+    { id: 'full-rack', name: 'FULL RACK', hint: 'Build every standard turret type.', cat: 'combat', rgb: '80,200,255', bar: 'types', goal: 6 },
+    { id: 'flawless', name: 'FLAWLESS', hint: 'Win a story level without losing hull. On Medium or Hard, unlocks the Stealth Carbon turret skin.', cat: 'combat', rgb: '80,255,180' },
+    { id: 'specialist', name: 'SPECIALIST', hint: 'Win a story level using only one turret type.', cat: 'combat', rgb: '180,200,255' },
+    { id: 'avrill-online', name: 'AVRILL ONLINE', hint: 'Place the Avrill Turret.', cat: 'combat', rgb: '255,140,200' },
+    { id: 'capstone', name: 'KEYSTONE', hint: 'Buy an ARMORY capstone.', cat: 'armory', rgb: '255,180,90' },
+    { id: 'daily-clear', name: 'DAILY DUTY', hint: 'Complete a Daily Challenge. Unlocks the Scrapyard turret skin. Five daily clears also unlock Crystal Plasma.', cat: 'daily', rgb: '255,210,120' },
+    { id: 'daily-streak-7', name: 'WEEK ON WATCH', hint: 'Clear Daily Challenges on 7 days in a row.', cat: 'daily', rgb: '255,200,90', bar: 'streak', goal: 7 },
+    { id: 'close-call', name: 'CLOSE CALL', hint: 'Win a story level with 1 hull remaining.', cat: 'secret', rgb: '255,90,110', secret: true },
+    { id: 'early-bird', name: 'EARLY BIRD', hint: 'Win a story level after sending at least 8 waves early.', cat: 'secret', rgb: '80,220,255', secret: true },
+  );
+
+  function swept(p, diff) {
+    const arr = (p && p.diffStars && p.diffStars[diff]) || [];
+    const n = LEVELS().length || arr.length || 9;
+    let c = 0;
+    for (let i = 0; i < n; i++) if ((arr[i] | 0) > 0) c++;
+    return { c, n };
+  }
+  function threeCount(p) {
+    const n = LEVELS().length || ((p && p.stars && p.stars.length) || 9);
+    let c = 0;
+    for (let i = 0; i < n; i++) if (((p.stars && p.stars[i]) | 0) >= 3) c++;
+    return { c, n };
+  }
+  function ownsCap(p) {
+    if (!p) return false;
+    if (SD.StarShop && SD.StarShop.ownsCap) {
+      return !!(SD.StarShop.ownsCap(p, 'offense-cap') || SD.StarShop.ownsCap(p, 'control-cap') || SD.StarShop.ownsCap(p, 'engineering-cap'));
+    }
+    const b = p.bought || [];
+    return b.some(id => id === 'offense-cap' || id === 'control-cap' || id === 'engineering-cap' || (id && String(id).indexOf('-mk4') >= 0));
+  }
+
+  SD.Achievements = {
+    list: LIST,
+    item(id) { return LIST.find(it => it.id === id) || null; },
+    empty() { return { unlocked: {}, stats: { kills: 0, types: [], mk3: 0, avrillPlaced: 0 } }; },
+    migrate(raw) {
+      const a = this.empty();
+      if (!raw || typeof raw !== 'object') return a;
+      if (raw.unlocked && typeof raw.unlocked === 'object') {
+        Object.keys(raw.unlocked).forEach(id => { if (raw.unlocked[id]) a.unlocked[id] = raw.unlocked[id]; });
+      }
+      const s = raw.stats || {};
+      a.stats.kills = Math.max(0, s.kills | 0);
+      a.stats.types = Array.isArray(s.types) ? s.types.filter(k => typeof k === 'string') : [];
+      a.stats.mk3 = s.mk3 ? 1 : 0;
+      a.stats.avrillPlaced = s.avrillPlaced ? 1 : 0;
+      return a;
+    },
+    isUnlocked(p, id) { return !!(p && p.achievements && p.achievements.unlocked && p.achievements.unlocked[id]); },
+    visible(p) {
+      return LIST.filter(it => !it.secret || this.isUnlocked(p, it.id));
+    },
+    totals(p) {
+      const secrets = LIST.filter(it => it.secret);
+      const found = secrets.filter(it => this.isUnlocked(p, it.id)).length;
+      const denom = LIST.length - secrets.length + found;
+      const have = LIST.filter(it => this.isUnlocked(p, it.id)).length;
+      return { have, denom, all: LIST.length, secrets: found };
+    },
+    progress(p, it) {
+      if (!it || !it.bar) return null;
+      const st = (p && p.achievements && p.achievements.stats) || {};
+      if (it.bar === 'sweep-easy') return swept(p, 'easy').c;
+      if (it.bar === 'sweep-medium') return swept(p, 'medium').c;
+      if (it.bar === 'sweep-hard') return swept(p, 'hard').c;
+      if (it.bar === 'constellation') return threeCount(p).c;
+      if (it.bar === 'kills') return Math.min(it.goal, st.kills | 0);
+      if (it.bar === 'types') return Math.min(it.goal, (st.types || []).length);
+      if (it.bar === 'siege') return Math.min(it.goal, (p && p.siegeBestWave) | 0);
+      if (it.bar === 'streak') return Math.min(it.goal, (SD.Daily && p && p.daily) ? SD.Daily.liveStreak(p.daily) : ((p && p.daily && p.daily.streak) | 0));
+      return 0;
+    },
+    met(p, it, ctx) {
+      ctx = ctx || {};
+      const st = (p && p.achievements && p.achievements.stats) || {};
+      const id = it.id;
+      if (id === 'first-clear') return swept(p, 'easy').c + swept(p, 'medium').c + swept(p, 'hard').c > 0 || !!ctx.win;
+      if (id === 'sweep-easy') return swept(p, 'easy').c >= 9;
+      if (id === 'sweep-medium') return swept(p, 'medium').c >= 9;
+      if (id === 'sweep-hard') return swept(p, 'hard').c >= 9;
+      if (id === 'three-star') return threeCount(p).c > 0 || (ctx.win && (ctx.stars | 0) >= 3);
+      if (id === 'constellation') return threeCount(p).c >= 9;
+      if (it.level != null) {
+        const i = it.level;
+        const ds = (p && p.diffStars) || {};
+        return ((ds.easy && ds.easy[i]) | 0) > 0 || ((ds.medium && ds.medium[i]) | 0) > 0 || ((ds.hard && ds.hard[i]) | 0) > 0 || !!(ctx.win && ctx.levelIndex === i);
+      }
+      if (id === 'siege-10') return ((p && p.siegeBestWave) | 0) >= 10 || (ctx.siegeWave | 0) >= 10;
+      if (id === 'siege-25') return ((p && p.siegeBestWave) | 0) >= 25 || (ctx.siegeWave | 0) >= 25;
+      if (id === 'siege-50') return ((p && p.siegeBestWave) | 0) >= 50 || (ctx.siegeWave | 0) >= 50;
+      if (id === 'siege-75') return ((p && p.siegeBestWave) | 0) >= 75 || (ctx.siegeWave | 0) >= 75;
+      if (id === 'siege-100') return ((p && p.siegeBestWave) | 0) >= 100 || (ctx.siegeWave | 0) >= 100;
+      if (id === 'dark-avrill') return !!(p && p.avrillKilled) || !!ctx.avrill;
+      if (id === 'kills-1000') return (st.kills | 0) >= 1000;
+      if (id === 'mk3') return !!(st.mk3) || !!ctx.mk3;
+      if (id === 'full-rack') return (st.types || []).length >= 6;
+      if (id === 'flawless') return !!ctx.flawless || !!st.flawless;
+      if (id === 'specialist') return !!ctx.specialist || !!st.specialist;
+      if (id === 'avrill-online') return !!(st.avrillPlaced) || !!ctx.avrillPlaced;
+      if (id === 'capstone') return ownsCap(p);
+      if (id === 'daily-clear') return !!(p && p.daily && p.daily.lastClear) || !!ctx.daily;
+      if (id === 'daily-streak-7') return ((p && p.daily && p.daily.streak) | 0) >= 7 || (ctx.streak | 0) >= 7;
+      if (id === 'close-call') return !!ctx.closeCall;
+      if (id === 'early-bird') return !!ctx.earlyBird;
+      return false;
+    },
+    /* Backfill from existing save fields. No toasts. Returns whether anything new unlocked. */
+    sync(p) {
+      if (!p) return false;
+      if (!p.achievements) p.achievements = this.empty();
+      const now = Date.now();
+      let added = false;
+      for (const it of LIST) {
+        if (this.isUnlocked(p, it.id)) continue;
+        if (this.met(p, it, {})) {
+          p.achievements.unlocked[it.id] = now;
+          added = true;
+        }
+      }
+      return added;
+    },
+    unlockFrom(p, ctx) {
+      if (!p) return [];
+      if (!p.achievements) p.achievements = this.empty();
+      const now = Date.now();
+      const got = [];
+      for (const it of LIST) {
+        if (this.isUnlocked(p, it.id)) continue;
+        if (this.met(p, it, ctx || {})) {
+          p.achievements.unlocked[it.id] = now;
+          got.push(it.id);
+        }
+      }
+      return got;
+    },
+    addKills(p, n) {
+      if (!p.achievements) p.achievements = this.empty();
+      p.achievements.stats.kills = (p.achievements.stats.kills | 0) + (n | 0);
+    },
+    addType(p, kind) {
+      if (!p.achievements) p.achievements = this.empty();
+      const types = p.achievements.stats.types || (p.achievements.stats.types = []);
+      if (kind && ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse'].indexOf(kind) >= 0 && types.indexOf(kind) < 0) types.push(kind);
+    },
+    mark(p, key) {
+      if (!p.achievements) p.achievements = this.empty();
+      p.achievements.stats[key] = 1;
+    },
+  };
+
+  SD.drawAchIcon = function (g, it, x, y, s, rgb, locked) {
+    const a = locked ? 0.45 : 1;
+    g.save();
+    g.translate(x, y);
+    g.globalAlpha = a;
+    g.strokeStyle = `rgba(${rgb},0.95)`;
+    g.fillStyle = `rgba(${rgb},0.85)`;
+    g.lineWidth = 1.5;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    const id = (it && it.id) || '';
+    if (id.indexOf('sweep-') === 0 || id === 'first-clear' || id === 'three-star' || id === 'constellation') {
+      g.beginPath();
+      g.moveTo(0, -s * 0.55); g.lineTo(s * 0.18, -s * 0.12); g.lineTo(s * 0.58, -s * 0.12);
+      g.lineTo(s * 0.24, s * 0.12); g.lineTo(s * 0.36, s * 0.55); g.lineTo(0, s * 0.28);
+      g.lineTo(-s * 0.36, s * 0.55); g.lineTo(-s * 0.24, s * 0.12); g.lineTo(-s * 0.58, -s * 0.12);
+      g.lineTo(-s * 0.18, -s * 0.12); g.closePath();
+      locked ? g.stroke() : (g.globalAlpha *= 0.35, g.fill(), g.globalAlpha /= 0.35, g.stroke());
+    } else if (id.indexOf('boss-') === 0) {
+      g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.2, s * 0.08); g.lineTo(0, -s * 0.28); g.lineTo(s * 0.2, s * 0.08); g.closePath(); g.stroke();
+    } else if (id.indexOf('siege-') === 0) {
+      g.beginPath(); g.moveTo(0, -s * 0.5); g.lineTo(s * 0.38, s * 0.45); g.lineTo(-s * 0.38, s * 0.45); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.18); g.lineTo(0, s * 0.22); g.stroke();
+    } else if (id === 'dark-avrill' || id === 'avrill-online') {
+      g.beginPath(); g.arc(0, -s * 0.08, s * 0.28, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.42, s * 0.42); g.lineTo(0, s * 0.08); g.lineTo(s * 0.42, s * 0.42); g.stroke();
+    } else if (id === 'kills-1000') {
+      g.beginPath(); g.moveTo(-s * 0.45, s * 0.2); g.lineTo(s * 0.45, s * 0.2); g.lineTo(s * 0.2, -s * 0.45); g.lineTo(-s * 0.2, -s * 0.45); g.closePath(); g.stroke();
+      g.beginPath(); g.arc(0, 0.02 * s, s * 0.12, 0, Math.PI * 2); g.fill();
+    } else if (id === 'mk3' || id === 'full-rack' || id === 'specialist') {
+      g.beginPath(); g.arc(0, s * 0.12, s * 0.32, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.5); g.lineTo(0, -s * 0.08); g.stroke();
+    } else if (id === 'flawless') {
+      g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.18, 0.02 * s); g.lineTo(-0.04 * s, s * 0.2); g.lineTo(s * 0.28, -s * 0.22); g.stroke();
+    } else if (id === 'capstone' || id === 'daily-clear' || id === 'daily-streak-7') {
+      g.beginPath();
+      g.moveTo(0, -s * 0.5); g.lineTo(s * 0.4, 0); g.lineTo(0, s * 0.5); g.lineTo(-s * 0.4, 0); g.closePath();
+      locked ? g.stroke() : (g.globalAlpha *= 0.3, g.fill(), g.globalAlpha /= 0.3, g.stroke());
+    } else if (id === 'close-call') {
+      g.beginPath(); g.arc(0, 0, s * 0.4, 0.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+      g.beginPath(); g.arc(0, s * 0.22, 1.4, 0, Math.PI * 2); g.fill();
+    } else if (id === 'early-bird') {
+      g.beginPath(); g.moveTo(-s * 0.4, s * 0.1); g.lineTo(s * 0.45, 0); g.lineTo(-s * 0.4, -s * 0.1); g.closePath(); g.fill();
+      g.beginPath(); g.arc(-s * 0.1, 0, s * 0.22, 0, Math.PI * 2); g.stroke();
+    } else {
+      g.beginPath(); g.arc(0, 0, s * 0.36, 0, Math.PI * 2); g.stroke();
+    }
+    g.restore();
+  };
+
+  SD.drawAchBar = function (g, x, y, w, h, u, rgb) {
+    g.save();
+    SD.roundRect(g, x, y, w, h, h / 2);
+    g.fillStyle = 'rgba(8,10,16,0.7)'; g.fill();
+    g.strokeStyle = `rgba(${rgb},0.35)`; g.lineWidth = 1; g.stroke();
+    const p = Math.max(0, Math.min(1, u));
+    if (p > 0) {
+      g.save();
+      SD.roundRect(g, x, y, w, h, h / 2); g.clip();
+      g.fillStyle = `rgba(${rgb},0.7)`;
+      g.fillRect(x, y, w * p, h);
+      g.restore();
+    }
+    g.restore();
+  };
+})();

@@ -355,9 +355,8 @@ function drawTeslaHead(g, level) {
   }
 }
 function drawNebulaHead(g, level, skin) {
-  const dark = skin === 'dark';
-  // Heavy dark-energy projector: long void barrel, red core (matches Nebula's mothership).
-  metalBox(g, -10, 6, 20, 12, 3, dark ? ['#3a3038', '#121014', '#050308'] : ['#8a8490', '#2e2830', '#121014']);
+  // Colors stay on the stock red path. Skin remaps run at bake time.
+  metalBox(g, -10, 6, 20, 12, 3, ['#8a8490', '#2e2830', '#121014']);
   bolt(g, -6, 14, 1.2); bolt(g, 6, 14, 1.2);
   // rear reactor — ship dome: #ffc8c8 / #e6283c / #5a0014, glow 255,80,80
   g.beginPath(); g.arc(0, 12, 7, 0, Math.PI * 2);
@@ -367,10 +366,10 @@ function drawNebulaHead(g, level, skin) {
   g.strokeStyle = '#0a0810'; g.lineWidth = 1; g.stroke();
   coreGlow(g, 0, 12, 7, '255,80,80');
   // long shrouded barrel (neutral dark metal)
-  metalBox(g, -7, -34, 14, 40, 3, dark ? ['#2a2028', '#100814', '#050208'] : ['#6a646c', '#2a2430', '#0e0c14']);
+  metalBox(g, -7, -34, 14, 40, 3, ['#6a646c', '#2a2430', '#0e0c14']);
   metalBox(g, -5, -38, 10, 10, 2, ['#9a9098', '#3a3438', '#141014']);
   // coil rings — ship wing / stripe red
-  g.strokeStyle = dark ? '#6a0030' : '#a00c1e'; g.lineWidth = 1.4;
+  g.strokeStyle = '#a00c1e'; g.lineWidth = 1.4;
   for (const y of [-8, -16, -24]) {
     g.beginPath(); g.ellipse(0, y, 8, 2.4, 0, 0, Math.PI * 2); g.stroke();
   }
@@ -1032,7 +1031,8 @@ SD.Sprites = {
   /* Modern metallic sci-fi turrets. Base is static; head/barrel rotates. Glow is accent-only. */
   turretBase(kind, level = 1, skin) {
     const size = 84;
-    return partCanvas(size, g => {
+    const spr = partCanvas(size, g => {
+      if (SD.Skins && SD.Skins.beginBake) SD.Skins.beginBake(g, skin);
       // contact shadow
       g.save();
       g.scale(1, 0.45);
@@ -1048,7 +1048,6 @@ SD.Sprites = {
                   : kind === 'railgun' ? ['#a09a80', '#545040', '#1e1c14']
                   : kind === 'tesla' ? ['#8a8498', '#4a4458', '#1a1824']
                   : kind === 'pulse' ? ['#7a988c', '#3e5448', '#16201a']
-                  : kind === 'nebula' && skin === 'dark' ? ['#3a3038', '#161014', '#070508']
                   : kind === 'nebula' ? ['#6a646c', '#2e282c', '#121014']
                   : kind === 'avrill' ? ['#8a6a80', '#3a2434', '#140812']
                   : ['#8a93a2', '#4a5260', '#1a1e26'];
@@ -1067,7 +1066,7 @@ SD.Sprites = {
       g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 0.7; g.stroke();
 
       // kind accent as a painted inset ring (flat, not neon)
-      const accent = kind === 'laser' ? '#2a4a72' : kind === 'missile' ? '#6a3a18' : kind === 'ice' ? '#2a5a62' : kind === 'railgun' ? '#6a5a18' : kind === 'tesla' ? '#4a3a72' : kind === 'pulse' ? '#1a5a44' : (kind === 'nebula' && skin === 'dark') ? '#6a0030' : kind === 'nebula' ? '#a00c1e' : kind === 'avrill' ? '#c01880' : '#2a4a72';
+      const accent = kind === 'laser' ? '#2a4a72' : kind === 'missile' ? '#6a3a18' : kind === 'ice' ? '#2a5a62' : kind === 'railgun' ? '#6a5a18' : kind === 'tesla' ? '#4a3a72' : kind === 'pulse' ? '#1a5a44' : kind === 'nebula' ? '#a00c1e' : kind === 'avrill' ? '#c01880' : '#2a4a72';
       g.beginPath(); g.arc(0, 0, R - 5.4, 0, Math.PI * 2);
       g.strokeStyle = accent; g.lineWidth = 1.6; g.stroke();
 
@@ -1127,30 +1126,34 @@ SD.Sprites = {
       g.beginPath(); g.arc(0, 0, 6.5, 0, Math.PI * 2); g.fillStyle = well; g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 0.8; g.stroke();
       // tiny status lamp (accent glow)
-      const lamp = kind === 'laser' ? '#5aa8e8' : kind === 'missile' ? '#e09040' : kind === 'ice' ? '#8ad4e8' : kind === 'railgun' ? '#e0c050' : kind === 'tesla' ? '#b090f0' : kind === 'pulse' ? '#50e0a8' : (kind === 'nebula' && skin === 'dark') ? '#ff3080' : kind === 'nebula' ? '#ff6060' : kind === 'avrill' ? '#ff46c8' : '#5aa8e8';
+      const lamp = kind === 'laser' ? '#5aa8e8' : kind === 'missile' ? '#e09040' : kind === 'ice' ? '#8ad4e8' : kind === 'railgun' ? '#e0c050' : kind === 'tesla' ? '#b090f0' : kind === 'pulse' ? '#50e0a8' : kind === 'nebula' ? '#ff6060' : kind === 'avrill' ? '#ff46c8' : '#5aa8e8';
       g.beginPath(); g.arc(0, 0, 1.6, 0, Math.PI * 2);
       g.fillStyle = lamp; g.fill();
       g.fillStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.arc(-0.4, -0.4, 0.5, 0, Math.PI * 2); g.fill();
     });
+    return (SD.Skins && SD.Skins.finishBake) ? SD.Skins.finishBake(spr, kind, level, skin) : spr;
   },
 
   turretHead(kind, level = 1, skin) {
     const size = 84;
-    return partCanvas(size, g => {
+    const spr = partCanvas(size, g => {
+      if (SD.Skins && SD.Skins.beginBake) SD.Skins.beginBake(g, skin);
       if (kind === 'laser') drawLaserHead(g, level);
       else if (kind === 'missile') drawMissileHead(g, level);
       else if (kind === 'ice') drawIceHead(g, level);
       else if (kind === 'railgun') drawRailgunHead(g, level);
       else if (kind === 'tesla') drawTeslaHead(g, level);
       else if (kind === 'avrill') drawAvrillHead(g, level);
-      else if (kind === 'nebula') drawNebulaHead(g, level, skin);
+      else if (kind === 'nebula') drawNebulaHead(g, level);
       else drawPulseHead(g, level);
     });
+    return (SD.Skins && SD.Skins.finishBake) ? SD.Skins.finishBake(spr, kind, level, skin) : spr;
   },
 
-  turretFlash(kind) {
+  turretFlash(kind, skin) {
     const size = 64;
-    return partCanvas(size, g => {
+    const spr = partCanvas(size, g => {
+      if (SD.Skins && SD.Skins.beginBake) SD.Skins.beginBake(g, skin);
       g.globalCompositeOperation = 'lighter';
       if (kind === 'laser') {
         const gr = g.createRadialGradient(0, 0, 0, 0, 0, 16);
@@ -1214,6 +1217,7 @@ SD.Sprites = {
         g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2); g.stroke();
       }
     });
+    return (SD.Skins && SD.Skins.finishBake) ? SD.Skins.finishBake(spr, kind, 1, skin) : spr;
   },
 
   station() {
