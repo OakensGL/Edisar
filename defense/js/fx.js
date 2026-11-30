@@ -721,6 +721,125 @@ function drawEdisarShip(g, kind) {
       canopy: [16, 0, 14, 6.8], emblem: [-2, 0, 7.6],
       spears: true, dark: true,
     },
+    veil: {
+      body: [[102, 0], [60, 9], [16, 15], [-26, 15], [-64, 11], [-88, 6], [-88, -6], [-64, -11], [-26, -15], [16, -15], [60, -9]],
+      wing: [[8, 14], [-22, 28], [-56, 32], [-80, 22], [-70, 12], [8, 12]],
+      inner: [[78, 0], [38, 5], [-10, 6], [-50, 4], [-70, 3], [-70, -3], [-50, -4], [-10, -6], [38, -5]],
+      stripe: [[94, 0], [48, 1.8], [-62, 1.8], [-62, -1.8], [48, -1.8]],
+      span: 15, wingSpan: 32, plates: [-60, -24, 8, 40, 68], plateY: 14,
+      turrets: [[30, 16], [-12, 18], [-46, 16]],
+      engines: { x: -94, ys: [-16, 0, 16], rx: 3.5, ry: 2.6 },
+      canopy: [24, 0, 11, 5.2], emblem: [-8, 0, 6],
+      dark: true,
+    },
+    spur: {
+      body: [[96, 0], [50, 18], [8, 24], [-30, 26], [-66, 20], [-90, 11], [-90, -11], [-66, -20], [-30, -26], [8, -24], [50, -18]],
+      wing: [[12, 22], [-14, 42], [-48, 50], [-78, 40], [-82, 22], [-52, 18], [12, 18]],
+      inner: [[70, 0], [28, 9], [-12, 11], [-50, 8], [-70, 5], [-70, -5], [-50, -8], [-12, -11], [28, -9]],
+      stripe: [[82, 0], [38, 2.2], [-56, 2.2], [-56, -2.2], [38, -2.2]],
+      span: 26, wingSpan: 50, plates: [-66, -30, 0, 32, 58], plateY: 22,
+      turrets: [[36, 22], [2, 28], [-36, 24]],
+      engines: { x: -96, ys: [-28, -10, 10, 28], rx: 3.7, ry: 2.8 },
+      canopy: [16, 0, 12, 6], emblem: [-6, 0, 6.6],
+    },
+    wellship: {
+      body: [[94, 0], [52, 16], [10, 24], [-28, 26], [-64, 20], [-88, 10], [-88, -10], [-64, -20], [-28, -26], [10, -24], [52, -16]],
+      wing: [[14, 22], [-10, 40], [-46, 46], [-76, 36], [-80, 20], [-50, 18], [14, 18]],
+      inner: [[68, 0], [28, 9], [-12, 11], [-48, 9], [-70, 5], [-70, -5], [-48, -9], [-12, -11], [28, -9]],
+      stripe: [[80, 0], [36, 2.2], [-54, 2.2], [-54, -2.2], [36, -2.2]],
+      span: 26, wingSpan: 46, plates: [-62, -28, 4, 34, 58], plateY: 22,
+      turrets: [[34, 22], [0, 28], [-36, 24], [-60, 20]],
+      engines: { x: -94, ys: [-28, -10, 10, 28], rx: 3.7, ry: 2.8 },
+      canopy: [18, 0, 13, 6.4], emblem: [-4, 0, 7],
+      dark: true,
+    },
+    pike: {
+      body: [[116, 0], [72, 7], [24, 11], [-20, 11], [-60, 8], [-92, 5], [-92, -5], [-60, -8], [-20, -11], [24, -11], [72, -7]],
+      wing: [[2, 10], [-24, 22], [-60, 24], [-80, 14], [-62, 8], [2, 8]],
+      inner: [[90, 0], [46, 4], [-8, 5], [-54, 3.2], [-76, 2.2], [-76, -2.2], [-54, -3.2], [-8, -5], [46, -4]],
+      stripe: [[108, 0], [60, 1.5], [-70, 1.5], [-70, -1.5], [60, -1.5]],
+      span: 11, wingSpan: 24, plates: [-58, -22, 16, 52, 86], plateY: 10,
+      turrets: [[40, 12], [-16, 14], [-52, 12]],
+      engines: { x: -98, ys: [-12, 0, 12], rx: 3.4, ry: 2.3 },
+      canopy: [32, 0, 10, 4.4], emblem: [0, 0, 5.4],
+      spears: true,
+    },
+    echo: {
+      body: [[14, 16], [-16, 18], [-54, 16], [-86, 9], [-86, -9], [-54, -16], [-16, -18], [14, -16]],
+      wing: [[-6, 16], [-24, 34], [-60, 36], [-80, 22], [-64, 14], [-6, 14]],
+      inner: [[8, 0], [-20, 8], [-58, 6], [-74, 3.5], [-74, -3.5], [-58, -6], [-20, -8]],
+      stripe: [[10, 0], [-22, 2], [-68, 2], [-68, -2], [-22, -2]],
+      span: 18, wingSpan: 36, plates: [-62, -28, -4], plateY: 16,
+      turrets: [[-4, 20], [-40, 24], [-64, 18]],
+      engines: { x: -92, ys: [-20, -8, 8, 20], rx: 3.5, ry: 2.7 },
+      canopy: [-8, 0, 11, 6], emblem: [-30, 0, 6.4],
+      spears: true, dark: true,
+    },
+    monarch: {
+      body: [[108, 0], [58, 18], [14, 26], [-28, 28], [-70, 22], [-98, 12], [-98, -12], [-70, -22], [-28, -28], [14, -26], [58, -18]],
+      wing: [[16, 24], [-8, 52], [-48, 60], [-86, 50], [-94, 26], [-58, 22], [16, 22]],
+      inner: [[80, 0], [36, 10], [-8, 13], [-50, 11], [-80, 6], [-80, -6], [-50, -11], [-8, -13], [36, -10]],
+      stripe: [[94, 0], [46, 2.4], [-64, 2.4], [-64, -2.4], [46, -2.4]],
+      span: 28, wingSpan: 60, plates: [-70, -32, 4, 40, 70], plateY: 24,
+      turrets: [[44, 24], [10, 32], [-28, 30], [-66, 26]],
+      engines: { x: -104, ys: [-34, -18, 0, 18, 34], rx: 4.0, ry: 3.0 },
+      canopy: [18, 0, 14, 6.8], emblem: [-2, 0, 7.8],
+      spears: true, dark: true,
+    },
+    cinder: {
+      body: [[100, 0], [56, 16], [12, 24], [-30, 26], [-68, 20], [-94, 11], [-94, -11], [-68, -20], [-30, -26], [12, -24], [56, -16]],
+      wing: [[12, 22], [-12, 44], [-50, 52], [-82, 42], [-88, 22], [-54, 18], [12, 18]],
+      inner: [[74, 0], [32, 9], [-10, 11], [-52, 9], [-76, 5], [-76, -5], [-52, -9], [-10, -11], [32, -9]],
+      stripe: [[88, 0], [42, 2.2], [-60, 2.2], [-60, -2.2], [42, -2.2]],
+      span: 26, wingSpan: 52, plates: [-68, -30, 4, 36, 64], plateY: 22,
+      turrets: [[38, 22], [4, 28], [-36, 24], [-64, 20]],
+      engines: { x: -100, ys: [-30, -10, 10, 30], rx: 3.8, ry: 2.8 },
+      canopy: [18, 0, 13, 6.2], emblem: [-4, 0, 7],
+      dark: true,
+    },
+    knife: {
+      body: [[118, 0], [74, 6], [26, 10], [-22, 10], [-64, 7], [-96, 4], [-96, -4], [-64, -7], [-22, -10], [26, -10], [74, -6]],
+      wing: [[0, 9], [-28, 20], [-64, 22], [-84, 12], [-66, 7], [0, 7]],
+      inner: [[94, 0], [48, 3.6], [-8, 4.4], [-56, 3], [-80, 2], [-80, -2], [-56, -3], [-8, -4.4], [48, -3.6]],
+      stripe: [[112, 0], [62, 1.4], [-74, 1.4], [-74, -1.4], [62, -1.4]],
+      span: 10, wingSpan: 22, plates: [-60, -22, 18, 56, 90], plateY: 9,
+      turrets: [[44, 11], [-12, 13], [-50, 11]],
+      engines: { x: -102, ys: [-10, 0, 10], rx: 3.3, ry: 2.2 },
+      canopy: [34, 0, 9, 4.2], emblem: [2, 0, 5],
+      spears: true,
+    },
+    trident: {
+      body: [[16, 16], [-18, 18], [-56, 16], [-90, 9], [-90, -9], [-56, -16], [-18, -18], [16, -16]],
+      wing: [[-4, 16], [-26, 36], [-62, 40], [-86, 24], [-68, 14], [-4, 14]],
+      inner: [[10, 0], [-22, 8], [-60, 6], [-78, 3.5], [-78, -3.5], [-60, -6], [-22, -8]],
+      stripe: [[12, 0], [-24, 2], [-72, 2], [-72, -2], [-24, -2]],
+      span: 18, wingSpan: 40, plates: [-66, -30, -4], plateY: 16,
+      turrets: [[0, 20], [-36, 24], [-68, 18]],
+      engines: { x: -96, ys: [-22, -8, 8, 22], rx: 3.6, ry: 2.7 },
+      canopy: [-6, 0, 11, 6], emblem: [-32, 0, 6.4],
+      spears: true, dark: true,
+    },
+    fang: {
+      body: [[104, 0], [58, 17], [14, 24], [-28, 26], [-68, 20], [-96, 11], [-96, -11], [-68, -20], [-28, -26], [14, -24], [58, -17]],
+      wing: [[14, 22], [-10, 46], [-48, 54], [-84, 44], [-90, 24], [-56, 20], [14, 20]],
+      inner: [[76, 0], [32, 9], [-10, 11], [-52, 9], [-78, 5], [-78, -5], [-52, -9], [-10, -11], [32, -9]],
+      stripe: [[90, 0], [44, 2.2], [-62, 2.2], [-62, -2.2], [44, -2.2]],
+      span: 26, wingSpan: 54, plates: [-70, -32, 4, 38, 68], plateY: 22,
+      turrets: [[40, 22], [6, 30], [-32, 26], [-68, 22]],
+      engines: { x: -102, ys: [-32, -12, 12, 32], rx: 3.8, ry: 2.9 },
+      canopy: [18, 0, 13, 6.4], emblem: [-4, 0, 7.2],
+    },
+    umbral: {
+      body: [[110, 0], [60, 18], [16, 26], [-28, 28], [-72, 22], [-100, 12], [-100, -12], [-72, -22], [-28, -28], [16, -26], [60, -18]],
+      wing: [[16, 24], [-8, 54], [-50, 62], [-90, 50], [-98, 26], [-60, 22], [16, 22]],
+      inner: [[82, 0], [36, 10], [-8, 13], [-52, 11], [-84, 6], [-84, -6], [-52, -11], [-8, -13], [36, -10]],
+      stripe: [[96, 0], [46, 2.4], [-68, 2.4], [-68, -2.4], [46, -2.4]],
+      span: 28, wingSpan: 62, plates: [-72, -34, 4, 42, 72], plateY: 24,
+      turrets: [[44, 24], [10, 32], [-28, 30], [-68, 26]],
+      engines: { x: -106, ys: [-36, -18, 0, 18, 36], rx: 4.1, ry: 3.0 },
+      canopy: [18, 0, 14, 6.8], emblem: [-2, 0, 7.8],
+      spears: true, dark: true,
+    },
   };
   const H = hulls[kind] || hulls.flagship;
 
@@ -934,6 +1053,71 @@ function drawSwarmerBody(g) {
   engineNozzle(g, -11, 0, 1.8, 1.5, '200,255,90');
 }
 
+
+function drawShadeBody(g) {
+  const hull = [[28, 0], [14, -3], [2, -4], [-16, -3], [-24, -2], [-24, 2], [-16, 3], [2, 4], [14, 3]];
+  const wingL = [[6, -3], [-10, -14], [-20, -11], [-8, -3]];
+  const wingR = [[6, 3], [-10, 14], [-20, 11], [-8, 3]];
+  dropShadow(g, hull, -1, 3, 0.26);
+  const steel = [[0, '#c8f0ec'], [0.4, '#2a5858'], [1, '#0c1818']];
+  metalPoly(g, wingL, -8, -14, -8, -2, steel);
+  metalPoly(g, wingR, -8, 2, -8, 14, steel);
+  metalPoly(g, hull, 0, -5, 0, 5, [[0, '#e0f8f4'], [0.4, '#3a6868'], [1, '#101c1c']]);
+  const stripe = [[20, 0], [6, -1.2], [-16, -1], [-16, 1], [6, 1.2]];
+  metalPoly(g, stripe, 0, -2, 0, 2, [[0, '#80dcd0'], [0.5, '#208078'], [1, '#0a2828']]);
+  canopy(g, 10, 0, 4.2, 2.2, '80,220,210');
+  engineNozzle(g, -23, -2.6, 2.0, 1.7, '80,220,210');
+  engineNozzle(g, -23, 2.6, 2.0, 1.7, '80,220,210');
+  coreGlow(g, -8, 0, 3.0, '80,220,210');
+}
+
+function drawMenderBody(g) {
+  const hull = [[24, 0], [12, -10], [-2, -14], [-16, -10], [-24, -4], [-24, 4], [-16, 10], [-2, 14], [12, 10]];
+  dropShadow(g, hull, -1, 3, 0.34);
+  metalPoly(g, hull, 0, -14, 0, 14, [[0, '#d8ffe8'], [0.4, '#3a6a50'], [1, '#14241c']]);
+  clipPoly(g, hull, g => {
+    g.strokeStyle = 'rgba(80,255,160,0.28)'; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(-6, -8); g.lineTo(-6, 8); g.stroke();
+    g.beginPath(); g.moveTo(-14, 0); g.lineTo(4, 0); g.stroke();
+  });
+  coreGlow(g, -4, 0, 4.4, '80,255,160');
+  metalBox(g, -6, -10, 4, 20, 1.2, ['#b8f0c8', '#2a5840', '#102018']);
+  metalBox(g, -14, -2, 16, 4, 1.2, ['#b8f0c8', '#2a5840', '#102018']);
+  canopy(g, 8, 0, 5, 3.2, '80,255,180');
+  engineNozzle(g, -23, -4, 2.2, 1.8, '80,255,160');
+  engineNozzle(g, -23, 4, 2.2, 1.8, '80,255,160');
+}
+
+function drawRazorBody(g) {
+  const hull = [[18, 0], [8, -2], [-2, -2.4], [-12, -1.4], [-14, 0], [-12, 1.4], [-2, 2.4], [8, 2]];
+  dropShadow(g, hull, -1, 2, 0.26);
+  metalPoly(g, hull, 0, -3, 0, 3, [[0, '#ffd0b0'], [0.4, '#a04020'], [1, '#301008']]);
+  canopy(g, 6, 0, 2.6, 1.3, '255,110,70');
+  engineNozzle(g, -13, 0, 1.7, 1.3, '255,110,70');
+  coreGlow(g, -4, 0, 2.0, '255,140,80');
+}
+
+
+function drawSplinterBody(g) {
+  const pod = [[24, 0], [12, -11], [0, -14], [-14, -11], [-24, -5], [-24, 5], [-14, 11], [0, 14], [12, 11]];
+  dropShadow(g, pod, -1, 3, 0.36);
+  metalPoly(g, pod, 0, -14, 0, 14, [[0, '#ffd0a8'], [0.4, '#8a4020'], [1, '#2a1008']]);
+  clipPoly(g, pod, g => {
+    g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 0.55;
+    g.beginPath(); g.arc(-2, -5, 3.8, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(-2, 5, 3.8, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(9, 0, 3.2, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(-12, 0, 3.0, 0, Math.PI * 2); g.stroke();
+  });
+  coreGlow(g, -2, -5, 3.0, '255,130,60');
+  coreGlow(g, -2, 5, 3.0, '255,130,60');
+  coreGlow(g, 9, 0, 2.6, '255,180,90');
+  coreGlow(g, -12, 0, 2.4, '255,110,50');
+  metalBox(g, -24, -5, 8, 10, 1.6, ['#f0b080', '#6a3018', '#201008']);
+  engineNozzle(g, -23, 0, 2.2, 1.8, '255,130,60');
+}
+
+
 function drawAvrillHead(g, level) {
   // Pink support projector: short shroud, magenta core, petal dishes.
   const pink = SD.AVRILL_BUFF && SD.AVRILL_BUFF.rgb || '255,70,200';
@@ -1013,9 +1197,24 @@ SD.Sprites = {
   flagship7() { return partCanvas(240, g => drawEdisarShip(g, 'harbinger')); },
   flagship8() { return partCanvas(240, g => drawEdisarShip(g, 'tempest')); },
   flagship9() { return partCanvas(240, g => drawEdisarShip(g, 'sovereign')); },
+  flagship10() { return partCanvas(240, g => drawEdisarShip(g, 'veil')); },
+  flagship11() { return partCanvas(240, g => drawEdisarShip(g, 'spur')); },
+  flagship12() { return partCanvas(240, g => drawEdisarShip(g, 'wellship')); },
+  flagship13() { return partCanvas(240, g => drawEdisarShip(g, 'pike')); },
+  flagship14() { return partCanvas(240, g => drawEdisarShip(g, 'echo')); },
+  flagship15() { return partCanvas(240, g => drawEdisarShip(g, 'monarch')); },
+  flagship16() { return partCanvas(240, g => drawEdisarShip(g, 'cinder')); },
+  flagship17() { return partCanvas(240, g => drawEdisarShip(g, 'knife')); },
+  flagship18() { return partCanvas(240, g => drawEdisarShip(g, 'trident')); },
+  flagship19() { return partCanvas(240, g => drawEdisarShip(g, 'fang')); },
+  flagship20() { return partCanvas(240, g => drawEdisarShip(g, 'umbral')); },
   wraith() { return partCanvas(80, g => drawWraithBody(g)); },
   hive() { return partCanvas(96, g => drawHiveBody(g)); },
   swarmer() { return partCanvas(48, g => drawSwarmerBody(g)); },
+  shade() { return partCanvas(80, g => drawShadeBody(g)); },
+  mender() { return partCanvas(96, g => drawMenderBody(g)); },
+  razor() { return partCanvas(48, g => drawRazorBody(g)); },
+  splinter() { return partCanvas(96, g => drawSplinterBody(g)); },
   shielded() {
     return partCanvas(90, g => drawShieldedBody(g));
   },
@@ -1367,6 +1566,98 @@ SD.drawSpaceBg = (g, variant = 'orbital') => {
       SD.glow(b, 160, 160, 280, 220, '255,80,60', 0.14);
       SD.glow(b, 860, 380, 300, 220, '255,160,40', 0.14);
       SD.glow(b, 512, 60, 360, 140, '255,200,80', 0.12);
+    } else if (variant === 'veil') {
+      gr.addColorStop(0, '#061014'); gr.addColorStop(0.55, '#0a181c'); gr.addColorStop(1, '#071216');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 180, 140, 320, 240, '40,180,170', 0.16);
+      SD.glow(b, 860, 400, 300, 220, '20,120,130', 0.14);
+      SD.glow(b, 512, 80, 360, 140, '80,220,210', 0.10);
+      b.strokeStyle = 'rgba(80,220,210,0.12)'; b.lineWidth = 1.4;
+      b.beginPath(); b.moveTo(80, 120); b.lineTo(400, 80); b.lineTo(700, 160); b.stroke();
+    } else if (variant === 'spur') {
+      gr.addColorStop(0, '#140c08'); gr.addColorStop(0.55, '#1a120c'); gr.addColorStop(1, '#100a06');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 160, 280, 220, '200,140,70', 0.14);
+      SD.glow(b, 820, 400, 280, 200, '160,90,40', 0.14);
+      SD.glow(b, 512, 60, 340, 140, '220,170,90', 0.10);
+      paintAsteroids(b);
+    } else if (variant === 'well') {
+      gr.addColorStop(0, '#06120c'); gr.addColorStop(0.55, '#0a1a12'); gr.addColorStop(1, '#06140e');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 512, 300, 360, 260, '40,200,120', 0.16);
+      SD.glow(b, 180, 120, 260, 200, '80,255,160', 0.10);
+      SD.glow(b, 860, 420, 260, 200, '20,140,80', 0.12);
+      const wg = b.createRadialGradient(512, 300, 20, 512, 300, 90);
+      wg.addColorStop(0, 'rgba(80,255,160,0.28)'); wg.addColorStop(1, 'rgba(20,80,40,0)');
+      b.fillStyle = wg; b.beginPath(); b.arc(512, 300, 90, 0, Math.PI * 2); b.fill();
+    } else if (variant === 'trench') {
+      gr.addColorStop(0, '#081018'); gr.addColorStop(0.55, '#0c1822'); gr.addColorStop(1, '#08141c');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 80, 260, 200, '140,200,255', 0.14);
+      SD.glow(b, 800, 400, 280, 200, '80,160,220', 0.12);
+      SD.glow(b, 512, 288, 200, 80, '180,230,255', 0.10);
+      b.strokeStyle = 'rgba(180,230,255,0.16)'; b.lineWidth = 2;
+      b.beginPath(); b.moveTo(0, 250); b.lineTo(1024, 250); b.stroke();
+      b.beginPath(); b.moveTo(0, 330); b.lineTo(1024, 330); b.stroke();
+    } else if (variant === 'echo') {
+      gr.addColorStop(0, '#0c0618'); gr.addColorStop(0.55, '#140a22'); gr.addColorStop(1, '#0a0614');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 140, 280, 220, '160,80,255', 0.14);
+      SD.glow(b, 820, 400, 300, 220, '120,40,200', 0.14);
+      SD.glow(b, 512, 80, 360, 140, '200,140,255', 0.10);
+      b.strokeStyle = 'rgba(190,140,255,0.14)'; b.lineWidth = 1.3;
+      b.beginPath(); b.arc(200, 280, 70, 0, Math.PI * 2); b.stroke();
+      b.beginPath(); b.arc(824, 280, 70, 0, Math.PI * 2); b.stroke();
+    } else if (variant === 'horizon') {
+      gr.addColorStop(0, '#140806'); gr.addColorStop(0.55, '#1c0c08'); gr.addColorStop(1, '#100604');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 900, 288, 380, 260, '255,140,50', 0.20);
+      SD.glow(b, 160, 140, 260, 200, '255,80,40', 0.12);
+      SD.glow(b, 512, 80, 340, 140, '255,180,80', 0.12);
+      const hg = b.createLinearGradient(640, 200, 1024, 360);
+      hg.addColorStop(0, 'rgba(255,140,50,0)'); hg.addColorStop(1, 'rgba(255,90,30,0.18)');
+      b.fillStyle = hg; b.fillRect(0, 0, W, H);
+    } else if (variant === 'cinder') {
+      gr.addColorStop(0, '#180806'); gr.addColorStop(0.55, '#20100a'); gr.addColorStop(1, '#120604');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 160, 300, 220, '255,100,40', 0.16);
+      SD.glow(b, 820, 400, 300, 220, '255,140,50', 0.16);
+      SD.glow(b, 512, 80, 360, 140, '255,180,80', 0.12);
+      paintAsteroids(b);
+    } else if (variant === 'knife') {
+      gr.addColorStop(0, '#0a1018'); gr.addColorStop(0.55, '#101820'); gr.addColorStop(1, '#0a1218');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 180, 200, 260, 180, '180,200,220', 0.12);
+      SD.glow(b, 850, 360, 260, 180, '140,180,210', 0.12);
+      SD.glow(b, 512, 288, 420, 70, '220,230,240', 0.10);
+      b.strokeStyle = 'rgba(220,230,240,0.16)'; b.lineWidth = 1.6;
+      b.beginPath(); b.moveTo(0, 288); b.lineTo(1024, 288); b.stroke();
+    } else if (variant === 'rift') {
+      gr.addColorStop(0, '#0a0616'); gr.addColorStop(0.55, '#120822'); gr.addColorStop(1, '#080414');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 160, 80, 240, 200, '140,80,255', 0.14);
+      SD.glow(b, 512, 288, 260, 200, '180,120,255', 0.14);
+      SD.glow(b, 860, 480, 240, 200, '100,60,200', 0.14);
+      b.strokeStyle = 'rgba(160,120,255,0.16)'; b.lineWidth = 1.3;
+      b.beginPath(); b.moveTo(0, 80); b.lineTo(200, 288); b.lineTo(0, 480); b.stroke();
+      b.beginPath(); b.moveTo(1024, 80); b.lineTo(824, 288); b.lineTo(1024, 480); b.stroke();
+    } else if (variant === 'meridian') {
+      gr.addColorStop(0, '#12100c'); gr.addColorStop(0.55, '#1a1812'); gr.addColorStop(1, '#100e0a');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 140, 260, 200, '180,170,140', 0.12);
+      SD.glow(b, 820, 400, 260, 200, '160,150,120', 0.12);
+      SD.glow(b, 512, 288, 200, 240, '200,190,160', 0.10);
+      b.strokeStyle = 'rgba(200,190,170,0.18)'; b.lineWidth = 2;
+      b.beginPath(); b.moveTo(512, 40); b.lineTo(512, 536); b.stroke();
+    } else if (variant === 'umbra') {
+      gr.addColorStop(0, '#080410'); gr.addColorStop(0.55, '#10061a'); gr.addColorStop(1, '#06030c');
+      b.fillStyle = gr; b.fillRect(0, 0, W, H);
+      SD.glow(b, 200, 160, 300, 240, '120,40,200', 0.16);
+      SD.glow(b, 850, 380, 320, 240, '80,20,160', 0.16);
+      SD.glow(b, 512, 80, 340, 140, '180,80,255', 0.12);
+      const ug = b.createRadialGradient(900, 288, 20, 900, 288, 160);
+      ug.addColorStop(0, 'rgba(180,80,255,0.18)'); ug.addColorStop(1, 'rgba(40,0,80,0)');
+      b.fillStyle = ug; b.beginPath(); b.arc(900, 288, 160, 0, Math.PI * 2); b.fill();
     } else if (variant === 'siege') {
       gr.addColorStop(0, '#120806'); gr.addColorStop(0.5, '#1a0c08'); gr.addColorStop(1, '#0e0604');
       b.fillStyle = gr; b.fillRect(0, 0, W, H);

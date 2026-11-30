@@ -329,3 +329,24 @@ Five turret skin sets (Default, Royal Gold, Dark Avrill, Stealth Carbon,
 Scrapyard, Crystal Plasma) remap the existing canvas turret art at bake
 time. SKINS on the title or ARMORY equips one set globally.
 
+
+v0.5.0
+------
+A second story chapter, Rift Wake, adds eleven campaign levels after
+Shatter Gate: Veil Reef, Bone Spur, Nursewell, Glass Trench, Twin Echo,
+Ash Horizon, Cinder Shoals, Knife Wake, Triple Rift, Iron Meridian, and
+Umbral Reach. Each has its own path and backdrop, plus an Edisar-fleet
+boss (Veil Reaver, Spur Breaker, Well Warden, Glass Pike, Echo Crown,
+Ash Monarch, Cinder Keel, Knife Array, Rift Trident, Meridian Fang,
+Umbral Regent). The ending stays open; Umbral Reach is not a finale.
+The galaxy map is two chapter pages (Last Station 1-9, Rift Wake 10-20).
+Waves and bosses escalate through level 20, with shorter or tighter
+maps late in the chapter.
+New ships: Cloaked Shade (needs Tesla or Pulse to reveal), Mender
+(heals nearby ships), Razor Mite (fast swarms), and Splinter Nest
+(bursts into four Razor Mites).
+Difficulty stars, ARMORY totals (218 maximum), achievements (sweeps
+now cover all 20, plus eleven new boss medals), and the Daily Challenge
+map pool all include the new levels. Royal Gold and Crystal Plasma
+skin unlocks still use the first 9 story levels.
+

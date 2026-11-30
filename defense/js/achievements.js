@@ -11,15 +11,26 @@
     ['boss-wreck', 'YARD CLEAR', 'Defeat the boss of Wreck Yard.'],
     ['boss-storm', 'NEEDLE POINT', 'Defeat the boss of Storm Needle.'],
     ['boss-shatter', 'SHATTERED', 'Defeat the boss of Shatter Gate.'],
+    ['boss-veil', 'VEIL CUT', 'Defeat the boss of Veil Reef.'],
+    ['boss-spur', 'SPUR BROKEN', 'Defeat the boss of Bone Spur.'],
+    ['boss-well', 'WELL DRY', 'Defeat the boss of Nursewell.'],
+    ['boss-trench', 'GLASS FALLS', 'Defeat the boss of Glass Trench.'],
+    ['boss-echo', 'ECHO FADE', 'Defeat the boss of Twin Echo.'],
+    ['boss-horizon', 'ASH WATCH', 'Defeat the boss of Ash Horizon.'],
+    ['boss-cinder', 'SHOAL FIRE', 'Defeat the boss of Cinder Shoals.'],
+    ['boss-knife', 'KNIFE DOWN', 'Defeat the boss of Knife Wake.'],
+    ['boss-rift', 'RIFT CLOSED', 'Defeat the boss of Triple Rift.'],
+    ['boss-meridian', 'VICE BREAK', 'Defeat the boss of Iron Meridian.'],
+    ['boss-umbra', 'LONG WATCH', 'Defeat the boss of Umbral Reach.'],
   ];
 
   const LIST = [
     { id: 'first-clear', name: 'FIRST LIGHT', hint: 'Clear any story level.', cat: 'story', rgb: '255,220,120' },
-    { id: 'sweep-easy', name: 'EASY SWEEP', hint: 'Clear all 9 story levels on Easy.', cat: 'story', rgb: '255,220,120', bar: 'sweep-easy', goal: 9 },
-    { id: 'sweep-medium', name: 'MEDIUM SWEEP', hint: 'Clear all 9 story levels on Medium.', cat: 'story', rgb: '80,170,255', bar: 'sweep-medium', goal: 9 },
-    { id: 'sweep-hard', name: 'HARD SWEEP', hint: 'Clear all 9 story levels on Hard. Unlocks the Royal Gold turret skin.', cat: 'story', rgb: '255,70,80', bar: 'sweep-hard', goal: 9 },
+    { id: 'sweep-easy', name: 'EASY SWEEP', hint: 'Clear all 20 story levels on Easy.', cat: 'story', rgb: '255,220,120', bar: 'sweep-easy', goal: 20 },
+    { id: 'sweep-medium', name: 'MEDIUM SWEEP', hint: 'Clear all 20 story levels on Medium.', cat: 'story', rgb: '80,170,255', bar: 'sweep-medium', goal: 20 },
+    { id: 'sweep-hard', name: 'HARD SWEEP', hint: 'Clear all 20 story levels on Hard. The Royal Gold turret skin still unlocks after the first 9 on Hard.', cat: 'story', rgb: '255,70,80', bar: 'sweep-hard', goal: 20 },
     { id: 'three-star', name: 'THREE-STAR', hint: 'Earn 3 stars on any story level.', cat: 'story', rgb: '255,220,120' },
-    { id: 'constellation', name: 'CONSTELLATION', hint: 'Earn 3 stars on every story level. 3-starring all 9 on Medium unlocks the Crystal Plasma turret skin.', cat: 'story', rgb: '255,220,140', bar: 'constellation', goal: 9 },
+    { id: 'constellation', name: 'CONSTELLATION', hint: 'Earn 3 stars on every story level. 3-starring the first 9 on Medium still unlocks the Crystal Plasma turret skin.', cat: 'story', rgb: '255,220,140', bar: 'constellation', goal: 20 },
   ];
   BOSS.forEach((b, i) => {
     LIST.push({ id: b[0], name: b[1], hint: b[2], cat: 'boss', rgb: '200,210,230', level: i });
@@ -112,11 +123,12 @@
       const st = (p && p.achievements && p.achievements.stats) || {};
       const id = it.id;
       if (id === 'first-clear') return swept(p, 'easy').c + swept(p, 'medium').c + swept(p, 'hard').c > 0 || !!ctx.win;
-      if (id === 'sweep-easy') return swept(p, 'easy').c >= 9;
-      if (id === 'sweep-medium') return swept(p, 'medium').c >= 9;
-      if (id === 'sweep-hard') return swept(p, 'hard').c >= 9;
+      const nStory = LEVELS().length || 20;
+      if (id === 'sweep-easy') return swept(p, 'easy').c >= nStory;
+      if (id === 'sweep-medium') return swept(p, 'medium').c >= nStory;
+      if (id === 'sweep-hard') return swept(p, 'hard').c >= nStory;
       if (id === 'three-star') return threeCount(p).c > 0 || (ctx.win && (ctx.stars | 0) >= 3);
-      if (id === 'constellation') return threeCount(p).c >= 9;
+      if (id === 'constellation') return threeCount(p).c >= nStory;
       if (it.level != null) {
         const i = it.level;
         const ds = (p && p.diffStars) || {};

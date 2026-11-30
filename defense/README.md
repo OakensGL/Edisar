@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.4.9
+# Starlight: Last Station v0.5.0
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -6,7 +6,7 @@ Hold the last station against Commander Edisar Starlight's fleet.
 Open `index.html` in a browser (a local static server is best; a PWA install
 is available over http). No build step.
 
-Play opens a galaxy map of the nine story levels. Each can be played on
+Play opens a galaxy map of the twenty story levels, split across two chapter pages. Each can be played on
 EASY (the original balance), MEDIUM, or HARD. The last pick is remembered.
 Medium for a level unlocks after you clear that level on Easy; Hard
 unlocks after a Medium clear. Stars are saved per level per difficulty;
@@ -14,7 +14,7 @@ each of the three slots shows the color of the highest difficulty that
 star was earned at (yellow Easy, blue Medium, red Hard), with higher
 difficulties filling from the left. The ARMORY counts stars from every
 difficulty (up to 3 per level per difficulty), plus LAST STAND milestones,
-a hidden reward, and up to 30 stars from Daily Challenges, for 119
+a hidden reward, and up to 30 stars from Daily Challenges, for 218
 maximum. LAST STAND is unchanged and does not use difficulty modes.
 
 ACHIEVEMENTS (from the title) track story clears, bosses, LAST STAND
@@ -29,21 +29,32 @@ days and is shown on the challenge card with the countdown to midnight
 and your best score for that day.
 
 SKINS (from the title or the ARMORY) equips one turret skin set for every
-turret. Royal Gold unlocks by clearing all 9 levels on Hard, Dark Avrill
+turret. Royal Gold unlocks by clearing the first 9 levels on Hard, Dark Avrill
 by defeating Dark Avrill, Stealth Carbon by a Medium or Hard flawless
 clear, Scrapyard by a Daily Challenge clear, and Crystal Plasma by 5
-daily clears or 3-starring all 9 on Medium. Unlocks are backfilled from
+daily clears or 3-starring the first 9 on Medium. Unlocks are backfilled from
 existing save data where that data already exists.
 
-There are nine levels of ten waves, each with
-its own map: Orbital Station, Asteroid Belt, Moon Base, Solar Drydock,
-Twin Gates, Eclipse Rim, Wreck Yard, Storm Needle, and Shatter Gate.
-Twin Gates, Eclipse Rim, Wreck Yard, and Storm Needle have two entrances;
-Shatter Gate has three. Ships spawn from every gate and the paths may
-merge. Credits and turrets reset at the start of every level. The last
+There are twenty levels of ten waves, in two chapters, each with
+its own map. The galaxy map pages between them. Chapter 1, Last Station:
+Orbital Station, Asteroid Belt, Moon Base, Solar Drydock, Twin Gates,
+Eclipse Rim, Wreck Yard, Storm Needle, and Shatter Gate. Chapter 2, Rift
+Wake, continues past Shatter Gate: Veil Reef, Bone Spur, Nursewell, Glass
+Trench, Twin Echo, Ash Horizon, Cinder Shoals, Knife Wake, Triple Rift,
+Iron Meridian, and Umbral Reach. The story stays open at Umbral Reach —
+it is not a finale.
+Twin Gates, Eclipse Rim, Wreck Yard, Storm Needle, Nursewell, Twin Echo,
+and Iron Meridian have two entrances; Shatter Gate, Ash Horizon, Triple
+Rift, and Umbral Reach have three. Later Rift Wake maps get shorter,
+tighter, or more awkward to build on, and the waves escalate through
+level 20. Ships
+spawn from every gate and the paths may merge. Credits and turrets reset at the start of every level. The last
 wave of each level is a boss. The Nebula turret unlocks on Level 3 and
-later. Later maps introduce Wraiths (ships that briefly drop turret lock)
-and Hive Pods (which burst into Swarmers when destroyed). Edisar's
+later. Later maps introduce Wraiths (ships that briefly drop turret lock),
+Hive Pods (which burst into Swarmers when destroyed), Cloaked Shades
+(invisible to turrets until Tesla or Pulse reveals them), Razor Mites
+(tiny fast swarms), Menders (healer ships), and Splinter Nests (which
+burst into four Razor Mites). Edisar's
 flagships ignore the winding path and fly a straight line at the station.
 Waves are denser than in v0.2: about twice the ships on Level 1, and up
 to three times as many on Levels 2 and 3.
@@ -56,7 +67,7 @@ keeps cycling. Waves never stop and grow harder, mixing every ship type,
 with an Edisar flagship every ten waves. Score points for kills, waves
 cleared, hull held, and early-sends; your best score is saved. Milestone
 stars at waves 10, 20, and 30 count toward the ARMORY (with
-the nine campaign levels). Existing saves already credit those stars
+the twenty campaign levels). Existing saves already credit those stars
 on load. Something waits at wave 50.
 
 Story on the title screen plays a skippable crawl, "The Return of Edisar
@@ -72,7 +83,7 @@ bonuses, time, and 1–3 stars) appears only after you finish a level.
 
 Stars are kept per campaign level and per difficulty (up to 3 on Easy,
 Medium, and Hard, or 9 per level), plus up to 3 from LAST STAND and a
-hidden 5-star reward, plus up to 30 from Daily Challenges, for 119 maximum. An ARMORY on the title screen and
+hidden 5-star reward, plus up to 30 from Daily Challenges, for 218 maximum. An ARMORY on the title screen and
 the level map spends those stars on a three-branch tree (Offense, Control,
 and Engineering), sold by Bazooka Joe, the station's mad-scientist
 weapons inventor. Lower tiers in every branch can all be bought. Only

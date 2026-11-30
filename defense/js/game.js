@@ -540,7 +540,7 @@ SD.Title = class {
     SD.neonText(g, 'HOW TO PLAY', W / 2, 68, 24, '200,230,255', { blur: 12 });
     const raw = [
       'Nine campaign levels, ten waves each. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
-      'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (119 maximum). Something waits at wave 50...',
+      'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (218 maximum). Something waits at wave 50...',
       'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
       'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
       'LASER · MISSILES · ICE · RAILGUN · TESLA · PULSE (strips shields and poisons hulls; MK III toxin spreads).',
@@ -834,11 +834,11 @@ SD.AchievementsScreen = class {
   }
   buildLayout() {
     const items = SD.Achievements.list;
-    const cols = 8, rows = 4;
-    const gapX = 8, gapY = 8;
-    const x0 = 20, y0 = 86;
+    const cols = items.length > 40 ? 9 : 8, rows = Math.max(4, Math.ceil(items.length / cols));
+    const gapX = 7, gapY = 6;
+    const x0 = 18, y0 = 78;
     const w = (W - x0 * 2 - gapX * (cols - 1)) / cols;
-    const h = (H - y0 - 36 - gapY * (rows - 1)) / rows;
+    const h = (H - y0 - 34 - gapY * (rows - 1)) / rows;
     return items.map((it, i) => {
       const c = i % cols, r = Math.floor(i / cols);
       return { it, i, x: x0 + c * (w + gapX) + w / 2, y: y0 + r * (h + gapY) + h / 2, w, h };
@@ -854,6 +854,11 @@ SD.AchievementsScreen = class {
     this.hover = (mouse.over && this.cardAt(mouse)) || this.hover && this.shot && this.layout[4] || null;
     if (this.shot) this.hover = this.layout.find(c => c.it.id === 'kills-1000') || this.hover;
     if (SD.Input.hit('Escape')) { SD.Audio.click(); SD.start('title'); return; }
+    if (SD.Input.hit('ArrowLeft') || SD.Input.hit('Digit1')) { SD.Audio.click(); this.setSector(0); }
+    if (SD.Input.hit('ArrowRight') || SD.Input.hit('Digit2')) {
+      if (this.shot || this.chapter2Unlocked()) { SD.Audio.click(); this.setSector(1); }
+      else SD.Audio.deny();
+    }
     for (const p of SD.Input.takeClicks()) {
       if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); }
       else {
@@ -898,19 +903,19 @@ SD.AchievementsScreen = class {
       g.fillStyle = 'rgba(4,6,10,0.28)'; g.fill();
       g.restore();
     }
-    SD.drawAchIcon(g, it, c.x, c.y - 22, 16, rgb, !owned);
+    SD.drawAchIcon(g, it, c.x, c.y - 18, 14, rgb, !owned);
     const title = secret ? '???' : it.name;
-    SD.neonText(g, title, c.x, c.y + 4, 9, rgb, { blur: 3, alpha: owned ? 1 : 0.7 });
+    SD.neonText(g, title, c.x, c.y + 2, 8, rgb, { blur: 3, alpha: owned ? 1 : 0.7 });
     if (!secret && it.goal) {
       const cur = SD.Achievements.progress(p, it) || 0;
-      SD.drawAchBar(g, x + 10, c.y + 18, c.w - 20, 6, cur / it.goal, rgb);
-      SD.neonText(g, cur + ' / ' + it.goal, c.x, c.y + 34, 8, rgb, { blur: 2, alpha: 0.8 });
+      SD.drawAchBar(g, x + 8, c.y + 14, c.w - 16, 5, cur / (it.goal || 1), rgb);
+      SD.neonText(g, cur + ' / ' + it.goal, c.x, c.y + 28, 7, rgb, { blur: 2, alpha: 0.8 });
     } else if (owned) {
-      SD.neonText(g, 'UNLOCKED', c.x, c.y + 26, 8, rgb, { blur: 2, alpha: 0.75 });
+      SD.neonText(g, 'UNLOCKED', c.x, c.y + 20, 7, rgb, { blur: 2, alpha: 0.75 });
     } else if (secret) {
-      SD.drawLockIcon(g, c.x, c.y + 26, 8, rgb, 0.7);
+      SD.drawLockIcon(g, c.x, c.y + 20, 7, rgb, 0.7);
     } else {
-      SD.drawLockIcon(g, c.x, c.y + 26, 8, rgb, 0.6);
+      SD.drawLockIcon(g, c.x, c.y + 20, 7, rgb, 0.6);
     }
   }
 };
@@ -1156,14 +1161,41 @@ SD.LevelSelect = class {
       const d = SD.DIFFICULTY[id];
       return { id, x: W / 2 + (i - 1) * 122, y: 108, w: 110, h: 28, label: d.name, rgb: d.rgb, size: 12, fill: 'rgba(6,8,16,0.88)', drop: true };
     });
-    const orbit = [
-      [130, 260], [250, 390], [360, 230], [470, 400], [580, 220],
-      [680, 380], [790, 240], [880, 370], [960, 250],
+    this.ch1Btn = { x: W / 2 - 150, y: 144, w: 210, h: 26, label: 'I  ·  LAST STATION', rgb: '200,210,230', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.ch2Btn = { x: W / 2 + 150, y: 144, w: 230, h: 26, label: 'II  ·  RIFT WAKE', rgb: '80,220,200', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
+    const shotSec = (opt.shot === 'riftwake' || opt.shot === 'levelselect2' || opt.sector === 1) ? 1 : 0;
+    this.sector = shotSec;
+    this.siegeCard = { x: 200, y: 522, w: 300, h: 68 };
+    this.buildCards();
+  }
+  chapter2Unlocked() {
+    return (this.progress.unlocked | 0) >= 10;
+  }
+  setSector(s) {
+    this.sector = s ? 1 : 0;
+    this.buildCards();
+  }
+  buildCards() {
+    const orbits = [
+      [
+        [130, 255], [250, 385], [360, 230], [470, 395], [580, 220],
+        [680, 380], [790, 240], [880, 370], [960, 250],
+      ],
+      [
+        [80, 220], [165, 365], [250, 215], [335, 370], [420, 210],
+        [505, 365], [590, 220], [675, 360], [760, 225],
+        [845, 355], [945, 235],
+      ],
     ];
-    this.cards = SD.CONFIG.levels.map((lv, i) => ({
-      i, lv, x: orbit[i][0], y: orbit[i][1], w: 88, h: 88, r: 28,
-    }));
-    this.siegeCard = { x: 200, y: 520, w: 300, h: 72 };
+    const start = this.sector ? 9 : 0;
+    const end = this.sector ? SD.CONFIG.levels.length : 9;
+    const orbit = orbits[this.sector] || orbits[0];
+    const r = this.sector ? 21 : 26;
+    this.cards = SD.CONFIG.levels.slice(start, end).map((lv, k) => {
+      const i = start + k;
+      const pos = orbit[k] || [80 + (k % 6) * 140, 240 + (k % 2) * 140];
+      return { i, lv, x: pos[0], y: pos[1], w: r * 3, h: r * 3, r };
+    });
   }
   update(dt) {
     this.T += dt;
@@ -1176,6 +1208,11 @@ SD.LevelSelect = class {
       if (SD.inBtn(this.mute, p)) { SD.Audio.toggleMute(); SD.Audio.click(); }
       else if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); }
       else if (SD.inBtn(this.armoryBtn, p)) { SD.Audio.click(); SD.start('armory', { from: 'levels' }); }
+      else if (SD.inBtn(this.ch1Btn, p)) { SD.Audio.click(); this.setSector(0); }
+      else if (SD.inBtn(this.ch2Btn, p)) {
+        if (this.shot || this.chapter2Unlocked()) { SD.Audio.click(); this.setSector(1); }
+        else SD.Audio.deny();
+      }
       else if (diffBtn) {
         if (this.shot) { this.difficulty = diffBtn.id; SD.Audio.click(); }
         else {
@@ -1220,21 +1257,31 @@ SD.LevelSelect = class {
       const on = b.id === this.difficulty;
       SD.drawButton(g, b, on || (mouse.over && SD.inBtn(b, mouse)), this.T);
     });
+    const ch2on = this.chapter2Unlocked() || !!this.shot;
+    SD.drawButton(g, this.ch1Btn, this.sector === 0 || (mouse.over && SD.inBtn(this.ch1Btn, mouse)), this.T);
+    SD.drawButton(g, this.ch2Btn, this.sector === 1 || (mouse.over && SD.inBtn(this.ch2Btn, mouse)), this.T);
+    if (!ch2on) SD.drawLockIcon(g, this.ch2Btn.x + this.ch2Btn.w / 2 - 14, this.ch2Btn.y, 9, '180,190,200', 0.85);
+    SD.neonText(g, this.sector ? 'CHAPTER II  ·  LEVELS 10–20' : 'CHAPTER I  ·  LEVELS 1–9', W / 2, 172, 10, this.sector ? '80,220,200' : '200,210,220', { blur: 3, alpha: 0.8 });
     // Route line behind the planets
     SD.drawRoute(g, this.cards, { width: 2.2, rgb: 'rgba(150,170,190,0.38)' });
     const planetRgb = {
       orbital: '90,150,200', belt: '180,150,110', moon: '170,180,190',
       dock: '200,170,90', canyon: '140,120,200', void: '80,90,140',
       wreck: '160,110,80', storm: '90,160,190', apex: '200,120,90',
+      veil: '60,180,180', spur: '200,150,90', well: '70,200,130',
+      trench: '140,200,230', echo: '170,120,230', horizon: '230,120,70',
+      cinder: '230,110,50', knife: '180,200,210', rift: '150,110,230',
+      meridian: '190,180,140', umbra: '160,80,230',
     };
-    this.cards.forEach((c, i) => {
+    this.cards.forEach((c) => {
+      const i = c.i;
       const locked = i >= this.progress.unlocked;
       const hover = !locked && mouse.over && Math.hypot(mouse.x - c.x, mouse.y - c.y) <= (c.r + 16);
       const rgb = planetRgb[c.lv.variant] || '140,160,180';
       SD.drawPlanet(g, c.x, c.y, hover ? c.r + 3 : c.r, rgb, { station: true, locked });
-      SD.neonText(g, String(i + 1), c.x, c.y - 1, 13, locked ? '180,190,200' : '240,245,250', { blur: 3 });
+      SD.neonText(g, String(i + 1), c.x, c.y - 1, 12, locked ? '180,190,200' : '240,245,250', { blur: 3 });
       const short = c.lv.short || c.lv.name || '';
-      SD.neonText(g, short, c.x, c.y + c.r + 12, 8, '200,210,220', { blur: 3, alpha: 0.9 });
+      SD.neonText(g, short, c.x, c.y + c.r + 11, 7, '200,210,220', { blur: 3, alpha: 0.9 });
       if (locked) {
         g.save();
         g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -1243,7 +1290,7 @@ SD.LevelSelect = class {
         SD.drawLockIcon(g, c.x + c.r - 2, c.y - c.r + 2, 10, '180,190,200', 0.85);
       } else {
         const slots = SD.starSlots(this.progress, i);
-        if (slots.some(s => s)) SD.drawDiffStars(g, c.x, c.y + c.r + 24, slots, 11, { gap: 12, blur: 3 });
+        if (slots.some(s => s)) SD.drawDiffStars(g, c.x, c.y + c.r + 22, slots, 9, { gap: 10, blur: 3 });
         // Per-level difficulty locks for Medium / Hard
         const locks = [];
         if (!SD.diffUnlocked(this.progress, i, 'medium')) locks.push('medium');
@@ -1259,12 +1306,12 @@ SD.LevelSelect = class {
   }
   shotProgress() {
     const p = {
-      unlocked: 9,
-      stars: [3, 3, 3, 3, 3, 2, 3, 1, 0],
+      unlocked: 17,
+      stars: [3, 3, 3, 3, 3, 2, 3, 1, 3, 3, 2, 3, 2, 1, 3, 2, 1, 0, 0, 0],
       diffStars: {
-        easy:   [3, 3, 3, 3, 3, 2, 3, 1, 0],
-        medium: [3, 2, 2, 0, 0, 2, 0, 0, 0],
-        hard:   [2, 0, 1, 0, 0, 0, 0, 0, 0],
+        easy:   [3, 3, 3, 3, 3, 2, 3, 1, 3, 3, 2, 3, 2, 1, 3, 2, 1, 0, 0, 0],
+        medium: [3, 2, 2, 0, 0, 2, 0, 0, 2, 2, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0],
+        hard:   [2, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
       },
       difficulty: 'hard',
       siegeBest: 24850, siegeBestWave: 22, siegeStars: 2,
@@ -2282,9 +2329,24 @@ SD.Defense = class {
       flagship7: SD.Sprites.flagship7(),
       flagship8: SD.Sprites.flagship8(),
       flagship9: SD.Sprites.flagship9(),
+      flagship10: SD.Sprites.flagship10(),
+      flagship11: SD.Sprites.flagship11(),
+      flagship12: SD.Sprites.flagship12(),
+      flagship13: SD.Sprites.flagship13(),
+      flagship14: SD.Sprites.flagship14(),
+      flagship15: SD.Sprites.flagship15(),
+      flagship16: SD.Sprites.flagship16(),
+      flagship17: SD.Sprites.flagship17(),
+      flagship18: SD.Sprites.flagship18(),
+      flagship19: SD.Sprites.flagship19(),
+      flagship20: SD.Sprites.flagship20(),
       wraith: SD.Sprites.wraith(),
       hive: SD.Sprites.hive(),
       swarmer: SD.Sprites.swarmer(),
+      shade: SD.Sprites.shade(),
+      mender: SD.Sprites.mender(),
+      razor: SD.Sprites.razor(),
+      splinter: SD.Sprites.splinter(),
       shielded: SD.Sprites.shielded(),
       cryo: SD.Sprites.cryo(),
       interceptor: SD.Sprites.interceptor(),
@@ -2434,6 +2496,7 @@ SD.Defense = class {
     this.over = null;
     this.banner = null;
     this.bossLine = null;
+    this._introPlayed = false;
     this.joePending = null;
     this._joeAt = -99;
     this._joeSaid = null;
@@ -2830,6 +2893,8 @@ SD.Defense = class {
     };
     if (def.splitOnDeath) e.splitOnDeath = { type: def.splitOnDeath.type, count: def.splitOnDeath.count || 3 };
     if (def.phase) { e.phaseT = def.phase.visible * (0.4 + Math.random() * 0.7); e.phased = false; }
+    if (def.cloak) { e.cloak = { reveal: def.cloak.reveal || 4.6 }; e.cloaked = true; e.cloakRevealT = 0; }
+    if (def.heal) { e.heal = { range: def.heal.range || 120, rate: def.heal.rate || 2.3, amount: def.heal.amount || 22, pct: def.heal.pct || 0.07 }; e.healCd = 0.4 + Math.random() * 0.8; e.healBeam = null; }
     if (e.boss) {
       e.flight = makeBossFlight(route);
       e.flightPace = e.flight.total / Math.max(1, route.total);
@@ -3259,7 +3324,7 @@ SD.Defense = class {
     const mode = t.priority || 'first';
     let best = null, bestS = null;
     for (const e of this.enemies) {
-      if (e.dead || e.hp <= 0 || e.phased) continue;
+      if (e.dead || e.hp <= 0 || e.phased || e.cloaked) continue;
       const d = Math.hypot(e.x - t.x, e.y - t.y);
       if (d > r + e.r * 0.3) continue;
       const route = e.route || this.paths[e.pathI || 0] || this.path;
@@ -3510,8 +3575,23 @@ SD.Defense = class {
     if (this.floaters.length > 24) this.floaters.shift();
   }
 
+  revealCloak(e) {
+    if (!e || !e.cloak) return;
+    const was = !!e.cloaked;
+    e.cloaked = false;
+    e.cloakRevealT = e.cloak.reveal || 4.6;
+    if (was) {
+      this.floater(e, 'REVEAL', '80,220,210');
+      this.fx.ring(e.x, e.y, '80,220,210', e.r + 16, 0.3);
+    }
+  }
+
   hurt(e, dmg, kind) {
     if (!e || e.hp <= 0) return;
+    if (e.cloaked) {
+      if (kind === 'tesla' || kind === 'pulse') this.revealCloak(e);
+      else return;
+    }
     const conf = kind && C().turrets[kind];
     const pure = !!(conf && conf.ignoreResist);
     let mul = 1;
@@ -3882,6 +3962,34 @@ SD.Defense = class {
           e.phaseT = e.phased ? ph.hidden : ph.visible;
         }
       }
+      if (e.cloak) {
+        if (e.cloakRevealT > 0) {
+          e.cloakRevealT -= dt;
+          if (e.cloakRevealT <= 0) { e.cloakRevealT = 0; e.cloaked = true; }
+        }
+      }
+      if (e.healBeam) { e.healBeam.life -= dt; if (e.healBeam.life <= 0) e.healBeam = null; }
+      if (e.heal && !e.dead && e.hp > 0) {
+        e.healCd = (e.healCd || 0) - dt;
+        if (e.healCd <= 0) {
+          e.healCd = e.heal.rate || 2.3;
+          let best = null, bestNeed = 0;
+          for (const o of this.enemies) {
+            if (o === e || o.dead || o.hp <= 0 || o.boss || o.hp >= o.max) continue;
+            const d = Math.hypot(o.x - e.x, o.y - e.y);
+            if (d > (e.heal.range || 120) + o.r) continue;
+            const need = o.max - o.hp;
+            if (need > bestNeed) { best = o; bestNeed = need; }
+          }
+          if (best) {
+            const amt = Math.max(e.heal.amount || 8, (e.heal.pct || 0.07) * best.max);
+            best.hp = Math.min(best.max, best.hp + amt);
+            e.healBeam = { x: best.x, y: best.y, life: 0.35, max: 0.35 };
+            this.floater(best, 'HEAL', '80,255,160');
+            this.fx.ring(best.x, best.y, '80,255,160', best.r + 10, 0.22);
+          }
+        }
+      }
       if (e.poison && e.poison.length) {
         let dps = 0;
         for (const p of e.poison) { p.life -= dt; dps += p.dps; }
@@ -4056,6 +4164,14 @@ SD.Defense = class {
     if (!this.shot && !this.auto && this.levelIndex <= 1) {
       this.heroHint = { life: 7.5, max: 7.5 };
     }
+    this.maybePlayIntro();
+  }
+  maybePlayIntro() {
+    if (this.shot || this.endless || this._introPlayed) return;
+    const intro = this.level && this.level.intro;
+    if (!intro || !intro.edisar) return;
+    this._introPlayed = true;
+    this.showBossLine('COMMANDER EDISAR', intro.edisar, intro.nebula);
   }
   updateHero(dt) {
     const h = this.hero; if (!h) return;
@@ -4100,7 +4216,7 @@ SD.Defense = class {
     // auto-attack
     let tgt = null, best = 1e9;
     for (const e of this.enemies) {
-      if (e.dead || e.hp <= 0) continue;
+      if (e.dead || e.hp <= 0 || e.phased || e.cloaked) continue;
       const d = Math.hypot(e.x - h.x, e.y - h.y);
       if (d <= conf.range + e.r && d < best) { tgt = e; best = d; }
     }
@@ -5162,18 +5278,33 @@ SD.Defense = class {
       g.beginPath(); g.arc(e.x, e.y, e.r + 8, 0, Math.PI * 2); g.fill();
       g.restore();
     }
-    if (e.phased) {
+    if (e.healBeam) {
+      const a = Math.max(0, e.healBeam.life / (e.healBeam.max || 0.35));
       g.save();
-      g.globalAlpha = 0.32 + 0.08 * Math.sin(this.T * 8);
-      g.setLineDash([4, 5]);
-      g.strokeStyle = `rgba(${e.rgb || '180,120,255'},0.7)`;
-      g.lineWidth = 1.3;
-      g.beginPath(); g.arc(e.x, e.y, e.r + 8, 0, Math.PI * 2); g.stroke();
+      g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = `rgba(80,255,160,${0.45 * a})`;
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.healBeam.x, e.healBeam.y); g.stroke();
+      g.restore();
+    }
+    if (e.phased || e.cloaked) {
+      g.save();
+      g.globalAlpha = e.cloaked ? (0.34 + 0.08 * Math.sin(this.T * 6)) : (0.32 + 0.08 * Math.sin(this.T * 8));
     }
     if (e.hitFlash > 0) { g.save(); g.globalCompositeOperation = 'lighter'; }
     SD.blit(g, spr, e.x, e.y, e.ang, scale);
     if (e.hitFlash > 0) g.restore();
-    if (e.phased) g.restore();
+    if (e.phased || e.cloaked) g.restore();
+    if (e.cloaked) {
+      g.save();
+      const pulse = 0.55 + 0.2 * Math.sin(this.T * 6);
+      g.setLineDash([5, 4]);
+      g.strokeStyle = `rgba(${e.rgb || '80,220,210'},${pulse})`;
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(e.x, e.y, e.r + 9, 0, Math.PI * 2); g.stroke();
+      g.restore();
+      return;
+    }
     const av = e.type === 'darkAvrill';
     const bw = e.boss ? (av ? 128 : 86) : Math.max(18, e.r * 2.2), bh = e.boss ? 6 : 3;
     const bx = e.x - bw / 2, by = e.y - (e.boss ? (av ? 62 : 44) * (e.scale || 1) : e.r + 12);
@@ -6211,6 +6342,132 @@ SD.Defense = class {
       ['scout','fighter','armored','interceptor'].forEach((tp, i) => this.spawn(tp, 160 + i * 150, 0));
       ['shielded','cryo','juggernaut','fighter'].forEach((tp, i) => this.spawn(tp, 200 + i * 150, 1));
       this.sim(0.5);
+
+
+    } else if (id === 'map17' || id === 'knife' || id === 'ch2late') {
+      this.setLevel(16); this.reset(); this.spawnHero('nebula');
+      plantNear(8);
+      this.credits = 280;
+      this.waveIndex = 3;
+      this.startWave();
+      this.enemies = [];
+      ['razor', 'shade', 'splinter', 'mender', 'razor', 'razor', 'shade', 'splinter', 'fighter', 'razor'].forEach((tp, i) => this.spawn(tp, 70 + i * 90));
+      this.groups = [];
+      this.sim(0.35);
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16;
+      this.banner = null;
+      this.bossLine = null;
+      this._freezeSim = true;
+    } else if (id === 'map20' || id === 'umbra' || id === 'ch2end') {
+      this.setLevel(19); this.reset(); this.spawnHero('oakens');
+      plantNear(10);
+      this.credits = 300;
+      this.waveIndex = 5;
+      this.startWave();
+      this.enemies = [];
+      ['mender', 'shade', 'splinter', 'razor', 'armored', 'mender', 'hive', 'shade', 'splinter', 'juggernaut', 'razor'].forEach((tp, i) => this.spawn(tp, 80 + i * 100, i % 3));
+      this.groups = [];
+      this.sim(0.4);
+      this.waveActive = false;
+      this.waveIndex = 6;
+      this.waveTimer = 16;
+      this.banner = null;
+      this.bossLine = null;
+      this._freezeSim = true;
+    } else if (id === 'boss20' || id === 'umbraboss' || id === 'regent') {
+      this.setLevel(19); this.reset(); this.spawnHero('nebula');
+      plantNear(10);
+      this.credits = 260;
+      this.waveIndex = 9;
+      this.startWave();
+      this.enemies = [];
+      const boss = this.spawn('flagship20', 720, 1);
+      this.spawn('mender', 480, 0);
+      this.spawn('splinter', 400, 2);
+      this.spawn('shade', 320, 1);
+      this.groups = [];
+      this.sim(0.3);
+      if (boss) { boss.empCd = 99; }
+      this.holdBossLine('edisar');
+      this.heroHint = null;
+      this.banner = null;
+      this._freezeSim = true;
+    } else if (id === 'map10' || id === 'veil' || id === 'ch2') {
+      this.setLevel(9); this.reset(); this.spawnHero('nebula');
+      plantNear(10);
+      this.credits = 280;
+      this.waveIndex = 3;
+      this.startWave();
+      this.enemies = [];
+      ['shade', 'razor', 'fighter', 'shade', 'razor', 'armored', 'shade', 'razor', 'scout', 'mender', 'razor', 'shade'].forEach((tp, i) => this.spawn(tp, 80 + i * 110));
+      this.groups = [];
+      this.sim(0.4);
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16;
+      this.banner = null;
+      this.bossLine = null;
+      this._freezeSim = true;
+    } else if (id === 'map12' || id === 'well' || id === 'ch2b') {
+      this.setLevel(11); this.reset(); this.spawnHero('oakens');
+      plantNear(10);
+      this.credits = 280;
+      this.waveIndex = 4;
+      this.startWave();
+      this.enemies = [];
+      ['mender', 'fighter', 'shade', 'mender', 'armored', 'razor', 'mender', 'hive', 'scout', 'shielded', 'mender', 'razor'].forEach((tp, i) => this.spawn(tp, 90 + i * 120, i % 2));
+      this.groups = [];
+      this.sim(0.5);
+      this.waveActive = false;
+      this.waveIndex = 5;
+      this.waveTimer = 16;
+      this.banner = null;
+      this.bossLine = null;
+      this._freezeSim = true;
+    } else if (id === 'ch2boss' || id === 'boss10' || id === 'veilboss') {
+      this.setLevel(9); this.reset(); this.spawnHero('nebula');
+      plantNear(10);
+      this.credits = 240;
+      this.waveIndex = 9;
+      this.startWave();
+      this.enemies = [];
+      const boss = this.spawn('flagship10', 780);
+      this.spawn('shade', 520);
+      this.spawn('mender', 400);
+      this.spawn('razor', 280);
+      this.groups = [];
+      this.sim(0.35);
+      if (boss) { boss.empCd = 99; boss.stunT = 0; }
+      this.holdBossLine('edisar');
+      this.heroHint = null;
+      this.banner = null;
+      this._freezeSim = true;
+    } else if (id === 'newenemies' || id === 'ch2units') {
+      this.setLevel(9); this.reset(); this.spawnHero('oakens');
+      plantNear(8);
+      this.credits = 260;
+      this.waveIndex = 3;
+      this.startWave();
+      this.enemies = [];
+      const pack = [
+        ['shade', 220], ['shade', 340], ['mender', 480], ['razor', 600],
+        ['razor', 660], ['splinter', 760], ['razor', 840], ['mender', 980],
+        ['shade', 1100], ['razor', 1220], ['hive', 1320], ['armored', 1460],
+      ];
+      pack.forEach(([tp, d]) => this.spawn(tp, d));
+      // leave the first shade cloaked; reveal one later along the path
+      const revealed = this.enemies.find(e => e.type === 'shade' && e.dist > 300);
+      if (revealed) this.revealCloak(revealed);
+      this.groups = [];
+      this.sim(0.25);
+      this.waveActive = false;
+      this.waveIndex = 4;
+      this.waveTimer = 16;
+      this.banner = { text: 'NEW CONTACTS', life: 8, rgb: '80,220,210' };
+      this.bossLine = null;
+      this._freezeSim = true;
     } else if (id === 'portrait' || id === 'edisarline') {
       this.setLevel(2);
       this.reset();

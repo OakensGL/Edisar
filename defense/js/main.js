@@ -24,7 +24,7 @@
 
   SD.state = 'title';
   SD.game = new SD.Title();
-  const shot = /[?&]shot=([a-z0-9]+)/.exec(location.search);
+  const shot = SD.PORTAL ? null : /[?&]shot=([a-z0-9]+)/.exec(location.search);
   if (shot && shot[1] === 'crawl') {
     SD.game = new SD.Crawl({ shot: true });
     SD.state = 'crawl';
@@ -36,7 +36,12 @@
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
   } else if (shot && shot[1] === 'levelselect') {
-    SD.game = new SD.LevelSelect({ shot: true });
+    SD.game = new SD.LevelSelect({ shot: true, sector: 0 });
+    SD.state = 'levels';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && (shot[1] === 'levelselect2' || shot[1] === 'riftwake')) {
+    SD.game = new SD.LevelSelect({ shot: 'riftwake', sector: 1 });
     SD.state = 'levels';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
@@ -73,7 +78,7 @@
     if (credit) credit.style.display = 'none';
     if (SD.Audio.stopMusic) SD.Audio.stopMusic({ dur: 0.2 });
   } else {
-    const stand = /[?&]stand=(\d+)/.exec(location.search);
+    const stand = SD.PORTAL ? null : /[?&]stand=(\d+)/.exec(location.search);
     if (stand) {
       SD.game = new SD.Defense({ siege: true, startWave: stand[1] | 0, hero: 'oakens' });
       SD.state = 'play';
@@ -135,7 +140,7 @@
   };
   SD.Transition._start = _bootStart;
   SD.start = (s, opt = {}) => {
-    const shotMode = !!(opt.shot || (typeof location !== 'undefined' && /(?:^|[?&])shot=/.test(location.search)));
+    const shotMode = !!(opt.shot || (!SD.PORTAL && typeof location !== 'undefined' && /(?:^|[?&])shot=/.test(location.search)));
     if (shotMode || !SD.game || !SD.Transition) { _bootStart(s, opt); return; }
     SD.Transition.go(s, opt);
   };

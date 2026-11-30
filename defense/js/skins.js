@@ -12,7 +12,7 @@
       id: 'royal',
       name: 'ROYAL GOLD',
       tagline: 'Polished brass armor with amber lamp glow.',
-      unlock: 'Clear all 9 story levels on Hard.',
+      unlock: 'Clear the first 9 story levels on Hard.',
       banner: '232,196,96',
       metalH: 42, metalS: 0.58, metalContrast: 1.12, metalLift: 0.03, metalLmul: 1.02,
       accentH: 44, accentSat: 1.05, accentLift: 0.04,
@@ -49,7 +49,7 @@
       id: 'crystal',
       name: 'CRYSTAL PLASMA',
       tagline: 'Ice-chrome plating with pale cyan plasma cores.',
-      unlock: 'Complete 5 Daily Challenges, or 3-star all 9 story levels on Medium.',
+      unlock: 'Complete 5 Daily Challenges, or 3-star the first 9 story levels on Medium.',
       banner: '140,230,255',
       metalH: 198, metalS: 0.32, metalContrast: 1.16, metalLift: 0.08, metalLmul: 1.06,
       accentH: 188, accentSat: 1.08, accentLift: 0.07,
@@ -151,17 +151,16 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
+  const SKIN_STORY = 9;
   function hardSweep(p) {
     const arr = (p && p.diffStars && p.diffStars.hard) || [];
-    const n = (SD.CONFIG && SD.CONFIG.levels && SD.CONFIG.levels.length) || 9;
-    for (let i = 0; i < n; i++) if (!((arr[i] | 0) > 0)) return false;
-    return n > 0;
+    for (let i = 0; i < SKIN_STORY; i++) if (!((arr[i] | 0) > 0)) return false;
+    return true;
   }
   function mediumThree(p) {
     const arr = (p && p.diffStars && p.diffStars.medium) || [];
-    const n = (SD.CONFIG && SD.CONFIG.levels && SD.CONFIG.levels.length) || 9;
-    for (let i = 0; i < n; i++) if ((arr[i] | 0) < 3) return false;
-    return n > 0;
+    for (let i = 0; i < SKIN_STORY; i++) if ((arr[i] | 0) < 3) return false;
+    return true;
   }
 
   SD.Skins = {

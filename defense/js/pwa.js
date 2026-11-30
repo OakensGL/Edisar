@@ -1,5 +1,6 @@
 /* PWA: register the service worker and show a one-time install tip on mobile. */
 (() => {
+  if (SD.PORTAL) return;
   const STORE = 'starlight-td.installTip';
   const standalone = () =>
     matchMedia('(display-mode: standalone)').matches ||

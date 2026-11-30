@@ -1,7 +1,7 @@
 /* Keyboard + pointer (mouse/touch) input. Pointers are in logical (1024x576) coords. */
 SD.Input = (() => {
   const keys = new Set(), pressed = new Set(), pointers = new Map();
-  let downs = [], released = [], touchMode = /[?&]touch/.test(location.search);
+  let downs = [], released = [], touchMode = !SD.PORTAL && /[?&]touch/.test(location.search);
   const mouse = { x: 0, y: 0, over: false };
   const PREVENT = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'];
   addEventListener('keydown', e => {

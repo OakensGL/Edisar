@@ -35,7 +35,8 @@ SD.Audio = (() => {
     players[id] = a;
     return a;
   }
-  Object.keys(TRACKS).forEach(ensure);
+  if (SD.PORTAL) ensure('title');
+  else Object.keys(TRACKS).forEach(ensure);
 
   function now() { return performance.now(); }
 
