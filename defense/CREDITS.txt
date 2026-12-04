@@ -370,3 +370,21 @@ Hooks: the results screen has RETRY next to NEXT LEVEL and shows your
 next goal (hull for three stars, the next difficulty, ARMORY stars,
 skin progress). Defeat shows how close you got, a tip, and a one-click
 RETRY. The title shows the daily and your streak.
+
+
+v0.5.2
+------
+Galaxy map redesign. Planets are textured, shaded and slowly rotating,
+some with rings or moons; the finales (Shatter Gate, Umbral Reach) are
+larger with a crown, and Moon Base, Eclipse Rim, and Ash Horizon carry
+a boss skull. The next level to play glows, bobs a NEXT marker, and has
+Oakens' ship parked beside it. Routes between cleared levels are lit
+with flowing particles; routes ahead are dim and dashed. Stars under
+each planet are bigger and keep the Easy yellow / Medium blue / Hard red
+slots. Each chapter has its own nebula with a parallax starfield, and the
+star counter shows progress to the next ARMORY upgrade. A level card
+(hover on desktop, tap on touch) shows stars per difficulty with locks,
+your best score, the boss, and ships to watch for, with a big PLAY button
+(CONTINUE jumps to the next level). PLAY zooms into the planet in about
+0.4s; any click skips it. Level best scores are saved per difficulty in
+a separate key, and the results screen shows your score and NEW BEST.

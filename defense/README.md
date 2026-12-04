@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.1
+# Starlight: Last Station v0.5.2
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -28,6 +28,10 @@ difficulty, and one or two modifiers. The first clear of the day awards
 days and is shown on the challenge card with the countdown to midnight
 and your best score for that day. The title screen shows whether today's
 daily is still open and your streak.
+
+The galaxy map shows a card for each level (hover or tap): stars per
+difficulty, best score, boss, and ships to watch for. PLAY zooms into the
+planet; any click skips the zoom. CONTINUE jumps to your next level.
 
 Each story level starts with a few more credits than the one before, and
 the first waves of later maps are a warm-up. Quick kills build a COMBO

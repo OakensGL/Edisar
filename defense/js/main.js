@@ -40,6 +40,11 @@
     SD.state = 'levels';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && /^(levelcard1?|levelzoom)$/.test(shot[1])) {
+    SD.game = new SD.LevelSelect({ shot: shot[1] });
+    SD.state = 'levels';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
   } else if (shot && (shot[1] === 'levelselect2' || shot[1] === 'riftwake')) {
     SD.game = new SD.LevelSelect({ shot: 'riftwake', sector: 1 });
     SD.state = 'levels';
