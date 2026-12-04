@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.2
+# Starlight: Last Station v0.5.3
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.

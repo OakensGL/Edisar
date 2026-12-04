@@ -1,5 +1,5 @@
-/* Starlight: Last Station v0.5.2 — cache the app shell for offline / PWA play. */
-const CACHE = 'starlight-td-v0.5.2';
+/* Starlight: Last Station v0.5.3 — cache the app shell for offline / PWA play. */
+const CACHE = 'starlight-td-v0.5.3';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const ASSETS = [
   './js/avrill.js',
   './js/juice.js',
   './js/galaxy.js',
+  './js/arsenal.js',
   './js/main.js',
   './js/pwa.js',
   './icons/icon-192.png',
@@ -24,6 +25,8 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png',
+  './icons/favicon-32.png',
+  './icons/favicon-48.png',
   './assets/title-bg.jpg',
   './assets/crawl-bg.jpg',
   './assets/edisar-scarred.jpg',

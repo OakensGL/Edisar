@@ -16,7 +16,7 @@
     stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.setProperty('--u', (h / H) + 'px');
     stage.style.left = (ins.l + vw / 2) + 'px'; stage.style.top = (ins.t + vh / 2) + 'px';
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); SD.view.scale = cv.width / W;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); SD.view.scale = cv.width / W; SD.view.css = w / W;
   }
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
   SD.toLogical = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left) / r.width * W, y: (cy - r.top) / r.height * H }; };
@@ -63,6 +63,11 @@
   } else if (shot && (shot[1] === 'skins' || shot[1] === 'skinpicker')) {
     SD.game = new SD.SkinsScreen({ shot: true });
     SD.state = 'skins';
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && shot[1].indexOf('arsenal') === 0) {
+    SD.game = new SD.Arsenal({ shot: shot[1], from: 'title' });
+    SD.state = 'arsenal';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
   } else if (shot && (shot[1] === 'armory' || shot[1] === 'joe' || shot[1] === 'bazooka' || shot[1] === 'bazookajoe' || shot[1] === 'avrillarmory' || shot[1] === 'avrillskin')) {
@@ -113,6 +118,11 @@
     } else if (s === 'armory') {
       SD.state = 'armory';
       SD.game = new SD.Armory({ from: opt.from });
+      if (credit) credit.style.display = 'none';
+      if (SD.Audio.playTitle) SD.Audio.playTitle();
+    } else if (s === 'arsenal') {
+      SD.state = 'arsenal';
+      SD.game = new SD.Arsenal({ from: opt.from });
       if (credit) credit.style.display = 'none';
       if (SD.Audio.playTitle) SD.Audio.playTitle();
     } else if (s === 'achievements') {

@@ -86,8 +86,8 @@
     const labelY = b.labelY != null ? b.labelY : (b.sub ? -7 : 1);
     const subY = b.subY != null ? b.subY : 12;
     const alpha = b.disabled ? 0.5 : 1;
-    SD.neonText(g, b.label, b.x, b.y + labelY, b.size || 16, rgb, { alpha, blur: selected ? 6 : 3 });
-    if (b.sub) SD.neonText(g, b.sub, b.x, b.y + subY, b.subSize || 11, b.disabled ? '150,155,165' : (b.subRgb || rgb), { blur: 3, alpha: 0.9 });
+    SD.neonText(g, b.label, b.x, b.y + labelY, b.size || 16, rgb, { alpha, blur: selected ? 6 : 3, fixed: b.fixed });
+    if (b.sub) SD.neonText(g, b.sub, b.x, b.y + subY, b.subSize || 11, b.disabled ? '150,155,165' : (b.subRgb || rgb), { blur: 3, alpha: 0.9, fixed: b.fixed });
     if (b.lockedIcon) SD.drawLockIcon(g, b.x + b.w / 2 - 10, b.y - b.h / 2 + 10, 8, rgb, 0.8);
   };
   SD.drawButton._classic = _oldButton;

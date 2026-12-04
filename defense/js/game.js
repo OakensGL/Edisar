@@ -343,6 +343,7 @@ SD.posOnFlight = posOnFlight;
 SD.posOnPath = posOnPath;
 
 function wrapText(g, text, maxW) {
+  const _f = g.font; if (SD.mobK() > 1) g.font = g.font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => SD.mobText(+n) + 'px');
   const words = String(text).split(' ');
   const lines = [];
   let cur = '';
@@ -352,6 +353,7 @@ function wrapText(g, text, maxW) {
     else cur = test;
   }
   if (cur) lines.push(cur);
+  g.font = _f;
   return lines.length ? lines : [''];
 }
 
@@ -367,9 +369,10 @@ SD.Title = class {
     this.bg = null;
     this.bgReady = false;
     this.help = !!(opt.help || opt.shot === 'help');
-    this.play = { x: 304, y: 182, w: 180, h: 48, label: 'PLAY', rgb: '80,170,255', size: 22, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.armoryBtn = { x: 502, y: 182, w: 180, h: 48, label: 'ARMORY', rgb: '255,220,120', size: 20, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.helpBtn = { x: 710, y: 182, w: 200, h: 48, label: 'HOW TO PLAY', rgb: '180,210,255', size: 17, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.play = { x: 239, y: 182, w: 154, h: 48, label: 'PLAY', rgb: '80,170,255', size: 22, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.armoryBtn = { x: 407, y: 182, w: 154, h: 48, label: 'ARMORY', rgb: '255,220,120', size: 20, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.arsenalBtn = { x: 575, y: 182, w: 154, h: 48, label: 'ARSENAL', rgb: '80,255,210', size: 18, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.helpBtn = { x: 764, y: 182, w: 196, h: 48, label: 'HOW TO PLAY', rgb: '180,210,255', size: 16, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.dailyBtn = { x: 212, y: 236, w: 136, h: 30, label: 'DAILY', rgb: '255,200,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.achBtn = { x: 362, y: 236, w: 148, h: 30, label: 'ACHIEVEMENTS', rgb: '200,220,255', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.skinsBtn = { x: 512, y: 236, w: 136, h: 30, label: 'SKINS', rgb: '232,196,96', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
@@ -439,6 +442,7 @@ SD.Title = class {
     if (SD.Input.hit('Escape') || SD.Input.hit('KeyH')) { this.help = true; SD.Audio.click(); }
     if (SD.Input.hit('KeyC')) { this.showCredits = true; SD.Audio.click(); }
     if (SD.Input.hit('KeyA')) { SD.Audio.click(); SD.start('armory', { from: 'title' }); return; }
+    if (SD.Input.hit('KeyE')) { SD.Audio.click(); SD.start('arsenal', { from: 'title' }); return; }
     if (SD.Input.hit('KeyD')) { SD.Audio.click(); SD.start('daily', { from: 'title' }); return; }
     if (SD.Input.hit('KeyY')) { SD.Audio.click(); SD.start('achievements', { from: 'title' }); return; }
     if (SD.Input.hit('KeyK')) { SD.Audio.click(); SD.start('skins', { from: 'title' }); return; }
@@ -446,6 +450,7 @@ SD.Title = class {
       if (SD.inBtn(this.mute, p)) { SD.Audio.toggleMute(); SD.Audio.click(); }
       else if (SD.inBtn(this.play, p)) { SD.Audio.click(); SD.start('levels'); }
       else if (SD.inBtn(this.armoryBtn, p)) { SD.Audio.click(); SD.start('armory', { from: 'title' }); }
+      else if (SD.inBtn(this.arsenalBtn, p)) { SD.Audio.click(); SD.start('arsenal', { from: 'title' }); }
       else if (SD.inBtn(this.dailyBtn, p)) { SD.Audio.click(); SD.start('daily', { from: 'title' }); }
       else if (SD.inBtn(this.achBtn, p)) { SD.Audio.click(); SD.start('achievements', { from: 'title' }); }
       else if (SD.inBtn(this.skinsBtn, p)) { SD.Audio.click(); SD.start('skins', { from: 'title' }); }
@@ -493,6 +498,8 @@ SD.Title = class {
     const mouse = SD.Input.mouse;
     SD.drawButton(g, this.play, mouse.over && SD.inBtn(this.play, mouse), this.T);
     SD.drawButton(g, this.armoryBtn, mouse.over && SD.inBtn(this.armoryBtn, mouse), this.T);
+    SD.drawButton(g, this.arsenalBtn, mouse.over && SD.inBtn(this.arsenalBtn, mouse), this.T);
+    this.drawArsenalMark(g, this.arsenalBtn);
     SD.drawButton(g, this.helpBtn, mouse.over && SD.inBtn(this.helpBtn, mouse), this.T);
     SD.drawButton(g, this.dailyBtn, mouse.over && SD.inBtn(this.dailyBtn, mouse), this.T);
     SD.drawButton(g, this.achBtn, mouse.over && SD.inBtn(this.achBtn, mouse), this.T);
@@ -506,6 +513,21 @@ SD.Title = class {
     if (this.help) this.drawHelp(g);
     if (this.showCredits) this.drawCredits(g);
     SD.drawScanlines(g);
+  }
+
+  drawArsenalMark(g, b) {
+    // Small book glyph so ARSENAL does not read as a second ARMORY.
+    const x = b.x - b.w / 2 + 16, y = b.y;
+    g.save();
+    g.translate(x, y);
+    g.strokeStyle = 'rgba(80,255,210,0.95)';
+    g.fillStyle = 'rgba(80,255,210,0.18)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(-6, -8); g.lineTo(-6, 8); g.lineTo(0, 6); g.lineTo(6, 8); g.lineTo(6, -8); g.lineTo(0, -6); g.closePath();
+    g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 6); g.stroke();
+    g.restore();
   }
 
   drawAmbient(g) {
@@ -543,6 +565,7 @@ SD.Title = class {
       'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (218 maximum). Something waits at wave 50...',
       'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
       'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
+      'ARSENAL on the title (or E) is a turret encyclopedia: what each tower does, which ships it beats or struggles with, and how every MK upgrade changes the numbers. An ENEMIES tab lists ship traits and best counters.',
       'LASER · MISSILES · ICE · RAILGUN · TESLA · PULSE (strips shields and poisons hulls; MK III toxin spreads).',
       'NEBULA · Level 3 and later, one per map. High Level Performance.',
       'Upgrade twice for MK III specials (twin beams, cluster, freeze, full pierce, longer chains, spreading toxin).',
@@ -662,6 +685,7 @@ SD.Crawl = class {
   font(px) { return `bold ${px}px ${this.FONT}`; }
 
   wrap(g, text, maxW) {
+    const _f = g.font; if (SD.mobK() > 1) g.font = g.font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => SD.mobText(+n) + 'px');
     const words = text.split(' ');
     const lines = [];
     let cur = '';
@@ -671,7 +695,7 @@ SD.Crawl = class {
       else cur = test;
     }
     if (cur) lines.push(cur);
-    return lines;
+    g.font = _f; return lines;
   }
 
   layout() {
@@ -1523,6 +1547,7 @@ SD.Armory = class {
     this.joeLife = 5.2;
   }
   wrapJoe(g, text, maxW) {
+    const _f = g.font; if (SD.mobK() > 1) g.font = g.font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => SD.mobText(+n) + 'px');
     const words = String(text || '').split(/\s+/);
     const lines = [];
     let cur = '';
@@ -1532,7 +1557,7 @@ SD.Armory = class {
       else cur = next;
     }
     if (cur) lines.push(cur);
-    return lines;
+    g.font = _f; return lines;
   }
   update(dt) {
     this.T += dt;
@@ -2254,7 +2279,7 @@ SD.Armory = class {
     g.strokeStyle = wg; g.lineWidth = 1.3; g.stroke();
     g.restore();
     const maxStars = SD.StarShop.max();
-    SD.neonText(g, '★  ' + left + ' AVAILABLE    ·    ' + earned + ' / ' + maxStars + ' EARNED', wx, wy, 13, '255,220,120', { blur: 6 });
+    SD.neonText(g, '★  ' + left + ' AVAILABLE    ·    ' + earned + ' / ' + maxStars + ' EARNED', wx, wy, 13, '255,220,120', { blur: 6, maxW: 324 });
     const mouse = SD.Input.mouse;
     if (this.progress.avrillMedal) {
       SD.neonText(g, 'AVRILL MEDAL', 220, 18, 11, '255,80,180', { blur: 6, align: 'left' });
@@ -2263,7 +2288,7 @@ SD.Armory = class {
     this.skinBtn.x = 220; this.skinBtn.y = 40; this.skinBtn.label = 'SKINS';
     SD.drawButton(g, this.skinBtn, mouse.over && SD.inBtn(this.skinBtn, mouse), this.T);
     if (this.progress.avrillTurret) {
-      SD.neonText(g, 'AVRILL TURRET UNLOCKED', 220, 72, 10, '255,140,200', { blur: 5, align: 'left' });
+      SD.neonText(g, 'AVRILL TURRET UNLOCKED', 220, SD.mobK() > 1 ? 81 : 72, 10, '255,140,200', { blur: 5, align: 'left' });
     }
     SD.drawButton(g, this.back, mouse.over && SD.inBtn(this.back, mouse), this.T);
     const canRespec = (this.progress.bought || []).length > 0;
@@ -4743,9 +4768,10 @@ SD.Defense = class {
       const used = !banned && !locked && conf.unique && this.turrets.some(t => t.kind === k);
       const noGold = this.credits < this.costOf(k);
       const sub = banned ? 'BANNED' : locked ? 'LEVEL 3' : used ? 'USED' : (this.costOf(k) + ' CR');
+      const big = SD.mobK() > 1;
       const b = {
-        x: x0 + i * gap, y, w: bw, h: 62, label: conf.short, sub, rgb: conf.rgb,
-        size: 9, subSize: 9, labelY: 14, subY: 24,
+        x: x0 + i * gap, y: big ? H - 46 : y, w: bw, h: big ? 84 : 62, label: conf.short, sub, rgb: conf.rgb,
+        size: big ? 12 : 9, subSize: big ? 13 : 9, labelY: big ? 20 : 14, subY: big ? 33 : 24, fixed: big, big,
         click: () => this.toggleShop(k), disabled: banned || locked || used || noGold, id: k, shop: true,
       };
       if (locked) b.tag = 'LV3';
@@ -5382,6 +5408,12 @@ SD.Defense = class {
 
   talkToastBox() {
     const touch = SD.Input.touchMode;
+    const k = SD.mobK();
+    if (k > 1) {
+      // Phones: aim for ~15 CSS px body text.
+      const body = Math.round(Math.min(24, 15 / SD.view.css));
+      return { w: W - 16, por: 60, titleSz: Math.round(body * 0.78), bodySz: body, lineH: Math.round(body * 1.22), radius: 9, maxLines: 3, pad: 10 };
+    }
     return {
       w: touch ? Math.min(W - 16, 640) : 400,
       por: touch ? 32 : 40,
@@ -5487,10 +5519,10 @@ SD.Defense = class {
     }
 
     let ty = y + pad + box.titleSz;
-    SD.neonText(g, heading, textX, ty, box.titleSz, rgb, { blur: 5, alpha: a, align: 'left' });
+    SD.neonText(g, heading, textX, ty, box.titleSz, rgb, { blur: 5, alpha: a, align: 'left', fixed: true });
     ty += 3 + box.lineH;
     lines.forEach((ln, i) => {
-      SD.neonText(g, ln, textX, ty + i * box.lineH, box.bodySz, '230,235,245', { blur: 4, alpha: a, align: 'left' });
+      SD.neonText(g, ln, textX, ty + i * box.lineH, box.bodySz, '230,235,245', { blur: 4, alpha: a, align: 'left', fixed: true });
     });
   }
 
@@ -5532,14 +5564,14 @@ SD.Defense = class {
     const k = b.id;
     const base = this.spr.turret[k + 'Base1'];
     const head = this.spr.turret[k + 'Head1'];
-    const ix = b.x, iy = b.y - 10;
-    const sc = 0.55;
+    const ix = b.x, iy = b.y - (b.big ? 16 : 10);
+    const sc = b.big ? 0.78 : 0.55;
     g.save();
     if (b.disabled) g.globalAlpha = 0.55;
     if (base) SD.blit(g, base, ix, iy, 0, sc);
     if (head) SD.blit(g, head, ix, iy, -0.55, sc);
     g.restore();
-    if (b.tag) SD.neonText(g, b.tag, b.x + 24, b.y - 24, 8, '255,210,90', { blur: 3 });
+    if (b.tag) SD.neonText(g, b.tag, b.x + 24, b.y - (b.big ? 34 : 24), 8, '255,210,90', { blur: 3 });
   }
   drawShopTip(g, kind) {
     const conf = C().turrets[kind];
@@ -5549,9 +5581,10 @@ SD.Defense = class {
     const title = (conf.name || conf.short || kind.toUpperCase()) + '  ·  ' + cost + ' CR';
     const raw = [tip.role, tip.effect, tip.vs, tip.resist].filter(Boolean);
     const btn = this.uiButtons().find(b => b.id === kind);
-    const bw = 320, pad = 12, lineH = 15, titleH = 20;
+    const tk = SD.mobK() > 1 ? Math.min(1.6, 0.8 / SD.view.css) : 1;
+    const bw = Math.round(320 * Math.min(tk, 1.45)), pad = 12, lineH = Math.round(15 * tk), titleH = Math.round(20 * tk), fs = Math.round(11 * tk);
     g.save();
-    g.font = 'bold 11px ' + (C().font || 'monospace');
+    g.font = 'bold ' + fs + 'px ' + (C().font || 'monospace');
     const lines = [];
     raw.forEach(ln => this.wrapLine(g, ln, bw - pad * 2).forEach(w => lines.push(w)));
     g.restore();
@@ -5586,9 +5619,9 @@ SD.Defense = class {
         g.restore();
       }
     }
-    SD.neonText(g, title, x + pad, y + pad + 10, 14, rgb, { blur: 6, align: 'left' });
+    SD.neonText(g, title, x + pad, y + pad + 10 * tk, Math.round(14 * tk), rgb, { blur: 6, align: 'left', fixed: true });
     lines.forEach((ln, i) => {
-      SD.neonText(g, ln, x + pad, y + pad + titleH + i * lineH + 8, 11, '210,225,240', { blur: 4, align: 'left', alpha: 0.95 });
+      SD.neonText(g, ln, x + pad, y + pad + titleH + i * lineH + 8 * tk, fs, '210,225,240', { blur: 4, align: 'left', alpha: 0.95, fixed: true });
     });
   }
   checkAchievements(ctx) {
@@ -5721,10 +5754,10 @@ SD.Defense = class {
       SD.neonText(g, 'SCORE  ' + (this.score ? this.score.points : (this.siegeScore || 0)), 455, 24, 16, '255,220,120', { blur: 8 });
       SD.neonText(g, waveTxt, 680, 24, 16, this.waveTimer > 0 || (this.waveActive && this.canCallNext()) ? '255,220,120' : '200,210,255', { blur: 8 });
     } else {
-      SD.neonText(g, waveTxt, 640, 24, 16, this.waveTimer > 0 || (this.waveActive && this.canCallNext()) ? '255,220,120' : '200,210,255', { blur: 8 });
+      SD.neonText(g, waveTxt, 640, 24, 16, this.waveTimer > 0 || (this.waveActive && this.canCallNext()) ? '255,220,120' : '200,210,255', { blur: 8, fixed: true });
       const dconf = SD.diffConf(this.difficulty);
       const label = (this.level.short || this.level.name) + (dconf && dconf.id !== 'easy' ? '  ·  ' + dconf.name : '');
-      SD.neonText(g, label, 470, 24, 13, (dconf && dconf.id !== 'easy') ? dconf.rgb : '180,200,220', { blur: 6, alpha: 0.85 });
+      SD.neonText(g, label, 470, 24, 13, (dconf && dconf.id !== 'easy') ? dconf.rgb : '180,200,220', { blur: 6, alpha: 0.85, fixed: true });
     }
     if (this.daily && this.dailyChal && !this.score) this.drawDailyMods(g);
 

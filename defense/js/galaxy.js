@@ -174,7 +174,7 @@
     g.restore();
   }
   function wrap(g, txt, maxW, size, maxLines) {
-    g.save(); g.font = `bold ${size}px ${FONT()}`;
+    g.save(); g.font = `bold ${SD.mobText(size)}px ${FONT()}`;
     const words = String(txt || '').split(/\s+/), lines = []; let cur = '';
     for (const w of words) {
       const t = cur ? cur + ' ' + w : w;
@@ -546,7 +546,7 @@
       SD.roundRect(g, x + 14, y + 36, Math.max(7, bw * frac), 7, 3.5);
       g.fillStyle = ready ? `rgba(255,225,120,${0.75 + 0.25 * Math.sin(this.T * 6)})` : 'rgba(255,200,90,0.85)'; g.fill();
       const txt = !open.length ? 'ARMORY COMPLETE' : ready ? 'UPGRADE READY  ·  OPEN THE ARMORY' : (cheapest - avail) + ' ★ TO NEXT ARMORY UPGRADE';
-      SD.neonText(g, txt, x + sp.w / 2, y + 49, 11, ready ? '255,230,140' : '200,205,220', { blur: 3, alpha: 0.95 });
+      SD.neonText(g, txt, x + sp.w / 2, y + 49, 11, ready ? '255,230,140' : '200,205,220', { blur: 3, alpha: 0.95, maxW: sp.w - 16 });
     }
 
     drawCard(g, mouse) {
@@ -568,7 +568,7 @@
       const lx = R.x + 20;
       SD.neonText(g, 'LEVEL ' + (i + 1) + (FINALE[i] ? '  ·  FINALE' : ''), lx, R.y + 17, 11, FINALE[i] ? '255,200,120' : '160,180,215', { blur: 3, align: 'left' });
       SD.neonText(g, lv.name, lx, R.y + 38, 20, unlocked ? '240,245,255' : '175,185,200', { blur: 6, align: 'left' });
-      wrap(g, lv.blurb, 262, 12, 2).forEach((ln, k) => SD.neonText(g, ln, lx, R.y + 60 + k * 15, 12, '185,198,220', { blur: 2, align: 'left', alpha: 0.95 }));
+      wrap(g, lv.blurb, 262, 12, 2).forEach((ln, k) => SD.neonText(g, ln, lx, R.y + 60 + k * SD.mobText(15), 12, '185,198,220', { blur: 2, align: 'left', alpha: 0.95 }));
       if (unlocked) {
         SD.neonText(g, 'BOSS  ' + (facts.boss || '—').toUpperCase(), lx, R.y + 96, 12, '255,205,110', { blur: 4, align: 'left' });
         let feat = facts.feat.slice();

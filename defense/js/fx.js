@@ -38,10 +38,25 @@ SD.glow = (g, x, y, rx, ry, rgb, a) => {
   gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.45, `rgba(${rgb},${a * .45})`); gr.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
 };
+// v0.5.3 mobile readability: on touch screens where the 1024x576 canvas is
+// shrunk (phones), small UI text gets a boost so it stays legible.
+SD.mobK = () => {
+  const c = SD.view && SD.view.css;
+  if (!SD.Input || !SD.Input.touchMode || !c || c >= 0.9) return 1;
+  return Math.min(1.6, 0.95 / c);
+};
+SD.mobText = (size) => {
+  const k = SD.mobK();
+  if (k <= 1 || size >= 18) return size;
+  return Math.min(18, Math.round(size * Math.min(size <= 9 ? 1.12 : 1.3, k) * 10) / 10);
+};
 SD.neonText = (g, txt, x, y, size, rgb, opt = {}) => {
   const a = opt.alpha ?? 1;
+  if (!opt.fixed) size = SD.mobText(size);
   g.save();
-  g.font = `bold ${size}px ${F()}`; g.textAlign = opt.align || 'center'; g.textBaseline = opt.baseline || 'middle';
+  g.font = `bold ${size}px ${F()}`;
+  if (opt.maxW) { const tw = g.measureText(txt).width; if (tw > opt.maxW) { size = Math.max(6, size * opt.maxW / tw); g.font = `bold ${size}px ${F()}`; } }
+  g.textAlign = opt.align || 'center'; g.textBaseline = opt.baseline || 'middle';
   g.shadowColor = `rgba(${rgb},${a})`; g.shadowBlur = (opt.blur ?? 7) * (SD.view ? SD.view.scale : 1);
   g.fillStyle = `rgba(${rgb},${a})`; g.fillText(txt, x, y);
   g.shadowBlur = 0; g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,255,255,${0.16 * a})`; g.fillText(txt, x, y);
@@ -69,8 +84,8 @@ SD.drawButton = (g, b, selected, t = 0) => {
   g.restore();
   const labelY = b.labelY != null ? b.labelY : (b.sub ? -7 : 1);
   const subY = b.subY != null ? b.subY : 12;
-  SD.neonText(g, b.label, b.x, b.y + labelY, b.size || 16, rgb, { alpha: b.disabled ? 0.55 : 1, blur: selected ? 16 : 8 });
-  if (b.sub) SD.neonText(g, b.sub, b.x, b.y + subY, b.subSize || 11, b.disabled ? '180,170,140' : (b.subRgb || rgb), { blur: 6, alpha: 0.9 });
+  SD.neonText(g, b.label, b.x, b.y + labelY, b.size || 16, rgb, { alpha: b.disabled ? 0.55 : 1, blur: selected ? 16 : 8, fixed: b.fixed });
+  if (b.sub) SD.neonText(g, b.sub, b.x, b.y + subY, b.subSize || 11, b.disabled ? '180,170,140' : (b.subRgb || rgb), { blur: 6, alpha: 0.9, fixed: b.fixed });
 };
 SD.inBtn = (b, p) => Math.abs(p.x - b.x) <= b.w / 2 && Math.abs(p.y - b.y) <= b.h / 2;
 

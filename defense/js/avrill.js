@@ -357,7 +357,9 @@
     const fadeIn = Math.min(1, (q.max - q.life) * 4);
     const fadeOut = Math.min(1, q.life * 3.5);
     const a = Math.min(fadeIn, fadeOut);
-    const box = {
+    const mk = SD.mobK() > 1;
+    const bs = mk ? Math.round(Math.min(24, 15 / SD.view.css)) : 16;
+    const box = mk ? { w: W - 40, por: 88, titleSz: Math.round(bs * 0.8), bodySz: bs, lineH: Math.round(bs * 1.25), radius: 10, maxLines: 5, pad: 14 } : {
       w: Math.min(W - 80, 640),
       por: 72,
       titleSz: 15,
@@ -426,10 +428,10 @@
       g.restore();
     }
     let ty = y + pad + box.titleSz;
-    SD.neonText(g, heading, textX, ty, box.titleSz, rgb, { blur: 6, alpha: a, align: 'left' });
+    SD.neonText(g, heading, textX, ty, box.titleSz, rgb, { blur: 6, alpha: a, align: 'left', fixed: true });
     ty += 6 + box.lineH;
     lines.forEach((ln, i) => {
-      SD.neonText(g, ln, textX, ty + i * box.lineH, box.bodySz, '240,235,245', { blur: 5, alpha: a, align: 'left' });
+      SD.neonText(g, ln, textX, ty + i * box.lineH, box.bodySz, '240,235,245', { blur: 5, alpha: a, align: 'left', fixed: true });
     });
   };
 

@@ -388,3 +388,19 @@ your best score, the boss, and ships to watch for, with a big PLAY button
 (CONTINUE jumps to the next level). PLAY zooms into the planet in about
 0.4s; any click skips it. Level best scores are saved per difficulty in
 a separate key, and the results screen shows your score and NEW BEST.
+
+
+v0.5.3
+------
+Mobile readability. On phones (touch screens where the game is drawn
+small) story dialogue uses a much larger font (about 15 CSS px) in a
+wider panel with a bigger portrait, the build bar buttons are taller
+(about 55 px touch targets) with bigger turret icons and cost text,
+turret tooltips scale up, and small HUD, results, ARMORY and galaxy
+map text gets a size boost with re-wrapped descriptions. Desktop is
+unchanged.
+The title menu adds ARSENAL, a turret encyclopedia with
+real upgrade numbers, matchups pulled from the damage tables,
+and an ENEMIES tab of ship traits and counters.
+The web app is now named Edisar: Tower Defense (home-screen short
+name Edisar), with a neon turret icon.

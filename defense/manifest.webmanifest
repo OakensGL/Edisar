@@ -1,6 +1,6 @@
 {
-  "name": "Starlight: Last Station",
-  "short_name": "Last Station",
+  "name": "Edisar: Tower Defense",
+  "short_name": "Edisar",
   "description": "Hold the line against Commander Edisar's fleet. A Project Starlight tower defense.",
   "start_url": "./index.html",
   "display": "standalone",
