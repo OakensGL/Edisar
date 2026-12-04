@@ -2,7 +2,7 @@
 (() => {
   const MODS = [
     { id: 'types', name: 'LIMITED RACK', blurb: 'Only three turret types may be built.' },
-    { id: 'speed', name: 'DOUBLE SPEED', blurb: 'Every ship, including bosses, moves twice as fast.' },
+    { id: 'speed', name: 'FAST SHIPS', blurb: 'Every ship, including bosses, moves 50% faster.' },
     { id: 'nosell', name: 'NO SELLING', blurb: 'Turrets cannot be sold this run.' },
     { id: 'halfcredits', name: 'HALF CREDITS', blurb: 'You start with half the usual credits.' },
     { id: 'bosses', name: 'BOSSES ×2', blurb: 'Boss hull is doubled on top of difficulty.' },
@@ -86,12 +86,17 @@
       const levels = (SD.CONFIG && SD.CONFIG.levels) || [];
       const levelIndex = Math.floor(rnd() * Math.max(1, levels.length));
       const roll = rnd();
-      const difficulty = roll < 0.40 ? 'easy' : roll < 0.75 ? 'medium' : 'hard';
+      let difficulty = roll < 0.40 ? 'easy' : roll < 0.75 ? 'medium' : 'hard';
+      // v0.5.1: keep the daily a winnable ritual on the toughest maps.
+      if (levelIndex >= 14) difficulty = 'easy';
+      else if (levelIndex >= 9 && difficulty === 'hard') difficulty = 'medium';
       const pool = MODS.slice();
       const first = pick(pool, rnd);
       const mods = [first];
       if (rnd() < 0.55) {
-        const rest = pool.filter(m => m.id !== first.id);
+        // Fast ships stacked on fast waves or half credits was a wave-1 wall.
+        const harsh = ['speed', 'fastwaves', 'halfcredits'];
+        const rest = pool.filter(m => m.id !== first.id && !(harsh.includes(first.id) && harsh.includes(m.id)));
         mods.push(pick(rest, rnd));
       }
       // Limited rack: three seeded types. If ice is disabled, drop it from the rack.

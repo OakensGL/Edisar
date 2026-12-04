@@ -350,3 +350,23 @@ now cover all 20, plus eleven new boss medals), and the Daily Challenge
 map pool all include the new levels. Royal Gold and Crystal Plasma
 skin unlocks still use the first 9 story levels.
 
+
+
+v0.5.1
+------
+Polish pass: balance, game feel, and reasons to play one more run.
+Balance: story levels start with more credits as the campaign goes on,
+and the first waves on later maps are a warm-up. Cloaked Shades are
+fewer in early waves. Tesla and Pulse now lock onto cloaked ships (they
+could only reveal them by splash before). Rift Wake bosses scale more
+gently with level, and Glass Trench and Ash Horizon have lighter early
+waves. Daily Challenges on the hardest maps are never Hard, Fast Ships
+(was Double Speed) is +50%, and it no longer stacks with Fast Waves or
+Half Credits.
+Feel: kill combos (bonus credits at x10, x25, x50, x100), a flagship
+warning, a perfect-wave readout, stars that land one by one, and subtle
+screen shake (toggle in the pause menu).
+Hooks: the results screen has RETRY next to NEXT LEVEL and shows your
+next goal (hull for three stars, the next difficulty, ARMORY stars,
+skin progress). Defeat shows how close you got, a tip, and a one-click
+RETRY. The title shows the daily and your streak.

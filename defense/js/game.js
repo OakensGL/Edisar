@@ -539,7 +539,7 @@ SD.Title = class {
     g.restore();
     SD.neonText(g, 'HOW TO PLAY', W / 2, 68, 24, '200,230,255', { blur: 12 });
     const raw = [
-      'Nine campaign levels, ten waves each. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
+      'Twenty campaign levels in two chapters, ten waves each. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
       'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (218 maximum). Something waits at wave 50...',
       'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
       'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
@@ -945,7 +945,7 @@ SD.DailyScreen = class {
       levelIndex: 4,
       difficulty: 'medium',
       mods: [
-        { id: 'speed', name: 'DOUBLE SPEED', blurb: 'Every ship, including bosses, moves twice as fast.' },
+        { id: 'speed', name: 'FAST SHIPS', blurb: 'Every ship, including bosses, moves 50% faster.' },
         { id: 'nosell', name: 'NO SELLING', blurb: 'Turrets cannot be sold this run.' },
       ],
       types: null,
@@ -1281,7 +1281,7 @@ SD.LevelSelect = class {
       SD.drawPlanet(g, c.x, c.y, hover ? c.r + 3 : c.r, rgb, { station: true, locked });
       SD.neonText(g, String(i + 1), c.x, c.y - 1, 12, locked ? '180,190,200' : '240,245,250', { blur: 3 });
       const short = c.lv.short || c.lv.name || '';
-      SD.neonText(g, short, c.x, c.y + c.r + 11, 7, '200,210,220', { blur: 3, alpha: 0.9 });
+      SD.neonText(g, short, c.x, c.y + c.r + 12, SD.Input.touchMode ? 11 : 9, '210,220,230', { blur: 3, alpha: 0.95 });
       if (locked) {
         g.save();
         g.beginPath(); g.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -1290,7 +1290,7 @@ SD.LevelSelect = class {
         SD.drawLockIcon(g, c.x + c.r - 2, c.y - c.r + 2, 10, '180,190,200', 0.85);
       } else {
         const slots = SD.starSlots(this.progress, i);
-        if (slots.some(s => s)) SD.drawDiffStars(g, c.x, c.y + c.r + 22, slots, 9, { gap: 10, blur: 3 });
+        if (slots.some(s => s)) SD.drawDiffStars(g, c.x, c.y + c.r + 25, slots, SD.Input.touchMode ? 12 : 10, { gap: SD.Input.touchMode ? 13 : 11, blur: 3 });
         // Per-level difficulty locks for Medium / Hard
         const locks = [];
         if (!SD.diffUnlocked(this.progress, i, 'medium')) locks.push('medium');
@@ -2444,7 +2444,7 @@ SD.Defense = class {
     this._noSell = ids.indexOf('nosell') >= 0;
     this._noIce = ids.indexOf('noice') >= 0;
     this._dailyTypes = (ids.indexOf('types') >= 0) ? (chal.types || []) : null;
-    if (this._dailySpeed) this.speedMul = (this.speedMul || 1) * 2;
+    if (this._dailySpeed) this.speedMul = (this.speedMul || 1) * 1.5;
     if (ids.indexOf('bosses') >= 0) this.bossHpMul = (this.bossHpMul || 1) * 2;
     if (ids.indexOf('halfcredits') >= 0) this.credits = Math.max(1, Math.round(this.credits * 0.5));
     if (ids.indexOf('fastwaves') >= 0) {
@@ -2462,6 +2462,7 @@ SD.Defense = class {
   reset() {
     this.bought = this._armoryBought || [];
     let startCr = (this.endless && this.level && this.level.startCredits) ? this.level.startCredits : C().startCredits;
+    if (!this.endless) startCr = SD.OPENING.credits(this.levelIndex || 0, startCr);
     if (!this.endless && this.creditMul && this.creditMul !== 1) startCr = Math.round(startCr * this.creditMul);
     this.credits = startCr + (this.hasPerk('funds') ? 50 : 0);
     this.hull = C().startHull + (this.hasPerk('hull') ? 4 : 0);
@@ -2539,7 +2540,9 @@ SD.Defense = class {
   earlyBonus(left) { return Math.round(Math.max(0, left) * 2.5); }
 
   pause(on) {
-    if (this.over) return;
+    // The pilot pick is already a blocking screen; pausing on top of it left a
+    // PAUSED overlay whose buttons could not be clicked (e.g. tab switch on phones).
+    if (this.over || this.pickingHero) return;
     if (on === true || on === false) this.paused = on;
     else this.paused = !this.paused;
   }
@@ -2821,7 +2824,7 @@ SD.Defense = class {
       }
     }
     const w = this.endless ? this.makeSiegeWave(this.waveIndex + 1) : this.waves[this.waveIndex];
-    const incoming = this.expandGroups(w.groups);
+    const incoming = this.expandGroups(this.endless ? w.groups : SD.OPENING.ramp(this.levelIndex || 0, this.waveIndex, w.groups, (this.paths || []).length));
     if (this.waveActive) this.groups = this.groups.concat(incoming);
     else this.groups = incoming;
     this.waveActive = true;
@@ -2873,7 +2876,7 @@ SD.Defense = class {
     const route = this.paths[pathI] || this.path;
     const p = posOnPath(route, dist);
     let hpMul = this.hpMul;
-    if (!this.endless && def.boss && this.bossHpMul) hpMul = (this.level.hpMul || 1) * this.bossHpMul;
+    if (!this.endless && def.boss && this.bossHpMul) hpMul = SD.OPENING.bossLevelMul(this.level.hpMul || 1) * this.bossHpMul;
     const hp = def.fixedHp ? def.hp : Math.round(def.hp * hpMul);
     const sh = def.fixedHp ? (def.shield || 0) : (def.shield ? Math.round(def.shield * hpMul) : 0);
     let spdMul = def.boss ? 1 : (this.speedMul || 1);
@@ -3091,8 +3094,13 @@ SD.Defense = class {
     };
     this.shop = null;
     this.picked = null;
-    this.nextBtn = { x: W / 2, y: 456, w: 260, h: 48, label: this.daily ? 'DONE' : (this.score.last ? 'SECTOR HELD' : 'NEXT LEVEL'), rgb: '80,170,255', size: 20 };
-    this.menuBtn = { x: W / 2, y: 512, w: 240, h: 44, label: 'MENU', rgb: '255,80,220', size: 18 };
+    this.nextBtn = { x: this.daily ? W / 2 : W / 2 + 112, y: 470, w: 210, h: 48, label: this.daily ? 'DONE' : (this.score.last ? 'SECTOR HELD' : 'NEXT LEVEL'), rgb: '80,170,255', size: 20 };
+    this.retryBtn = this.daily ? null : { x: W / 2 - 112, y: 470, w: 200, h: 48, label: 'RETRY', rgb: '255,200,90', size: 20 };
+    this.menuBtn = { x: W / 2, y: 524, w: 200, h: 38, label: 'MENU', rgb: '255,80,220', size: 16 };
+    this._scoreAt = performance.now();
+    this._starsShown = 0;
+    this.score.goals = (this.shot || this.daily) ? (this.shot === 'results' ? SD.nextGoals(this, this.score) : []) : SD.nextGoals(this, this.score);
+    this.score.bestCombo = (this.levelStats && this.levelStats.bestCombo) | 0;
     const kinds = this._runTypes || [];
     this.checkAchievements({
       win: true,
@@ -3261,6 +3269,7 @@ SD.Defense = class {
     };
     this.nextBtn = { x: W / 2, y: 470, w: 260, h: 48, label: 'RETRY', rgb: '80,170,255', size: 20 };
     this.menuBtn = { x: W / 2, y: 524, w: 240, h: 44, label: 'MENU', rgb: '255,80,220', size: 18 };
+    this.retryBtn = null;
     if (SD.Audio.playScore) SD.Audio.playScore();
   }
 
@@ -3323,8 +3332,10 @@ SD.Defense = class {
     const r = this.stat(t, 'range');
     const mode = t.priority || 'first';
     let best = null, bestS = null;
+    // Tesla and Pulse are the revealers, so they must be able to lock onto cloaked ships.
+    const seesCloak = t.kind === 'tesla' || t.kind === 'pulse';
     for (const e of this.enemies) {
-      if (e.dead || e.hp <= 0 || e.phased || e.cloaked) continue;
+      if (e.dead || e.hp <= 0 || e.phased || (e.cloaked && !seesCloak)) continue;
       const d = Math.hypot(e.x - t.x, e.y - t.y);
       if (d > r + e.r * 0.3) continue;
       const route = e.route || this.paths[e.pathI || 0] || this.path;
@@ -4442,14 +4453,16 @@ SD.Defense = class {
     if (this.score) {
       if (SD.Input.confirm()) { SD.Audio.click(); this.closeLevelScore(true); return; }
       if (SD.Input.hit('Escape')) { SD.Audio.click(); this.closeLevelScore(false); return; }
+      if (this.retryBtn && !this.score.siege && SD.Input.hit('KeyT')) { SD.Audio.click(); this.score = null; this.retryLevel(); return; }
       for (const p of clicks) {
+        if (this.retryBtn && !this.score.siege && SD.inBtn(this.retryBtn, p)) { SD.Audio.click(); this.score = null; this.retryLevel(); return; }
         if (this.nextBtn && SD.inBtn(this.nextBtn, p)) { SD.Audio.click(); this.closeLevelScore(true); }
         else if (this.menuBtn && SD.inBtn(this.menuBtn, p)) { SD.Audio.click(); this.closeLevelScore(false); }
       }
       return;
     }
     if (this.over) {
-      if (SD.Input.hit('KeyT') && this.over !== 'win') { this.askRestart('over'); return; }
+      if (SD.Input.hit('KeyT') && this.over !== 'win') { SD.Audio.click(); this.retryLevel(); return; }
       for (const p of clicks) this.clickOverlay(p);
       if (this.over !== 'win' && (SD.Input.confirm() || SD.Input.hit('KeyT'))) this.askRestart('over');
       if (SD.Input.hit('Escape')) { SD.Audio.click(); SD.start('title'); }
@@ -4684,12 +4697,13 @@ SD.Defense = class {
       resume: { x: W / 2, y: 268, w: 240, h: 50, label: 'RESUME', rgb: '80,170,255', size: 22 },
       retry:  { x: W / 2, y: 334, w: 240, h: 50, label: 'RETRY',  rgb: '255,200,90', size: 22 },
       menu:   { x: W / 2, y: 400, w: 240, h: 50, label: 'MENU',   rgb: '255,80,220', size: 22 },
+      shake:  { x: W / 2, y: 456, w: 200, h: 32, label: 'SCREEN SHAKE: ' + (SD.FX && SD.FX.shake ? 'ON' : 'OFF'), rgb: '180,200,255', size: 13 },
     };
   }
   overButtons() {
     return {
-      again: { x: W / 2, y: 340, w: 260, h: 52, label: this.over === 'win' ? 'PLAY AGAIN' : 'RETRY', rgb: '80,170,255', size: 22 },
-      menu:  { x: W / 2, y: 406, w: 260, h: 52, label: 'MENU', rgb: '255,80,220', size: 22 },
+      again: { x: W / 2, y: 382, w: 260, h: 52, label: this.over === 'win' ? 'PLAY AGAIN' : 'RETRY', rgb: this.over === 'win' ? '80,170,255' : '255,200,90', size: 22 },
+      menu:  { x: W / 2, y: 446, w: 260, h: 46, label: 'MENU', rgb: '255,80,220', size: 20 },
     };
   }
   handleRestartInput(clicks) {
@@ -4808,6 +4822,7 @@ SD.Defense = class {
     if (SD.inBtn(b.resume, p)) { this.paused = false; SD.Audio.click(); }
     else if (SD.inBtn(b.retry, p)) this.askRestart('pause');
     else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); this.leaveToMenu(); }
+    else if (b.shake && SD.inBtn(b.shake, p) && SD.FX) { SD.FX.toggleShake(); SD.Audio.click(); }
   }
 
   clickOverlay(p) {
@@ -4817,8 +4832,8 @@ SD.Defense = class {
     }
     const b = this.overButtons();
     if (SD.inBtn(b.again, p)) {
-      if (this.over === 'win') { SD.Audio.click(); this.retryLevel(); }
-      else this.askRestart('over');
+      // You already lost: retry is one click, no confirm.
+      SD.Audio.click(); this.retryLevel();
     } else if (SD.inBtn(b.menu, p)) { SD.Audio.click(); this.leaveToMenu(); }
   }
 
@@ -5787,7 +5802,18 @@ SD.Defense = class {
     const dconf = s.difficulty ? SD.diffConf(s.difficulty) : null;
     if (dconf) SD.neonText(g, dconf.name, W / 2, 144, 13, dconf.rgb, { blur: 7, alpha: 0.95 });
     const slots = s.starSlots || Array.from({ length: 3 }, (_, i) => i < (s.stars || 0) ? 'easy' : null);
-    SD.drawDiffStars(g, W / 2, 176, slots, 28, { gap: 32, blur: 10 });
+    // Stars land one by one with a pop and a chime.
+    const age = this.shot ? 9 : (performance.now() - (this._scoreAt || 0)) / 1000;
+    const shown = Math.max(0, Math.min(3, Math.floor((age - 0.25) / 0.38) + 1));
+    if (shown > (this._starsShown || 0)) {
+      this._starsShown = shown;
+      if (slots[shown - 1] && !this.shot) { if (SD.Audio.coin) SD.Audio.coin(); if (shown === 3 && s.stars >= 3 && SD.Audio.achieve) SD.Audio.achieve(); }
+    }
+    const vis = slots.map((v, i) => (i < shown ? v : null));
+    const popAge = age - 0.25 - (shown - 1) * 0.38;
+    const pop = shown > 0 && slots[shown - 1] && popAge < 0.25 ? 1 + 0.35 * (1 - popAge / 0.25) : 1;
+    SD.drawDiffStars(g, W / 2, 176, vis, 28 * pop, { gap: 32 * Math.min(pop, 1.1), blur: 10 + 8 * (pop - 1) });
+    if (shown >= 3 && s.stars >= 3 && age < 2.2) SD.neonText(g, 'PERFECT', W / 2, 210, 14, '255,220,120', { blur: 12, alpha: Math.min(1, (2.2 - age) * 2) });
     const mm = SD.pad(Math.floor(s.time / 60)), ss = SD.pad(Math.floor(s.time % 60));
     const rows = [
       ['KILLS', String(s.kills)],
@@ -5796,14 +5822,15 @@ SD.Defense = class {
       ['EARLY-SEND BONUS', '+' + (s.early || 0)],
       ['TIME', mm + ':' + ss],
     ];
+    if (!s.daily && (s.bestCombo | 0) >= 5) rows.splice(1, 0, ['BEST COMBO', 'x' + s.bestCombo]);
     if (s.daily) {
       rows.push(['DAILY SCORE', String(s.dailyScore || 0)]);
       rows.push(['BEST', String(s.dailyBest || 0)]);
       if (s.dailyAward) rows.push(['ARMORY STAR', '+1']);
       else rows.push(['STREAK', String(s.dailyStreak || 0)]);
     }
-    const rh = s.daily ? 28 : 36;
-    const startY = s.daily ? 200 : 210;
+    const rh = s.daily ? 28 : 30;
+    const startY = s.daily ? 200 : 222;
     rows.forEach((row, i) => {
       const yy = startY + i * rh;
       SD.neonText(g, row[0], W / 2 - 220, yy, s.daily ? 14 : 16, '180,200,220', { blur: 6, align: 'left' });
@@ -5819,6 +5846,12 @@ SD.Defense = class {
       next.y = 500; next.label = 'DONE';
       SD.drawButton(g, next, mouse.over && SD.inBtn(next, mouse), this.T);
     } else {
+      (s.goals || []).forEach((gl, i) => {
+        const yy = 398 + i * 26;
+        SD.neonText(g, gl.text, W / 2, yy - (gl.bar != null ? 3 : 0), 13, gl.rgb, { blur: 7 });
+        if (gl.bar != null) SD.drawGoalBar(g, W / 2 - 120, yy + 7, 240, gl.bar, gl.rgb);
+      });
+      if (this.retryBtn) SD.drawButton(g, this.retryBtn, mouse.over && SD.inBtn(this.retryBtn, mouse), this.T);
       SD.drawButton(g, next, mouse.over && SD.inBtn(next, mouse), this.T);
       SD.drawButton(g, menu, mouse.over && SD.inBtn(menu, mouse), this.T);
     }
@@ -5842,7 +5875,8 @@ SD.Defense = class {
     SD.drawButton(g, b.resume, mouse.over && SD.inBtn(b.resume, mouse), this.T);
     SD.drawButton(g, b.retry, mouse.over && SD.inBtn(b.retry, mouse), this.T);
     SD.drawButton(g, b.menu, mouse.over && SD.inBtn(b.menu, mouse), this.T);
-    SD.neonText(g, SD.Input.touchMode ? 'RESUME  ·  RETRY  ·  MENU' : 'P / ESC TO RESUME  ·  T RETRY', W / 2, 468, 13, '180,200,255', { blur: 6, alpha: 0.7 });
+    if (b.shake) SD.drawButton(g, b.shake, mouse.over && SD.inBtn(b.shake, mouse), this.T);
+    SD.neonText(g, SD.Input.touchMode ? 'RESUME  ·  RETRY  ·  MENU' : 'P / ESC TO RESUME  ·  T RETRY', W / 2, 500, 13, '180,200,255', { blur: 6, alpha: 0.7 });
   }
 
   drawOver(g) {
@@ -5854,7 +5888,8 @@ SD.Defense = class {
       SD.neonText(g, "Edisar's flagship is down. The station stands.", W / 2, 260, 18, '220,230,255', { blur: 8, alpha: 0.9 });
     } else {
       SD.neonText(g, 'HULL BREACHED', W / 2, 200, 48, '255,80,120', { blur: 22 });
-      SD.neonText(g, "The station has fallen to Edisar's fleet.", W / 2, 260, 18, '220,230,255', { blur: 8, alpha: 0.9 });
+      SD.neonText(g, "The station has fallen to Edisar's fleet.", W / 2, 256, 18, '220,230,255', { blur: 8, alpha: 0.9 });
+      if (!this.endless && SD.nearMissLines) SD.nearMissLines(this).forEach((l, i) => SD.neonText(g, l.text, W / 2, 298 + i * 28, i ? 13 : 16, l.rgb, { blur: 8 }));
     }
     const b = this.overButtons();
     SD.drawButton(g, b.again, mouse.over && SD.inBtn(b.again, mouse), this.T);
@@ -6040,7 +6075,7 @@ SD.Defense = class {
         levelIndex: 0,
         difficulty: 'medium',
         mods: [
-          { id: 'speed', name: 'DOUBLE SPEED' },
+          { id: 'speed', name: 'FAST SHIPS' },
           { id: 'nosell', name: 'NO SELLING' },
         ],
         types: null,
@@ -6171,6 +6206,48 @@ SD.Defense = class {
       this.waveActive = false;
       this.levelStats = { kills: 86, earned: 1640, early: 120, t0: this.T - 312 };
       this.openLevelScore();
+      this._freezeSim = true;
+    } else if (id === 'results') {
+      // v0.5.1: results screen with the next-goal nudge and RETRY / NEXT.
+      this.setLevel(11); this.reset();
+      plant(layout);
+      this.difficulty = 'medium';
+      const z = () => Array.from({ length: 20 }, () => 0);
+      const easy = z().map((_, i) => (i < 12 ? 3 : 0)), med = z().map((_, i) => (i < 4 ? 3 : 0)), hard = z();
+      hard[0] = 2; hard[1] = 1;
+      this.progress = SD.migrateDiffStars({ unlocked: 13, stars: easy.slice(), diffStars: { easy, medium: med, hard }, difficulty: 'medium', bought: [] });
+      this.credits = 310; this.hull = 13; this.maxHull = 20;
+      this.waveIndex = 10; this.waveActive = false;
+      this.levelStats = { kills: 214, earned: 2860, early: 96, t0: this.T - 401, bestCombo: 31 };
+      this.openLevelScore();
+      this._freezeSim = true;
+    } else if (id === 'defeat') {
+      this.setLevel(14); this.reset();
+      plant(layout);
+      this.difficulty = 'medium';
+      this.progress = SD.migrateDiffStars({ unlocked: 15, stars: Array.from({ length: 20 }, (_, i) => (i < 14 ? 3 : 0)), difficulty: 'medium', bought: [] });
+      this.waveIndex = 10; this.hull = 0; this.over = 'lose';
+      this._nearMiss = { wave: 10, total: 10, bossPct: 0.12, leakTypes: { boss: 26 } };
+      this._freezeSim = true;
+    } else if (id === 'juice' || id === 'bosswarn') {
+      plant(layout);
+      this.difficulty = 'hard';
+      this.credits = 412;
+      this.waveIndex = 3;
+      this.startWave();
+      const types = ['scout', 'interceptor', 'fighter', 'armored', 'shielded', 'cryo', 'interceptor', 'scout', 'fighter'];
+      const dists = [120, 260, 380, 520, 660, 820, 980, 1140, 1300];
+      this.enemies = [];
+      types.forEach((tp, i) => this.spawn(tp, dists[i]));
+      this.groups = [];
+      this.sim(0.9);
+      for (const e of this.enemies) { e.stunT = 8; e.hitFlash = i_flash(e); }
+      function i_flash(e) { return e.type === 'armored' || e.type === 'fighter' ? 0.08 : 0; }
+      for (let k = 0; k < 4; k++) { const e = this.enemies[k]; if (e) { this.fx.burst(e.x + 30, e.y - 10, '255,220,90', 18, 160, 0.6, 2); this.fx.float(e.x + 20, e.y - 24, '+' + (8 + k * 3), '255,220,90'); } }
+      this._combo = 27; this._comboAt = this.T; this._comboLife = 1.0; this._comboPop = 0.12;
+      if (id === 'bosswarn') { this._bossWarn = 1.6; this.banner = { text: 'GLASS PIKE DETECTED', life: 2, rgb: '255,205,90' }; }
+      else this._clearInfo = { earned: 312, perfect: true, life: 1.6 };
+      if (id !== 'bosswarn') this.banner = { text: 'WAVE 4  CLEARED', life: 2, rgb: '80,255,180' };
       this._freezeSim = true;
     } else if (id === 'turrets') {
       this.showcase = true;
@@ -6985,74 +7062,136 @@ SD.Defense = class {
   }
 };
 
+// v0.5.1: story opening. Later maps hit much harder from wave 1, so the start
+// budget grows with the level and the first two waves are a warm-up.
+SD.OPENING = {
+  perLevel: 24, from: 3, rampFrom: 5, rampW: [0.6, 0.75, 0.9], teach: [0.6, 0.6, 0.8],
+  bossKnee: 2.0, bossSlope: 0.3,
+  // Boss base HP already climbs level to level; soften the level multiplier on top.
+  bossLevelMul(m) { return m <= this.bossKnee ? m : this.bossKnee + (m - this.bossKnee) * this.bossSlope; },
+  credits(i, base) { return base + Math.max(0, i - this.from) * this.perLevel; },
+  ramp(i, wi, groups, lanes) {
+    if (i < this.rampFrom || wi >= this.rampW.length) return groups;
+    // Three-lane maps split your opening build three ways; trim their first two waves a bit more.
+    const f = this.rampW[wi] * ((lanes | 0) >= 3 && wi < 2 ? 0.8 : 1);
+    const teach = this.teach[wi] || 1; // fewer cloaked ships before Tesla/Pulse is up
+    return groups.map(g => {
+      const c = g.slice();
+      if (!c[0] || /boss|raid|siege|flag/i.test(c[0])) return c;
+      c[1] = Math.max(3, Math.round(c[1] * f * (c[0] === 'shade' ? teach : 1)));
+      return c;
+    });
+  },
+};
+
 SD.runBalance = function (mode, levelIndex, opt) {
   opt = opt || {};
-  const d = new SD.Defense({ levelIndex: levelIndex || 0, hero: 'oakens', auto: true, bought: Array.isArray(opt.bought) ? opt.bought : [] });
+  const d = new SD.Defense({ levelIndex: levelIndex || 0, hero: opt.hero || 'oakens', auto: true, bought: Array.isArray(opt.bought) ? opt.bought : [], difficulty: opt.difficulty, progress: opt.progress, daily: !!opt.challenge, challenge: opt.challenge });
   const nebulaMix = mode === 'mixed+nebula' || mode === 'mixednebula';
   const kinds = (mode === 'mixed' || nebulaMix) ? ['pulse', 'laser', 'tesla', 'missile', 'railgun', 'ice'] : [mode];
-  const cap = (levelIndex || 0) >= 6 ? 14 : (levelIndex || 0) === 0 ? 8 : 10;
+  const cap = opt.cap || ((levelIndex || 0) >= 9 ? 18 : (levelIndex || 0) >= 5 ? 16 : (levelIndex || 0) === 0 ? 8 : 12);
   const maxLv = (t) => (C().turrets[t.kind] && C().turrets[t.kind].maxLevel) || 3;
+  // Sample every route so pads are ranked by how much path they cover (merges score high).
+  const routes = d.paths || [d.path];
+  const covOf = (tx, ty) => {
+    const c = tileCenter(tx, ty);
+    return routes.map(route => {
+      let n = 0;
+      for (let s = 0; s < route.total; s += 16) { const q = posOnPath(route, s); if (Math.hypot(q.x - c.x, q.y - c.y) <= 120) n++; }
+      return n;
+    });
+  };
+  const padCov = new Map();
+  for (const p of (d.pads || [])) padCov.set(p.tx + ',' + p.ty, covOf(p.tx, p.ty));
+  // Lane-balanced greedy: weight each lane by how little firepower already covers it.
+  const laneFire = () => {
+    const f = routes.map(() => 0);
+    for (const tr of d.turrets) { const cv = padCov.get(tr.tx + ',' + tr.ty); if (cv) cv.forEach((n, i) => { f[i] += n * tr.level; }); }
+    return f;
+  };
+  const ranked0 = (d.pads || []).map(p => ({ tx: p.tx, ty: p.ty, premium: p.premium, cost: p.cost }));
+  Object.defineProperty(ranked0, 'sorted', { get() {
+    const f = laneFire();
+    return ranked0.map(p => {
+      const cv = padCov.get(p.tx + ',' + p.ty) || [];
+      let sc = 0; cv.forEach((n, i) => { sc += n / (1 + f[i] / 8); });
+      return { p, sc };
+    }).sort((a, b) => b.sc - a.sc).map(x => x.p);
+  } });
+  const freePads = () => ranked0.sorted.filter(p => !d.occupied(p.tx, p.ty));
+  if (opt.credits) d.credits = opt.credits;
+  let rot = 0;
+  const pickKind = () => {
+    if (d.turrets.length >= 3) {
+      const want = kinds[rot % kinds.length];
+      if (d.canShop(want) && d.canBuild(want)) { rot = (rot + 1) % kinds.length; return want; }
+      if (d.canShop(want)) return null; // save up for it
+      rot = (rot + 1) % kinds.length;
+    }
+    for (let k = 0; k < kinds.length; k++) {
+      const kind = kinds[(rot + k) % kinds.length];
+      if (d.canShop(kind) && d.canBuild(kind)) { rot = (rot + k + 1) % kinds.length; return kind; }
+    }
+    return null;
+  };
   const spend = () => {
-    // Unlock one nearby premium pad only after a core is standing, and only if a turret can still be afforded.
-    if (d.turrets.length >= 3 && d.turrets.length < cap) {
+    if (d.turrets.length >= 4 && d.turrets.length < cap) {
       const cheapest = Math.min(...kinds.map(k => d.costOf(k)));
-      for (const p of d.nearPads(cap + 4)) {
-        if (p.open || !p.premium) continue;
-        if (d.credits >= (p.cost || 0) + cheapest) { d.tryUnlock(p.tx, p.ty); break; }
+      for (const p of freePads()) {
+        const live = d.padAt(p.tx, p.ty);
+        if (!p.premium || (live && live.open)) continue;
+        if (d.credits >= (p.cost || 0) + cheapest) { d.tryUnlock(p.tx, p.ty); }
+        break;
       }
     }
     if (nebulaMix && d.canShop('nebula') && d.canBuild('nebula') && d.turrets.length < cap) {
-      for (const p of d.nearPads(cap)) {
-        if (d.occupied(p.tx, p.ty) || !d.canPlace(p.tx, p.ty)) continue;
+      for (const p of freePads()) {
+        if (!d.canPlace(p.tx, p.ty)) continue;
         d.shop = 'nebula';
         if (d.tryPlace(p.tx, p.ty)) break;
       }
     }
-    // Place a core first; upgrading too early is a weak opening on later levels.
-    const minT = Math.min(cap, 5);
+    const minT = Math.min(cap, 6);
     if (d.turrets.length >= minT) {
-      for (const t of d.turrets) {
-        if (t.level < maxLv(t) && d.upCostOf(t) > 0) {
-          d.picked = t;
-          if (d.credits >= d.upCostOf(t)) d.tryUpgrade();
+      const order = d.turrets.slice().sort((a, b) => a.level - b.level);
+      for (const t of order) {
+        if (t.level < maxLv(t) && d.upCostOf(t) > 0 && d.credits >= d.upCostOf(t)) {
+          d.picked = t; d.tryUpgrade();
         }
       }
       d.picked = null;
     }
-    const reserve = nebulaMix && !d.hasNebula() ? 1 : 0;
-    if (d.turrets.length >= cap - reserve) return;
-    const pads = d.nearPads(cap);
-    let regular = d.turrets.filter(t => t.kind !== 'nebula').length;
-    for (const p of pads) {
+    const reserve = nebulaMix && !d.hasNebula() && (levelIndex || 0) >= 2 ? 1 : 0;
+    for (const p of freePads()) {
       if (d.turrets.length >= cap - reserve) break;
-      if (d.occupied(p.tx, p.ty)) continue;
-      const kind = kinds[regular % kinds.length];
-      if (d.canShop(kind) && d.canBuild(kind) && d.canPlace(p.tx, p.ty)) {
-        d.shop = kind;
-        if (d.tryPlace(p.tx, p.ty)) regular++;
-      }
+      if (!d.canPlace(p.tx, p.ty)) continue;
+      const kind = pickKind();
+      if (!kind) break;
+      d.shop = kind;
+      if (d.tryPlace(p.tx, p.ty)) { d.shop = null; return spend(); }
     }
+    d.shop = null;
+  };
+  const canSpendNow = () => {
+    if (d.turrets.length < cap && kinds.some(k => d.canShop(k) && d.canBuild(k)) && freePads().some(p => d.canPlace(p.tx, p.ty))) return true;
+    for (const tr of d.turrets) if (tr.level < maxLv(tr) && d.upCostOf(tr) > 0 && d.credits >= d.upCostOf(tr)) return true;
+    return false;
   };
   spend();
-  let acc = 0, guard = 0;
+  let acc = 0, guard = 0, minHull = d.hull, leaks = 0, lastHull = d.hull;
   const step = 1 / 30;
-  const limit = 30 * 60 * 18;
+  const limit = 30 * 60 * 20;
+  const early = opt.early !== false;
   while (!d.score && !d.over && guard < limit) {
     acc += step;
-    if (acc >= 0.45) { spend(); acc = 0; }
-    if (!d.waveActive && !d.score && !d.over) {
-      const needBuild = (levelIndex || 0) >= 1 && d.waveIndex > 0 && d.waveTimer > 13;
-      let canSpend = d.turrets.length < cap;
-      if (!canSpend) {
-        for (const tr of d.turrets) {
-          if (tr.level < maxLv(tr) && d.upCostOf(tr) > 0 && d.credits >= d.upCostOf(tr)) { canSpend = true; break; }
-        }
-      } else {
-        canSpend = kinds.some(k => d.canBuild(k));
-      }
-      if (!(needBuild && canSpend)) d.sendWaveEarly();
+    if (acc >= 0.4) { spend(); acc = 0; }
+    if (!d.waveActive && !d.score && !d.over && (d.waveIndex === 0 || early) && (!canSpendNow() || d.T > 25 * (d.waveIndex + 1) + 30)) {
+      if (d.waveIndex === 0) d.startWave(); else d.sendWaveEarly();
     }
     d.update(step);
+    if (d.hull < lastHull) leaks += lastHull - d.hull;
+    lastHull = d.hull;
+    minHull = Math.min(minHull, d.hull);
     guard++;
   }
   return {
@@ -7069,6 +7208,8 @@ SD.runBalance = function (mode, levelIndex, opt) {
     early: d.score ? d.score.early : (d.levelStats && d.levelStats.early) || 0,
     turrets: d.turrets.map(t => t.kind + t.level),
     time: Math.round(d.T),
+    difficulty: d.difficulty,
+    minHull, leaks,
   };
 };
 

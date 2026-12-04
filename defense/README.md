@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.0
+# Starlight: Last Station v0.5.1
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -26,7 +26,14 @@ DAILY is one seeded story challenge each local calendar day: a map, a
 difficulty, and one or two modifiers. The first clear of the day awards
 1 ARMORY star, up to 30 lifetime daily stars. A streak counts consecutive
 days and is shown on the challenge card with the countdown to midnight
-and your best score for that day.
+and your best score for that day. The title screen shows whether today's
+daily is still open and your streak.
+
+Each story level starts with a few more credits than the one before, and
+the first waves of later maps are a warm-up. Quick kills build a COMBO
+(bonus credits at x10, x25, x50, and x100). The results screen offers
+RETRY or NEXT LEVEL and points at your next goal. Screen shake can be
+turned off in the pause menu.
 
 SKINS (from the title or the ARMORY) equips one turret skin set for every
 turret. Royal Gold unlocks by clearing the first 9 levels on Hard, Dark Avrill

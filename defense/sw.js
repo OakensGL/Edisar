@@ -1,5 +1,5 @@
-/* Starlight: Last Station v0.5.0 — cache the app shell for offline / PWA play. */
-const CACHE = 'starlight-td-v0.5.0';
+/* Starlight: Last Station v0.5.1 — cache the app shell for offline / PWA play. */
+const CACHE = 'starlight-td-v0.5.1';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './js/skins.js',
   './js/game.js',
   './js/avrill.js',
+  './js/juice.js',
   './js/main.js',
   './js/pwa.js',
   './icons/icon-192.png',

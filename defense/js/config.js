@@ -1,6 +1,6 @@
 /* Starlight: Last Station — global namespace + tunables. */
 window.SD = window.SD || {};
-SD.VERSION = '0.5.0';
+SD.VERSION = '0.5.1';
 SD.PORTAL = !!window.SD_PORTAL;
 SD.W = 1024; SD.H = 576;
 SD.TILE = 32;
@@ -854,7 +854,7 @@ SD.CONFIG = {
       ],
       hpMul: 2.40, waves: [
         { name: 'TRENCH SCOUTS',        groups: [['scout', 32, 0.16], ['interceptor', 18, 0.14]] },
-        { name: 'GLASS MITES',          groups: [['razor', 36, 0.10], ['scout', 20, 0.14]] },
+        { name: 'GLASS MITES',          groups: [['razor', 28, 0.12], ['scout', 20, 0.14]] },
         { name: 'HIDDEN CUT',           groups: [['shade', 10, 0.44], ['razor', 24, 0.12], ['fighter', 12, 0.28]] },
         { name: 'COLD GLASS',           groups: [['cryo', 14, 0.38], ['razor', 24, 0.12], ['shade', 8, 0.44]] },
         { name: 'TRENCH MIX',           groups: [['fighter', 20, 0.26], ['mender', 5, 0.72], ['shade', 8, 0.44], ['razor', 18, 0.12]] },
@@ -909,8 +909,8 @@ SD.CONFIG = {
       ],
       hpMul: 2.52, waves: [
         { name: 'HORIZON SCOUTS',       groups: [['scout', 34, 0.18], ['fighter', 20, 0.30]] },
-        { name: 'ASH WATCH',            groups: [['shade', 12, 0.42], ['razor', 24, 0.12], ['scout', 18, 0.16]] },
-        { name: 'BURNING PODS',         groups: [['hive', 8, 0.58], ['mender', 6, 0.68], ['fighter', 14, 0.28]] },
+        { name: 'ASH WATCH',            groups: [['shade', 12, 0.42], ['razor', 16, 0.14], ['scout', 18, 0.16]] },
+        { name: 'BURNING PODS',         groups: [['hive', 6, 0.62], ['mender', 4, 0.72], ['fighter', 10, 0.30]] },
         { name: 'HORIZON ARMOR',        groups: [['armored', 18, 0.38], ['mender', 6, 0.66], ['shade', 10, 0.40], ['cryo', 10, 0.36]] },
         { name: 'THREE MIX',            groups: [['fighter', 22, 0.26], ['shielded', 16, 0.36], ['hive', 7, 0.58], ['shade', 10, 0.40], ['mender', 5, 0.68]] },
         { name: 'ASH SWARM',            groups: [['razor', 40, 0.09], ['interceptor', 20, 0.14], ['hive', 7, 0.58], ['mender', 6, 0.66]] },
