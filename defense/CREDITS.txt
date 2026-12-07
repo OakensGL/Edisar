@@ -426,3 +426,30 @@ gameplay start/stop events, rewarded ads for the seal, and an
 occasional midgame ad after a match ends (never the first one of a
 session, at most one every 4 minutes). Off CrazyGames there are no
 midgame ads and nothing breaks.
+
+
+v0.5.5
+------
+Turret skins, redone. The old SKINS screen applied one recolor to every
+turret, so they all looked alike. Now every turret (all 11, including
+Nebula, Avrill and the three FORBIDDEN TECH turrets) has THREE skins built
+on its own silhouette: its own palette, decals, barrel/core extras, muzzle
+and beam colors, and impact particles. Pick one per turret on the SKINS
+screen (big rotating, firing preview; MK I / II / III toggle). Cosmetic
+only, no stat changes. Tiers: COMMON (clear 3 story levels or a Daily),
+RARE (clear all 9 story levels, 5 Dailies, or a flawless Medium/Hard win),
+LEGENDARY (9 levels on Hard, or defeat Dark Avrill). Legendary skins glow
+and carry orbiting sparks; rare skins have a soft aura. Old saves keep
+their unlocks and equipped look: your old global skin becomes the matching
+tier on every turret.
+  LASER: Aegis, Solar Lance, Void Prism
+  MISSILE: Hazard Crew, OD Ordnance, Hellfire
+  ICE: Frostbite, Arctic Ops, Absolute Zero
+  RAILGUN: Copperhead, Magnetar, Solar Flare
+  TESLA: Stormcaller, Voltaic Brass, Volt Phantom
+  PULSE: Toxic Waste, Deep Sonar, Supernova
+  NEBULA: Eclipse, Sapphire Dawn, Dark Nebula
+  AVRILL: Monarch, Aurora, Dark Avrill
+  SINGULARITY: Event Horizon, Quasar, Pulsar
+  ANTIMATTER CANNON: Containment, Positron, Annihilator
+  BLOOD REACTOR: Vampire, Plague, Bone Altar

@@ -1,60 +1,84 @@
-/* Turret skin sets: bake-time metal/accent remaps of the canvas turret art. */
+/* Turret skins v2 (v0.5.5): 3 skins per turret, each built on that turret's own art.
+   Pipeline: palette remap at bake time (below) + per-skin decals/shape extras (skinart.js)
+   + shot / impact colors. Equip is per turret: progress.skins.eq[kind] = skin id.
+   Unlocks are tier based (common / rare / legendary) and reuse the old milestones. */
 (() => {
-  const LIST = [
-    {
-      id: 'default',
-      name: 'DEFAULT',
-      tagline: 'Stock station steel, each turret keeps its own accent glow.',
-      unlock: 'Starting loadout',
-      banner: '180,200,220',
-    },
-    {
-      id: 'royal',
-      name: 'ROYAL GOLD',
-      tagline: 'Polished brass armor with amber lamp glow.',
-      unlock: 'Clear the first 9 story levels on Hard.',
-      banner: '232,196,96',
-      metalH: 42, metalS: 0.58, metalContrast: 1.12, metalLift: 0.03, metalLmul: 1.02,
-      accentH: 44, accentSat: 1.05, accentLift: 0.04,
-    },
-    {
-      id: 'avrill',
-      name: 'DARK AVRILL',
-      tagline: 'Matte black hull with magenta cores, same family as the dark Nebula skin.',
-      unlock: 'Defeat Dark Avrill in LAST STAND.',
-      banner: '255,70,200',
-      metalH: 325, metalS: 0.22, metalContrast: 0.92, metalLift: -0.10, metalLmul: 0.55,
-      accentH: 320, accentSat: 1.12, accentLift: 0.06,
-    },
-    {
-      id: 'carbon',
-      name: 'STEALTH CARBON',
-      tagline: 'Matte graphite plates, flattened contrast, dim cool-grey lamps.',
-      unlock: 'Clear a story level on Medium or Hard without losing hull.',
-      banner: '150,170,190',
-      metalH: 220, metalS: 0.07, metalContrast: 0.72, metalLift: -0.08, metalLmul: 0.68,
-      accentH: 200, accentSat: 0.38, accentLmul: 0.72, accentLift: -0.04,
-    },
-    {
-      id: 'scrap',
-      name: 'SCRAPYARD',
-      tagline: "Joe's workshop: rusted bronze plates, oil-dark recesses, cyan tool-light accents.",
-      unlock: 'Complete a Daily Challenge.',
-      banner: '210,140,70',
-      metalH: 28, metalS: 0.48, metalContrast: 1.05, metalLift: -0.05, metalLmul: 0.88,
-      accentH: 192, accentSat: 0.95, accentLift: 0.02,
-      dirt: true,
-    },
-    {
-      id: 'crystal',
-      name: 'CRYSTAL PLASMA',
-      tagline: 'Ice-chrome plating with pale cyan plasma cores.',
-      unlock: 'Complete 5 Daily Challenges, or 3-star the first 9 story levels on Medium.',
-      banner: '140,230,255',
-      metalH: 198, metalS: 0.32, metalContrast: 1.16, metalLift: 0.08, metalLmul: 1.06,
-      accentH: 188, accentSat: 1.08, accentLift: 0.07,
-    },
+  const TIERS = [
+    { id: 'common', name: 'COMMON', rgb: '150,205,175', unlock: 'Clear 3 story levels, or complete a Daily Challenge.' },
+    { id: 'rare', name: 'RARE', rgb: '90,175,255', unlock: 'Clear all 9 story levels, or 5 Daily Challenges, or win a level flawlessly on Medium/Hard.' },
+    { id: 'legendary', name: 'LEGENDARY', rgb: '255,196,80', unlock: 'Clear the first 9 story levels on Hard, or defeat Dark Avrill in LAST STAND.' },
   ];
+  /* spec: n name, t tagline, m metal [hue, sat, lightMul, lift, contrast], c1 accent+shot, c2 secondary,
+     th head decal theme, bs base style, fx impact style, aS accent saturation, aL accent lift */
+  const SPEC = {
+    laser: [
+      { n: 'AEGIS', t: 'Fleet-parade white with orange command stripes.', m: [215, 0.16, 1.05, 0.22, 1.0], c1: '110,235,255', c2: '255,140,40', th: 'stripes', bs: 'chevron', fx: 'spark' },
+      { n: 'SOLAR LANCE', t: 'Brass heat-sink fins and a molten amber beam.', m: [32, 0.5, 0.95, 0.0, 1.05], c1: '255,170,50', c2: '255,235,160', th: 'heatfins', bs: 'flames', fx: 'ember' },
+      { n: 'VOID PRISM', t: 'Obsidian hull, floating prism shards, a violet-cyan beam.', m: [275, 0.22, 0.6, -0.14, 1.1], c1: '210,110,255', c2: '90,255,230', th: 'prism', bs: 'glowring', fx: 'prism' },
+    ],
+    missile: [
+      { n: 'HAZARD CREW', t: 'Yellow-and-black warning chevrons on every tube.', m: [48, 0.55, 1.0, 0.02, 1.0], c1: '255,215,40', c2: '30,28,24', th: 'hazard', bs: 'chevron', fx: 'spark' },
+      { n: 'OD ORDNANCE', t: 'Olive-drab casing, stenciled markings, red warhead tips.', m: [95, 0.28, 0.75, -0.07, 1.0], c1: '255,80,50', c2: '235,235,205', th: 'warheads', bs: 'studs', fx: 'ember' },
+      { n: 'HELLFIRE', t: 'Charred plating split by lava, flames licking the tubes.', m: [15, 0.12, 0.45, -0.12, 1.0], c1: '255,110,20', c2: '255,230,120', th: 'lava', bs: 'flames', fx: 'ember' },
+    ],
+    ice: [
+      { n: 'FROSTBITE', t: 'Pale ice plating with crystal spikes growing off the dish.', m: [195, 0.35, 1.1, 0.14, 1.0], c1: '190,240,255', c2: '255,255,255', th: 'frost', bs: 'crystal', fx: 'frost' },
+      { n: 'ARCTIC OPS', t: 'White winter camo with an orange recovery panel.', m: [210, 0.1, 1.0, 0.22, 0.9], c1: '120,210,255', c2: '255,150,60', th: 'camo', bs: 'dots', fx: 'frost' },
+      { n: 'ABSOLUTE ZERO', t: 'Deep-indigo shell cracked open by white-blue cold light.', m: [235, 0.45, 0.55, -0.15, 1.0], c1: '120,240,255', c2: '255,255,255', th: 'cracks', bs: 'crystal', fx: 'frost' },
+    ],
+    railgun: [
+      { n: 'COPPERHEAD', t: 'Dark gunmetal with copper-wound rails.', m: [215, 0.08, 0.6, -0.1, 1.0], c1: '255,150,70', c2: '255,200,140', th: 'coil', bs: 'gear', fx: 'spark' },
+      { n: 'MAGNETAR', t: 'Electric-blue rails arcing across the gap.', m: [225, 0.35, 0.85, -0.04, 1.0], c1: '90,200,255', c2: '255,255,255', th: 'lightning', bs: 'glowring', fx: 'spark' },
+      { n: 'SOLAR FLARE', t: 'White-gold frame, rails glowing red-hot at the tip.', m: [45, 0.5, 1.1, 0.18, 1.0], c1: '255,120,40', c2: '255,240,170', th: 'rays', bs: 'rays', fx: 'ember' },
+    ],
+    tesla: [
+      { n: 'STORMCALLER', t: 'Teal storm-cell coils with a crackling halo.', m: [190, 0.3, 1.0, -0.02, 1.0], c1: '110,240,255', c2: '255,255,255', th: 'lightning', bs: 'glowring', fx: 'spark' },
+      { n: 'VOLTAIC BRASS', t: 'Victorian brass windings and amber arcs.', m: [28, 0.5, 0.9, -0.02, 1.0], c1: '255,170,80', c2: '255,215,140', th: 'coil', bs: 'gear', fx: 'spark' },
+      { n: 'VOLT PHANTOM', t: 'Black lacquer, lime ghost-orbs circling the sphere.', m: [110, 0.15, 0.45, -0.14, 1.0], c1: '150,255,70', c2: '220,255,160', th: 'orbit', bs: 'dots', fx: 'bio' },
+    ],
+    pulse: [
+      { n: 'TOXIC WASTE', t: 'Hazard-yellow shell stamped with the trefoil.', m: [70, 0.35, 1.0, 0.0, 1.0], c1: '200,255,60', c2: '20,30,10', th: 'trefoil', bs: 'chevron', fx: 'bio' },
+      { n: 'DEEP SONAR', t: 'Navy dish ringed with sonar contours.', m: [215, 0.45, 0.7, -0.1, 1.0], c1: '70,200,255', c2: '200,245,255', th: 'rings', bs: 'glowring', fx: 'bloom' },
+      { n: 'SUPERNOVA', t: 'A star-core dish throwing golden rays.', m: [40, 0.4, 1.1, 0.15, 1.0], c1: '255,215,110', c2: '255,255,230', th: 'rays', bs: 'rays', fx: 'gold' },
+    ],
+    nebula: [
+      { n: 'ECLIPSE', t: 'Black barrel with a gold corona and trim.', m: [40, 0.08, 0.45, -0.18, 1.0], c1: '255,205,80', c2: '255,245,200', th: 'gold', bs: 'studs', fx: 'gold' },
+      { n: 'SAPPHIRE DAWN', t: 'Cold blue plating, swept blade fins, a dawn-white beam.', m: [215, 0.35, 0.8, 0.05, 1.0], c1: '100,190,255', c2: '255,255,255', th: 'blades', bs: 'rays', fx: 'prism' },
+      { n: 'DARK NEBULA', t: 'Violet rift-cracks and drifting shards. The old dark skin, remade.', m: [300, 0.2, 0.5, -0.16, 1.0], c1: '190,70,255', c2: '255,150,255', th: 'cracks', bs: 'glowring', fx: 'void' },
+    ],
+    avrill: [
+      { n: 'MONARCH', t: 'Orange-and-black butterfly wings with white spots.', m: [25, 0.25, 0.65, -0.05, 1.0], c1: '255,160,40', c2: '20,16,14', th: 'wings', wing: 'monarch', bs: 'dots', fx: 'bloom' },
+      { n: 'AURORA', t: 'Mint-to-violet wings that shimmer like the northern lights.', m: [170, 0.3, 1.0, 0.0, 1.0], c1: '110,255,200', c2: '170,130,255', th: 'wings', wing: 'aurora', bs: 'glowring', fx: 'prism' },
+      { n: 'DARK AVRILL', t: 'Midnight moth wings with glowing eyespots. The old dark skin, remade.', m: [325, 0.2, 0.5, -0.12, 1.0], c1: '255,90,200', c2: '255,255,255', th: 'wings', wing: 'eye', bs: 'rays', fx: 'void' },
+    ],
+    singularity: [
+      { n: 'EVENT HORIZON', t: 'Charcoal housing, a white-hot accretion ring.', m: [25, 0.2, 0.5, -0.2, 1.0], c1: '255,150,50', c2: '255,230,170', th: 'rings', bs: 'flames', fx: 'void' },
+      { n: 'QUASAR', t: 'Blue-white relativistic jets fore and aft.', m: [210, 0.3, 1.0, 0.0, 1.0], c1: '120,200,255', c2: '255,255,255', th: 'jets', bs: 'rays', fx: 'prism' },
+      { n: 'PULSAR', t: 'A spinning spiral galaxy in a pearl-white shell.', m: [170, 0.3, 1.0, 0.1, 1.0], c1: '120,255,230', c2: '255,255,255', th: 'spiral', bs: 'glowring', fx: 'bloom' },
+    ],
+    antimatter: [
+      { n: 'CONTAINMENT', t: 'Radiation-yellow chevrons around the barrel.', m: [50, 0.4, 1.0, -0.02, 1.0], c1: '255,235,80', c2: '25,25,25', th: 'hazard', bs: 'chevron', fx: 'spark' },
+      { n: 'POSITRON', t: 'Opposite charges: pink and cyan rings, plus and minus.', m: [320, 0.25, 0.75, -0.08, 1.0], c1: '255,100,220', c2: '120,255,255', th: 'dualrings', bs: 'dots', fx: 'prism' },
+      { n: 'ANNIHILATOR', t: 'Black casing split by white-hot red fissures.', m: [355, 0.15, 0.45, -0.16, 1.0], c1: '255,70,60', c2: '255,255,255', th: 'cracks', bs: 'flames', fx: 'ember' },
+    ],
+    blood: [
+      { n: 'VAMPIRE', t: 'Black lacquer, gold filigree and a pair of fangs.', m: [35, 0.22, 0.58, -0.1, 1.05], c1: '230,40,80', c2: '255,210,120', th: 'gold', fangs: 1, bs: 'studs', fx: 'blood' },
+      { n: 'PLAGUE', t: 'Sickly green growths and pulsing veins.', m: [85, 0.35, 0.6, -0.12, 1.0], c1: '170,255,70', c2: '230,255,150', th: 'veins', bs: 'dots', fx: 'bio' },
+      { n: 'BONE ALTAR', t: 'Bleached ribs and teeth around a furnace of blood.', m: [40, 0.25, 1.05, 0.2, 1.0], c1: '255,60,50', c2: '255,245,225', th: 'bone', bs: 'rays', fx: 'blood' },
+    ],
+  };
+  const KINDS = Object.keys(SPEC);
+  const LIST = [{ id: 'default', kind: '*', name: 'DEFAULT', tagline: 'Stock station look.', tier: -1, banner: '180,200,220', unlock: 'Always available.' }];
+  const BY_ID = { default: LIST[0] };
+  KINDS.forEach(kind => SPEC[kind].forEach((s, i) => {
+    const id = kind + '-' + s.n.toLowerCase().replace(/[^a-z]+/g, '');
+    const it = Object.assign({}, s, {
+      id, kind, tier: i, name: s.n, tagline: s.t, banner: s.c1, unlock: TIERS[i].unlock,
+      metalH: s.m[0], metalS: s.m[1], metalLmul: s.m[2], metalLift: s.m[3], metalContrast: s.m[4],
+      accentSat: s.aS || 1, accentLift: s.aL || 0,
+    });
+    LIST.push(it); BY_ID[id] = it;
+  }));
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function parseColor(c) {
@@ -151,6 +175,7 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
+
   const SKIN_STORY = 9;
   function hardSweep(p) {
     const arr = (p && p.diffStars && p.diffStars.hard) || [];
@@ -162,101 +187,122 @@
     for (let i = 0; i < SKIN_STORY; i++) if ((arr[i] | 0) < 3) return false;
     return true;
   }
+  const LEGACY = { royal: 2, avrill: 2, dark: 2, carbon: 1, crystal: 1, scrap: 0 };
+  function cond(p, tier) {
+    if (!p) return false;
+    const lg = (p.skins && p.skins.unlocked) || {};
+    const daily = p.daily || {};
+    if (tier === 0) return (p.unlocked | 0) >= 4 || !!daily.lastClear || (daily.stars | 0) > 0 || !!lg.scrap;
+    if (tier === 1) return (p.unlocked | 0) >= 10 || (daily.stars | 0) >= 5 || mediumThree(p) || !!lg.carbon || !!lg.crystal;
+    return hardSweep(p) || !!(p.avrillKilled || p.nebulaSkin || p.avrillMedal) || !!lg.royal || !!lg.avrill;
+  }
+  const tierRef = (i) => ({ id: 'tier-' + TIERS[i].id, name: TIERS[i].name + ' TURRET SKINS', banner: TIERS[i].rgb, kind: '*', tier: i });
 
   SD.Skins = {
-    list: LIST,
+    list: LIST, tiers: TIERS, kinds: KINDS, spec: SPEC,
+    _force: null,
     item(id) {
       const s = String(id || '').toLowerCase();
-      if (s === 'dark') return LIST.find(it => it.id === 'avrill');
-      return LIST.find(it => it.id === s) || LIST[0];
+      if (BY_ID[s]) return BY_ID[s];
+      if (s.indexOf('tier-') === 0) { const i = TIERS.findIndex(t => 'tier-' + t.id === s); if (i >= 0) return tierRef(i); }
+      return LIST[0];
     },
-    id(v) {
-      const s = String(v || '').toLowerCase();
-      if (s === 'dark') return 'avrill';
-      return LIST.some(it => it.id === s) ? s : 'default';
-    },
-    empty() { return { current: 'default', unlocked: { default: 1 } }; },
+    id(v) { const s = String(v || '').toLowerCase(); return BY_ID[s] ? s : 'default'; },
+    forKindList(kind) { return LIST.filter(it => it.kind === kind); },
+    empty() { return { current: 'default', unlocked: { default: 1 }, eq: {}, tier: [0, 0, 0] }; },
     migrate(raw, p) {
       const s = this.empty();
       if (raw && typeof raw === 'object') {
         if (raw.unlocked && typeof raw.unlocked === 'object') {
-          Object.keys(raw.unlocked).forEach(id => { if (raw.unlocked[id]) s.unlocked[this.id(id)] = 1; });
+          Object.keys(raw.unlocked).forEach(id => { if (raw.unlocked[id]) s.unlocked[id] = 1; });
         }
-        s.current = this.id(raw.current);
-      } else if (p && p.turretSkin) {
-        s.current = this.id(p.turretSkin);
-      } else if (p && p.nebulaSkin && p.nebulaSkinOn) {
-        s.current = 'avrill';
+        if (Array.isArray(raw.tier)) s.tier = [raw.tier[0] ? 1 : 0, raw.tier[1] ? 1 : 0, raw.tier[2] ? 1 : 0];
+        if (raw.eq && typeof raw.eq === 'object') {
+          KINDS.forEach(k => { const id = this.id(raw.eq[k]); if (id !== 'default' && BY_ID[id].kind === k) s.eq[k] = id; });
+        } else {
+          // v0.5.4 and older saved ONE global skin. Keep the look: each turret gets the matching tier.
+          let old = String(raw.current || '').toLowerCase();
+          if (old === 'dark') old = 'avrill';
+          if (LEGACY[old] != null) KINDS.forEach(k => { s.eq[k] = SPEC[k].length ? this.forKindList(k)[LEGACY[old]].id : 'default'; });
+          s.legacyCurrent = old;
+        }
+      } else if (p && (p.turretSkin || (p.nebulaSkin && p.nebulaSkinOn))) {
+        const old = p.turretSkin ? String(p.turretSkin).toLowerCase() : 'avrill';
+        const ti = LEGACY[old] != null ? LEGACY[old] : 2;
+        KINDS.forEach(k => { s.eq[k] = this.forKindList(k)[ti].id; });
       }
       s.unlocked.default = 1;
       return s;
     },
+    tierEarned(p, i) {
+      return !!(p && p.skins && p.skins.tier && p.skins.tier[i]) || cond(p, i);
+    },
     earned(p, id) {
-      if (id === 'default') return true;
-      if (id === 'royal') return hardSweep(p);
-      if (id === 'avrill') return !!(p && (p.avrillKilled || p.nebulaSkin || p.avrillMedal));
-      if (id === 'carbon') return !!(p && p.skins && p.skins.unlocked && p.skins.unlocked.carbon);
-      if (id === 'scrap') return !!(p && p.daily && (p.daily.lastClear || (p.daily.stars | 0) > 0));
-      if (id === 'crystal') return ((p && p.daily && p.daily.stars) | 0) >= 5 || mediumThree(p);
-      return false;
+      const it = this.item(id);
+      if (it.id === 'default') return true;
+      return this.tierEarned(p, it.tier);
     },
-    isUnlocked(p, id) {
-      const sid = this.id(id);
-      if (sid === 'default') return true;
-      return !!(p && p.skins && p.skins.unlocked && p.skins.unlocked[sid]) || this.earned(p, sid);
+    isUnlocked(p, id) { return this.earned(p, id); },
+    /* The equipped skin id for one turret kind (or the forced preview skin). */
+    forKind(p, kind) {
+      const f = this._force;
+      if (f != null) {
+        if (typeof f === 'number') return f < 0 ? 'default' : (this.forKindList(kind)[f] || LIST[0]).id;
+        if (f[kind]) return f[kind];
+      }
+      const id = this.id(p && p.skins && p.skins.eq && p.skins.eq[kind]);
+      const it = BY_ID[id];
+      return (id !== 'default' && it.kind === kind && this.isUnlocked(p, id)) ? id : 'default';
     },
-    current(p) {
-      const id = this.id(p && p.skins && p.skins.current);
-      return this.isUnlocked(p, id) ? id : 'default';
-    },
-    conf(pOrId) {
-      const id = (pOrId && typeof pOrId === 'object') ? this.current(pOrId) : this.id(pOrId);
+    current(p) { return 'default'; },
+    conf(pOrId, kind) {
+      const id = (pOrId && typeof pOrId === 'object') ? this.forKind(pOrId, kind) : this.id(pOrId);
       return this.item(id);
     },
-    /* Backfill unlocks from existing save fields. Returns newly unlocked ids. */
+    /* Backfill tier unlocks from the save. Returns newly earned tier refs for toasts. */
     sync(p, extra) {
       if (!p) return [];
       if (!p.skins) p.skins = this.empty();
-      if (!p.skins.unlocked) p.skins.unlocked = { default: 1 };
-      p.skins.unlocked.default = 1;
+      const s = p.skins;
+      if (!s.unlocked) s.unlocked = { default: 1 };
+      if (!s.eq) s.eq = {};
+      if (!Array.isArray(s.tier)) s.tier = [0, 0, 0];
+      s.unlocked.default = 1;
       extra = extra || {};
-      if (extra.carbon) p.skins.unlocked.carbon = 1;
+      if (extra.carbon) s.unlocked.carbon = 1;
       const got = [];
-      for (const it of LIST) {
-        if (p.skins.unlocked[it.id]) continue;
-        if (this.earned(p, it.id) || (it.id === 'carbon' && extra.carbon)) {
-          p.skins.unlocked[it.id] = 1;
-          got.push(it.id);
-        }
+      for (let i = 0; i < 3; i++) {
+        if (!s.tier[i] && cond(p, i)) { s.tier[i] = 1; got.push('tier-' + TIERS[i].id); }
       }
-      if (p.skins.current && !this.isUnlocked(p, p.skins.current)) p.skins.current = 'default';
       return got;
     },
     select(p, id) {
-      const sid = this.id(id);
-      if (!this.isUnlocked(p, sid)) return p;
+      const it = this.item(id);
+      if (it.id === 'default' || !this.isUnlocked(p, it.id)) return p;
       if (!p.skins) p.skins = this.empty();
-      p.skins.current = sid;
-      if (sid === 'avrill') { p.nebulaSkinOn = 1; if (p.nebulaSkin) p.nebulaSkinOn = 1; }
-      else if (sid === 'default') p.nebulaSkinOn = 0;
+      if (!p.skins.eq) p.skins.eq = {};
+      p.skins.eq[it.kind] = it.id;
       if (SD.Progress && SD.Progress.save) SD.Progress.save(p);
       return p;
     },
-    /* Remap a 'r,g,b' shot/muzzle color to the active skin accent. */
+    unequip(p, kind) {
+      if (!p.skins) p.skins = this.empty();
+      if (!p.skins.eq) p.skins.eq = {};
+      delete p.skins.eq[kind];
+      if (SD.Progress && SD.Progress.save) SD.Progress.save(p);
+      return p;
+    },
+    /* Shot / beam / projectile color for a turret kind under its equipped skin. */
     shotRgb(p, kind, base) {
-      const skin = this.conf(p);
-      if (!skin || skin.id === 'default') return base;
-      const src = (base && String(base).indexOf(',') >= 0) ? base : (skin.banner || base);
-      const out = remapColor(src, skin);
-      const parsed = parseColor(out);
-      if (!parsed) return base;
-      return parsed[0] + ',' + parsed[1] + ',' + parsed[2];
+      const it = this.conf(p, kind);
+      return (it && it.id !== 'default' && it.c1) ? it.c1 : base;
     },
     /* Wrap a canvas context so fill/stroke/shadow/gradients remap while a turret is baked. */
     beginBake(g, skinId) {
       const skin = this.item(skinId);
       if (!skin || skin.id === 'default' || !g) return;
       const proto = CanvasRenderingContext2D.prototype;
+      if (skin.accentH == null) skin.accentH = rgbToHsl.apply(null, skin.c1.split(',').map(Number))[0];
       const remap = (v) => (typeof v === 'string' ? remapColor(v, skin) : v);
       function wrapStyle(prop) {
         const desc = Object.getOwnPropertyDescriptor(proto, prop);
@@ -279,33 +325,11 @@
       g.createLinearGradient = wrapGrad(g.createLinearGradient.bind(g));
       g.createRadialGradient = wrapGrad(g.createRadialGradient.bind(g));
     },
-    applyDirt(canvas, seed) {
-      if (!canvas) return canvas;
-      const w = canvas.width, h = canvas.height;
-      const g = canvas.getContext('2d');
-      const img = g.getImageData(0, 0, w, h);
-      const d = img.data;
-      const rnd = mulberry32(typeof seed === 'number' ? seed : hash32(String(seed || 'scrap')));
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 8) continue;
-        const n = rnd();
-        if (n < 0.18) {
-          const k = 0.72 + n * 0.4;
-          d[i] = Math.min(255, d[i] * k + 18);
-          d[i + 1] = Math.max(0, d[i + 1] * (k * 0.82));
-          d[i + 2] = Math.max(0, d[i + 2] * (k * 0.55));
-        } else if (n > 0.86) {
-          const k = 0.78;
-          d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
-        }
-      }
-      g.putImageData(img, 0, 0);
-      return canvas;
+    /* Undo beginBake so decals can be painted with exact colors. */
+    endBake(g) {
+      ['fillStyle', 'strokeStyle', 'shadowColor', 'createLinearGradient', 'createRadialGradient'].forEach(k => { try { delete g[k]; } catch (e) {} });
     },
-    finishBake(spr, kind, level, skinId) {
-      const skin = this.item(skinId);
-      if (spr && spr.c && skin && skin.dirt) this.applyDirt(spr.c, skin.id + ':' + kind + ':' + (level || 1));
-      return spr;
-    },
+    finishBake(spr) { return spr; },
+    _parse: parseColor, _hsl: rgbToHsl,
   };
 })();

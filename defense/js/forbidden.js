@@ -132,9 +132,10 @@
 
   /* ------------------------------------------------------- sprites */
   const TSS = 3;
-  function part(size, draw) {
+  function part(size, draw, skin) {
     const c = SD.mkCanvas(size * TSS, size * TSS), g = c.getContext('2d');
     g.scale(TSS, TSS); g.translate(size / 2, size / 2); g.lineJoin = 'round'; g.lineCap = 'round';
+    if (skin && SD.Skins && SD.Skins.beginBake) SD.Skins.beginBake(g, skin);
     draw(g);
     return { c, size };
   }
@@ -192,7 +193,7 @@
       if (kind === 'singularity') headSingularity(g, level);
       else if (kind === 'antimatter') headAntimatter(g, level);
       else headBlood(g, level);
-    });
+    }, skin);
   };
   SD.Sprites.turretBase = function (kind, level = 1, skin) {
     const spr = baseBase(FT.indexOf(kind) >= 0 ? 'nebula' : kind, level, skin);
@@ -209,7 +210,7 @@
   SD.Sprites.turretFlash = function (kind, skin) {
     if (FT.indexOf(kind) < 0) return baseFlash(kind, skin);
     const rgb = C().turrets[kind].rgb;
-    return part(64, g => { g.globalCompositeOperation = 'lighter'; glowDot(g, 0, 0, 20, rgb, 0.95); });
+    return part(64, g => { g.globalCompositeOperation = 'lighter'; glowDot(g, 0, 0, 20, rgb, 0.95); }, skin);
   };
 
   /* ------------------------------------------------------- defense hooks */
@@ -393,10 +394,10 @@
       const gr = g.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.r);
       gr.addColorStop(0, `rgba(0,0,0,${0.85 * a})`);
       gr.addColorStop(0.55, `rgba(40,10,70,${0.55 * a})`);
-      gr.addColorStop(1, 'rgba(120,60,220,0)');
+      gr.addColorStop(1, `rgba(${w.sk || '120,60,220'},0)`);
       g.fillStyle = gr; g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.fill();
       g.globalCompositeOperation = 'lighter';
-      g.strokeStyle = `rgba(190,120,255,${0.6 * a})`; g.lineWidth = 1.4;
+      g.strokeStyle = `rgba(${w.sk || '190,120,255'},${0.6 * a})`; g.lineWidth = 1.4;
       for (let i = 0; i < 3; i++) {
         const rr = w.r * (0.35 + ((this.T * 0.9 + i / 3) % 1) * 0.65);
         const s0 = this.T * 3 + i * 2.1;
@@ -584,7 +585,8 @@
     if (this._ftSpr) return this._ftSpr;
     const o = {};
     for (const k of FT) {
-      try { o[k] = { base: SD.Sprites.turretBase(k, 3), head: SD.Sprites.turretHead(k, 3) }; } catch (e) { o[k] = null; }
+      const sid = SD.Skins ? SD.Skins.forKind(this.progress, k) : 'default';
+      try { o[k] = { base: SD.Sprites.turretBase(k, 3, sid), head: SD.Sprites.turretHead(k, 3, sid) }; } catch (e) { o[k] = null; }
     }
     return (this._ftSpr = o);
   };

@@ -60,8 +60,8 @@
     SD.state = 'daily';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
-  } else if (shot && (shot[1] === 'skins' || shot[1] === 'skinpicker')) {
-    SD.game = new SD.SkinsScreen({ shot: true });
+  } else if (shot && /^skin(s|picker)/.test(shot[1])) {
+    SD.game = new SD.SkinsScreen({ shot: shot[1] });
     SD.state = 'skins';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();

@@ -298,9 +298,9 @@
       SD.start(this.from === 'levels' ? 'levels' : 'title');
     }
     prepSprites() {
-      const skin = (SD.Skins && SD.Progress) ? SD.Skins.current(this.progress) : 'default';
       const turret = {};
       KINDS.forEach(k => {
+        const skin = (SD.Skins && SD.Progress) ? SD.Skins.forKind(this.progress, k) : 'default';
         const conf = C().turrets[k] || {};
         const lv = Math.min(3, (conf.maxLevel) || 3);
         try { turret[k] = { base: SD.Sprites.turretBase(k, lv, skin), head: SD.Sprites.turretHead(k, lv, skin) }; }

@@ -411,11 +411,12 @@ SD.Title = class {
         flagship8: SD.Sprites.flagship8(),
         flagship9: SD.Sprites.flagship9(),
         turret: (function () {
-          const skin = (SD.Skins && SD.Progress) ? SD.Skins.current(SD.Progress.load()) : 'default';
+          const pr = SD.Progress.load();
+          const sk = (k) => (SD.Skins ? SD.Skins.forKind(pr, k) : 'default');
           return {
-            laser: { base: SD.Sprites.turretBase('laser', 2, skin), head: SD.Sprites.turretHead('laser', 2, skin) },
-            missile: { base: SD.Sprites.turretBase('missile', 1, skin), head: SD.Sprites.turretHead('missile', 1, skin) },
-            ice: { base: SD.Sprites.turretBase('ice', 2, skin), head: SD.Sprites.turretHead('ice', 2, skin) },
+            laser: { base: SD.Sprites.turretBase('laser', 2, sk('laser')), head: SD.Sprites.turretHead('laser', 2, sk('laser')) },
+            missile: { base: SD.Sprites.turretBase('missile', 1, sk('missile')), head: SD.Sprites.turretHead('missile', 1, sk('missile')) },
+            ice: { base: SD.Sprites.turretBase('ice', 2, sk('ice')), head: SD.Sprites.turretHead('ice', 2, sk('ice')) },
           };
         })(),
       };
@@ -576,7 +577,7 @@ SD.Title = class {
       'Bring Oakens or Nebula. Tap them, then a tile to move. R or SPECIAL hits every ship (Oakens: missile rain, Nebula: red lightning).',
       'Hover or long-press a turret in the build bar to see what it does. Long-press does not place it. Drag a turret onto a pad to build. T retries the level (with a confirm).',
       'The HUD speed button (or F) cycles x1 / x2 / x3. It only speeds the battle, not the music.',
-      'ACHIEVEMENTS on the title tracks story clears, bosses, LAST STAND, and a few secrets. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS equips one turret skin set globally; unlocks are listed on each locked card and on the related achievement.',
+      'ACHIEVEMENTS on the title tracks story clears, bosses, LAST STAND, and a few secrets. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS gives every turret three looks (common, rare, legendary); pick one per turret. Tier unlocks are listed on each locked card.',
       '',
       SD.Input.touchMode
         ? 'PHONE  ·  DRAG A TURRET ONTO A PAD  ·  SPECIAL AND SEND WAVE ARE ON THE HUD  ·  LANDSCAPE'
@@ -1417,8 +1418,8 @@ SD.Armory = class {
   }
   prepSprites() {
     const turret = {};
-    const skin = SD.Skins ? SD.Skins.current(this.progress) : 'default';
     for (const k of SD.StarShop.kinds.concat(['nebula'])) {
+      const skin = SD.Skins ? SD.Skins.forKind(this.progress, k) : 'default';
       const lv = k === 'nebula' ? 1 : 3;
       try { turret[k] = { base: SD.Sprites.turretBase(k, lv, skin), head: SD.Sprites.turretHead(k, lv, skin) }; }
       catch (e) { turret[k] = null; }
@@ -6136,10 +6137,8 @@ SD.Defense = class {
     } else if (id === 'skiningame' || id === 'skinhud') {
       if (!this.progress) this.progress = SD.Progress.empty();
       if (!this.progress.skins) this.progress.skins = SD.Skins.empty();
-      this.progress.skins.current = 'royal';
-      this.progress.skins.unlocked = this.progress.skins.unlocked || { default: 1 };
-      this.progress.skins.unlocked.royal = 1;
-      this.rebakeTurrets('royal');
+      SD.Skins._force = 2;
+      this.rebakeTurrets();
       plant(layout);
       this.difficulty = 'hard';
       this.credits = 260;
