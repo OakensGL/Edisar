@@ -56,8 +56,8 @@
     SD.state = 'achievements';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
-  } else if (shot && shot[1] === 'daily') {
-    SD.game = new SD.DailyScreen({ shot: true });
+  } else if (shot && (shot[1] === 'daily' || shot[1] === 'dailyc3')) {
+    SD.game = new SD.DailyScreen({ shot: true, ch3: shot[1] === 'dailyc3' });
     SD.state = 'daily';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();

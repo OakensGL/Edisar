@@ -1,6 +1,6 @@
 /* Starlight: Last Station — global namespace + tunables. */
 window.SD = window.SD || {};
-SD.VERSION = '0.5.7';
+SD.VERSION = '0.5.8';
 SD.PORTAL = !!window.SD_PORTAL;
 SD.W = 1024; SD.H = 576;
 SD.TILE = 32;

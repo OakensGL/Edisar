@@ -80,26 +80,46 @@
       if (last === yesterday(day)) return d.streak | 0;
       return 0;
     },
-    challenge(key) {
-      const date = key || this.todayKey();
+    /* L1-20 stay in the pool for everyone (same seed as v0.5.1-v0.5.7).
+       Chapter III (21-29) is added only after that level is unlocked, so a
+       fresh save never sees the finale early. */
+    poolSize(p) {
+      const n = ((SD.CONFIG && SD.CONFIG.levels) || []).length || 20;
+      const unlocked = Math.max(1, (p && p.unlocked) | 0);
+      return Math.max(1, Math.min(n, unlocked > 20 ? unlocked : Math.min(20, n)));
+    },
+    /* Mods that turn a late or siphon-heavy map into a wall. */
+    bannedMods(levelIndex) {
+      const i = levelIndex | 0, bans = [];
+      if (i === 21 || i === 22) bans.push('noice');
+      if (i === 22 || i === 25 || i >= 27) bans.push('speed');
+      if (i >= 27) bans.push('halfcredits');
+      if (i === 28) bans.push('bosses', 'fastwaves');
+      return bans;
+    },
+    challenge(key, progress) {
+      const date = typeof key === 'string' ? key : (key && key.date) || this.todayKey();
+      const p = progress || (key && typeof key === 'object' && key.unlocked != null ? key : null) || (SD.Progress && SD.Progress.load ? SD.Progress.load() : null);
       const rnd = rng(hash32('starlight-daily-v1-' + date));
       const levels = (SD.CONFIG && SD.CONFIG.levels) || [];
-      const levelIndex = Math.floor(rnd() * Math.max(1, Math.min(20, levels.length)));
+      const levelIndex = Math.floor(rnd() * this.poolSize(p));
       const roll = rnd();
       let difficulty = roll < 0.40 ? 'easy' : roll < 0.75 ? 'medium' : 'hard';
-      // v0.5.1: keep the daily a winnable ritual on the toughest maps.
+      // Keep the daily a winnable ritual on the toughest maps, including Ch. III.
       if (levelIndex >= 14) difficulty = 'easy';
       else if (levelIndex >= 9 && difficulty === 'hard') difficulty = 'medium';
-      const pool = MODS.slice();
+      const banned = this.bannedMods(levelIndex);
+      const pool = MODS.filter(m => banned.indexOf(m.id) < 0);
       const first = pick(pool, rnd);
       const mods = [first];
       if (rnd() < 0.55) {
         // Fast ships stacked on fast waves or half credits was a wave-1 wall.
         const harsh = ['speed', 'fastwaves', 'halfcredits'];
         const rest = pool.filter(m => m.id !== first.id && !(harsh.includes(first.id) && harsh.includes(m.id)));
-        mods.push(pick(rest, rnd));
+        if (rest.length) mods.push(pick(rest, rnd));
       }
       // Limited rack: three seeded types. If ice is disabled, drop it from the rack.
+      // On siphon maps, keep ICE or TESLA so a hack can still be paused.
       let types = null;
       const limited = mods.some(m => m.id === 'types');
       const noice = mods.some(m => m.id === 'noice');
@@ -110,6 +130,10 @@
           const i = Math.floor(rnd() * bag.length);
           types.push(bag.splice(i, 1)[0]);
         }
+        if (levelIndex >= 21) {
+          const need = noice ? 'tesla' : ((types.indexOf('ice') >= 0 || types.indexOf('tesla') >= 0) ? null : 'tesla');
+          if (need && types.indexOf(need) < 0) types[types.length - 1] = need;
+        }
         types.sort((a, b) => KINDS.indexOf(a) - KINDS.indexOf(b));
       }
       const level = levels[levelIndex] || { name: 'UNKNOWN', short: 'Unknown' };
@@ -118,7 +142,7 @@
         levelName: level.name, short: level.short || level.name,
       };
     },
-    today() { return this.challenge(this.todayKey()); },
+    today(progress) { return this.challenge(this.todayKey(), progress); },
     scoreOf(run) {
       const kills = (run && run.kills) | 0;
       const earned = (run && run.earned) | 0;

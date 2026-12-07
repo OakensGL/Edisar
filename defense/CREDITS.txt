@@ -504,3 +504,13 @@ v0.5.7 (Nebula's tutorial and achievements)
   Old saves keep all progress. Players with any earlier progress are treated
   as having done the tutorial; new achievements backfill from the save
   without toasts where the save already proves them.
+
+v0.5.8 (install tip and Chapter III dailies)
+  The "Install this game on your home screen" tip on phones only appears
+  on the title and other menus, never over a match. It sits at the top of
+  the screen, has an X that remembers the choice, and stays off in portal
+  builds and after it is dismissed.
+  Daily Challenges can roll levels 21-29 once the player has unlocked
+  them. Players who have not reached Chapter III keep the same L1-20 seed
+  as before. Streaks and past daily scores are unchanged. Unfair modifier
+  pairs on siphon maps and the finale are excluded.

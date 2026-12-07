@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.7
+# Starlight: Last Station v0.5.8
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -30,11 +30,16 @@ saves are backfilled where the data already exists (clears, waves, the
 Dark Avrill kill, and ARMORY capstones).
 
 DAILY is one seeded story challenge each local calendar day: a map, a
-difficulty, and one or two modifiers. The first clear of the day awards
-1 ARMORY star, up to 30 lifetime daily stars. A streak counts consecutive
-days and is shown on the challenge card with the countdown to midnight
-and your best score for that day. The title screen shows whether today's
-daily is still open and your streak.
+difficulty, and one or two modifiers. Once Chapter III is unlocked, those
+levels (21-29) can appear; they stay out of the pool until then, and the
+seed for players who have not reached Chapter III is unchanged. Late and
+siphon-heavy maps keep Easy difficulty and drop modifiers that would make
+the fight unfair (fast ships on the finale, no ice on the Mother Siphon,
+and so on). The first clear of the day awards 1 ARMORY star, up to 30
+lifetime daily stars. A streak counts consecutive days and is shown on
+the challenge card with the countdown to midnight and your best score
+for that day. The title screen shows whether today's daily is still open
+and your streak.
 
 The galaxy map shows a card for each level (hover or tap): stars per
 difficulty, best score, boss, and ships to watch for. PLAY zooms into the

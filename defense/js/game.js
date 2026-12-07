@@ -1013,20 +1013,35 @@ SD.DailyScreen = class {
     this.T = 0;
     this.stars = new SD.Starfield(1.05);
     this.shot = opt.shot || false;
+    this._shotCh3 = !!(opt.ch3 || opt.shot === 'dailyc3');
     this.progress = this.shot ? this.shotProgress() : SD.Progress.load();
-    this.chal = this.shot && opt.challenge ? opt.challenge : (this.shot ? this.shotChallenge() : SD.Daily.today());
+    this.chal = this.shot && opt.challenge ? opt.challenge : (this.shot ? this.shotChallenge() : SD.Daily.today(this.progress));
     this.back = { x: 70, y: 26, w: 100, h: 30, label: 'BACK', rgb: '180,200,255', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.play = { x: W / 2, y: 470, w: 240, h: 48, label: 'START CHALLENGE', rgb: '255,200,90', size: 18, fill: 'rgba(6,8,16,0.88)', drop: true };
   }
   shotProgress() {
     const p = SD.Progress.empty();
-    p.unlocked = 9;
+    p.unlocked = this._shotCh3 ? 29 : 9;
     p.diffStars = { easy: [3,3,3,3,3,3,3,3,3], medium: [2,2,1,0,0,0,0,0,0], hard: [0,0,0,0,0,0,0,0,0] };
     p.stars = p.diffStars.easy.slice();
     p.daily = { stars: 6, streak: 6, lastClear: '2026-11-29', best: {}, lastScore: 1840 };
     return p;
   }
   shotChallenge() {
+    if (this._shotCh3) {
+      return {
+        date: SD.Daily.todayKey(),
+        levelIndex: 25,
+        difficulty: 'easy',
+        mods: [
+          { id: 'nosell', name: 'NO SELLING', blurb: 'Turrets cannot be sold this run.' },
+          { id: 'types', name: 'LIMITED RACK', blurb: 'Only three turret types may be built.' },
+        ],
+        types: ['laser', 'ice', 'tesla'],
+        levelName: 'MIRROR YARDS',
+        short: 'Mirror Yards',
+      };
+    }
     return {
       date: SD.Daily.todayKey(),
       levelIndex: 4,
@@ -2387,7 +2402,7 @@ SD.Defense = class {
     const wantSiege = !!(opt.siege || opt.startWave || opt.shot === 'siege' || opt.shot === 'siegemid' || opt.shot === 'siegescore' || (opt.shot && String(opt.shot).indexOf('avrill') === 0));
     const wantDiff = SD.diffId(opt.difficulty || (this.progress && this.progress.difficulty));
     this.daily = !!opt.daily;
-    this.dailyChal = opt.challenge || (this.daily ? SD.Daily.today() : null);
+    this.dailyChal = opt.challenge || (this.daily ? SD.Daily.today(this.progress) : null);
     if (this.daily && this.dailyChal) {
       this.difficulty = SD.diffId(this.dailyChal.difficulty);
       this.setLevel(this.dailyChal.levelIndex);
