@@ -1,6 +1,7 @@
 /* ARSENAL: turret encyclopedia. Stats are read from SD.CONFIG so they stay in sync. */
 (() => {
-  const KINDS = ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse', 'nebula', 'avrill'];
+  const KINDS = ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse', 'nebula', 'avrill', 'singularity', 'antimatter', 'blood'];
+  const FTK = ['singularity', 'antimatter', 'blood'];
   const FONT = () => (SD.CONFIG && SD.CONFIG.font) || 'monospace';
 
   function C() { return SD.CONFIG; }
@@ -63,6 +64,7 @@
     return !!(p && (p.avrillTurret || p.avrillKilled));
   }
   function isOpen(kind, p) {
+    if (FTK.indexOf(kind) >= 0) return !!(SD.Forbidden && SD.Forbidden.unlocked(p) && SD.Forbidden.owns(p, kind));
     if (kind === 'nebula') return nebulaOpen(p);
     if (kind === 'avrill') return avrillOpen(p);
     return true;
@@ -74,6 +76,10 @@
       return 'Reach campaign Level ' + lv + ' to unlock. One per map.';
     }
     if (kind === 'avrill') return 'Clear LAST STAND wave 50 to unlock. One per map.';
+    if (FTK.indexOf(kind) >= 0) {
+      const it = SD.StarShop && SD.StarShop.item('ft-' + kind);
+      return 'FORBIDDEN TECH. Break the seal in the ARMORY, then unlock it for ' + (it ? it.cost : '?') + ' ★. Max 2 per map.';
+    }
     return '';
   }
 
@@ -108,6 +114,9 @@
     if (kind === 'railgun') notes.push('Long-range pierce. Shielded ships shrug off the slug until the shield drops.');
     if (kind === 'nebula') notes.push('Ignores damage resistances and pierces the whole line.');
     if (kind === 'avrill') notes.push('A support turret. Its own bolt is modest; the pink link is the real weapon.');
+    if (kind === 'singularity') notes.push('Damage is per second inside the well. Drags ships back along the lane; heavy hulls less, bosses not at all.');
+    if (kind === 'antimatter') notes.push('Every hit erases the whole shield first. Cannot see cloaked ships.');
+    if (kind === 'blood') notes.push('Damage is per tick (4 per second) and ramps while it holds one target. Kills add blood stacks.');
     return { strong, weak, notes };
   }
 
@@ -149,6 +158,13 @@
     if (conf.poisonTime) push('TOXIN TIME', conf.poisonTime, v => v + 's');
     if (conf.poisonMax) push('TOXIN STACKS', conf.poisonMax, num);
     if (conf.poisonSpread) push('TOXIN SPREAD', conf.poisonSpread, v => v ? String(v) : '—');
+    if (conf.radius) push('WELL RADIUS', conf.radius, num);
+    if (conf.duration) push('WELL TIME', conf.duration, v => v + 's');
+    if (conf.pull) push('PULL', conf.pull, v => v + ' px/s');
+    if (conf.collapse) push('COLLAPSE', conf.collapse, v => v ? String(v) : '—');
+    if (conf.rampMax) push('MAX RAMP', conf.rampMax, v => 'x' + v);
+    if (conf.rampRate) push('RAMP SPEED', conf.rampRate, v => '+' + v + '/s');
+    if (conf.bloodMax) push('BLOOD STACKS', conf.bloodMax, num);
     if (conf.buffDamage) rows.push({ label: 'ALLY DAMAGE', cells: [{ text: '+' + Math.round((conf.buffDamage - 1) * 100) + '%', delta: '' }] });
     if (conf.buffRate) rows.push({ label: 'ALLY FIRE', cells: [{ text: '+' + Math.round((conf.buffRate - 1) * 100) + '%', delta: '' }] });
     if (conf.aura) rows.push({ label: 'AURA', cells: [{ text: String(conf.aura), delta: '' }] });
@@ -236,7 +252,7 @@
       diffStars: { easy: z(), medium: z(), hard: z() },
       difficulty: 'medium',
       siegeStars: 3, avrillStars: 5, avrillMedal: 1, avrillTurret: 1, avrillKilled: 1,
-      bought: [],
+      bought: ['ft-singularity', 'ft-antimatter', 'ft-blood'],
     };
     return SD.migrateDiffStars ? SD.migrateDiffStars(p) : p;
   }
@@ -252,10 +268,11 @@
       this.scrollY = 0;
       this.maxScroll = 0;
       this._drag = null;
-      this.progress = this.shot === 'arsenallock'
+      const lockShot = this.shot === 'arsenallock' || this.shot === 'arsenallockft';
+      this.progress = lockShot
         ? (SD.Progress && SD.Progress.empty ? SD.Progress.empty() : { unlocked: 1, avrillTurret: 0, avrillKilled: 0 })
         : (this.shot ? unlockedProgress() : SD.Progress.load());
-      if (this.shot === 'arsenallock') this.focus = 'nebula';
+      if (lockShot) this.focus = this.shot === 'arsenallockft' ? 'singularity' : 'nebula';
       else if (this.shot === 'arsenalenemies') this.tab = 'enemies';
       else if (this.shot && this.shot.indexOf('arsenal') === 0) {
         const rest = this.shot.slice(7);
@@ -298,7 +315,7 @@
     }
 
     cardBtns() {
-      const n = KINDS.length, gap = 8, w = 114, h = 96, total = n * w + (n - 1) * gap;
+      const n = KINDS.length, gap = n > 8 ? 6 : 8, w = n > 8 ? 86 : 114, h = 96, total = n * w + (n - 1) * gap;
       const x0 = (W() - total) / 2 + w / 2;
       const y = 118;
       return KINDS.map((k, i) => ({
@@ -385,8 +402,9 @@
         if (sel) { g.shadowColor = `rgba(${rgb},0.55)`; g.shadowBlur = 12 * (SD.view && SD.view.scale || 1); }
         g.stroke();
         g.restore();
-        drawTurret(g, this.spr.turret[b.id], b.x, b.y - 10, b.locked ? 0.7 : 0.78, b.locked);
-        if (b.locked && SD.drawLockIcon) SD.drawLockIcon(g, b.x + 38, b.y - 30, 11, rgb, 0.9);
+        drawTurret(g, this.spr.turret[b.id], b.x, b.y - 10, b.locked ? 0.66 : 0.72, b.locked);
+        if (b.locked && SD.drawLockIcon) SD.drawLockIcon(g, b.x + b.w / 2 - 14, b.y - 30, 11, rgb, 0.9);
+        if (FTK.indexOf(b.id) >= 0) { g.save(); g.fillStyle = 'rgba(255,40,70,0.85)'; g.fillRect(b.x - b.w / 2 + 6, b.y - b.h / 2 + 5, 14, 3); g.restore(); }
         SD.neonText(g, b.label, b.x, b.y + 34, sz(11, 16), rgb, { blur: 4, alpha: b.locked ? 0.7 : 1, fixed: true, maxW: b.w - 8 });
       });
 

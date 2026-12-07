@@ -404,3 +404,25 @@ real upgrade numbers, matchups pulled from the damage tables,
 and an ENEMIES tab of ship traits and counters.
 The web app is now named Edisar: Tower Defense (home-screen short
 name Edisar), with a neon turret icon.
+
+
+v0.5.4
+------
+FORBIDDEN TECH. A new sealed branch in the ARMORY (FORBIDDEN TECH button,
+or key F). Break the seal by watching optional rewarded ads (one on
+CrazyGames; three stand-in timers elsewhere) or by earning 120 stars;
+a VIP option is shown but not available yet. Bazooka Joe briefs you once
+the seal breaks. Three star-bought turrets, max 2 of each per map, on a
+second build bar page (FORBIDDEN / STANDARD toggle):
+  SINGULARITY - gravity well: slows, drags ships back down the lane,
+    damage per second inside; MK III wells collapse in a blast.
+  ANTIMATTER CANNON - slow siege shot that erases the whole shield,
+    then hits the hull; MK III adds a small splash.
+  BLOOD REACTOR - beam that ramps while it holds one target and gets
+    stronger with each kill (blood stacks).
+All three are in the ARSENAL with matchups and upgrade tables (locked
+silhouettes until unlocked). CrazyGames HTML5 SDK v3: loading and
+gameplay start/stop events, rewarded ads for the seal, and an
+occasional midgame ad after a match ends (never the first one of a
+session, at most one every 4 minutes). Off CrazyGames there are no
+midgame ads and nothing breaks.

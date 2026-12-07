@@ -65,6 +65,8 @@
     SD.state = 'skins';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && SD.ftShotRoute && SD.ftShotRoute(shot[1])) {
+    if (credit) credit.style.display = 'none';
   } else if (shot && shot[1].indexOf('arsenal') === 0) {
     SD.game = new SD.Arsenal({ shot: shot[1], from: 'title' });
     SD.state = 'arsenal';
@@ -161,16 +163,20 @@
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden && SD.game && SD.game.pause) SD.game.pause(true); });
 
-  let last = 0;
+  let last = 0, frames = 0;
+  if (SD.Ads) SD.Ads.init().then(() => { if (frames >= 30) SD.Ads.loadingStop(); });
   function loop(now) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now;
     if (SD.Transition) SD.Transition.tick(dt);
-    SD.game.update(dt);
+    if (SD.Ads) SD.Ads.tick(dt);
+    if (!(SD.Ads && SD.Ads.busy)) SD.game.update(dt);
+    else SD.Input.takeClicks();
     const scr = SD.game;
     g.setTransform(SD.view.scale, 0, 0, SD.view.scale, 0, 0);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     scr.draw(g);
     if (SD.Transition) SD.Transition.draw(g);
+    if (SD.Ads) { SD.Ads.drawOverlay(g); SD.Ads.syncPlaying(); if (++frames === 30) SD.Ads.loadingStop(); }
     SD.Input.endFrame();
     SD.Audio.tick();
     requestAnimationFrame(loop);
