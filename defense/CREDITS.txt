@@ -485,3 +485,22 @@ third galaxy-map page with its own crimson-gold nebula and parallax).
   Story scenes between chapters use the station art of Oakens and Dr. Nebula.
   New achievements: Starved Brood, Nothing to Copy, Nebula's Heart, Firewall.
   Old saves keep all progress; levels 21-29 simply appear after level 20.
+
+v0.5.7 (Nebula's tutorial and achievements)
+  Tutorial: the first time a player opens Level 1, Dr. Nebula walks them
+  through fifteen short steps with highlights: placing a turret, why the
+  road matters, selecting, upgrading and selling, credits, starting a wave
+  and calling the next one early, her station abilities, speed and pause,
+  the build bar and its Forbidden Tech page, stars and the ARMORY research
+  tree. Steps advance when the player does the thing, can be skipped one at
+  a time or all at once, and the tutorial is replayed from TUTORIAL on the
+  title (or U) or from the pause menu. Works on phones. Oakens stays silent.
+  Achievements: 15 new ones (62 total): Boot Camp, Sector One/Two/Three,
+  Forbidden Hands, Full Toolkit, Spotless, Untouchable, Full Wardrobe,
+  Mirror Shattered, Ascendant Down, Last Light, Three-Peat, Regular and the
+  hidden Illegal Victory. The screen now has tabs (Story, Bosses, Last Stand,
+  Combat, Daily, Secret), progress bars, a detail panel, and hidden ones show
+  as ???.
+  Old saves keep all progress. Players with any earlier progress are treated
+  as having done the tutorial; new achievements backfill from the save
+  without toasts where the save already proves them.

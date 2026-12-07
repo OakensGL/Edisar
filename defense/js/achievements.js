@@ -55,6 +55,21 @@
     { id: 'daily-clear', name: 'DAILY DUTY', hint: 'Complete a Daily Challenge. Unlocks the COMMON turret skins. Five daily clears unlock the RARE ones.', cat: 'daily', rgb: '255,210,120' },
     { id: 'daily-streak-7', name: 'WEEK ON WATCH', hint: 'Clear Daily Challenges on 7 days in a row.', cat: 'daily', rgb: '255,200,90', bar: 'streak', goal: 7 },
     { id: 'firewall', name: 'FIREWALL', hint: 'Win a Chapter III level with Siphon Drones without Nebula ever being hacked.', cat: 'combat', rgb: '255,90,210' },
+    { id: 'tutorial', name: 'BOOT CAMP', hint: "Finish Dr. Nebula's tutorial on Level 1.", cat: 'story', rgb: '255,130,160' },
+    { id: 'chapter-1', name: 'SECTOR ONE', hint: 'Clear levels 1 to 10 on any difficulty.', cat: 'story', rgb: '120,210,255', bar: 'chapter-1', goal: 10 },
+    { id: 'chapter-2', name: 'SECTOR TWO', hint: 'Clear levels 11 to 20 on any difficulty.', cat: 'story', rgb: '170,150,255', bar: 'chapter-2', goal: 10 },
+    { id: 'chapter-3', name: 'SECTOR THREE', hint: "Clear levels 21 to 29 on any difficulty.", cat: 'story', rgb: '255,120,200', bar: 'chapter-3', goal: 9 },
+    { id: 'ft-first', name: 'FORBIDDEN HANDS', hint: 'Build a Forbidden Tech turret in a match.', cat: 'combat', rgb: '255,60,90' },
+    { id: 'toolkit', name: 'FULL TOOLKIT', hint: "Use ORBITAL, DRONES and EMP in the same level.", cat: 'combat', rgb: '120,230,255' },
+    { id: 'flawless-5', name: 'SPOTLESS', hint: 'Win a story level without losing hull on 5 different levels.', cat: 'combat', rgb: '90,255,190', bar: 'flawless', goal: 5 },
+    { id: 'flawless-hard', name: 'UNTOUCHABLE', hint: 'Win a story level on Hard without losing any hull.', cat: 'combat', rgb: '255,80,100' },
+    { id: 'skins-all', name: 'FULL WARDROBE', hint: 'Earn all three turret skin tiers: common, rare and legendary.', cat: 'combat', rgb: '232,196,96', bar: 'skins', goal: 3 },
+    { id: 'mimic-medium', name: 'MIRROR SHATTERED', hint: 'Defeat The Mimic in Mirror Yards on Medium or Hard.', cat: 'boss', rgb: '255,170,210', level: 25, minDiff: 'medium' },
+    { id: 'edisar-medium', name: 'ASCENDANT DOWN', hint: 'Defeat Edisar in the final battle on Medium or Hard.', cat: 'boss', rgb: '255,170,210', level: 28, minDiff: 'medium' },
+    { id: 'edisar-hard', name: 'LAST LIGHT', hint: "Defeat Edisar Starlight in Nebula's Heart on Hard.", cat: 'boss', rgb: '255,90,120', level: 28, minDiff: 'hard' },
+    { id: 'daily-streak-3', name: 'THREE-PEAT', hint: 'Clear Daily Challenges on 3 days in a row.', cat: 'daily', rgb: '255,210,120', bar: 'streak3', goal: 3 },
+    { id: 'daily-10', name: 'REGULAR', hint: 'Complete 10 Daily Challenges.', cat: 'daily', rgb: '255,190,90', bar: 'dailyclears', goal: 10 },
+    { id: 'ft-win', name: 'ILLEGAL VICTORY', hint: 'Win a story level with Forbidden Tech on the field.', cat: 'secret', rgb: '255,60,90', secret: true },
     { id: 'close-call', name: 'CLOSE CALL', hint: 'Win a story level with 1 hull remaining.', cat: 'secret', rgb: '255,90,110', secret: true },
     { id: 'early-bird', name: 'EARLY BIRD', hint: 'Win a story level after sending at least 8 waves early.', cat: 'secret', rgb: '80,220,255', secret: true },
   );
@@ -72,6 +87,26 @@
     for (let i = 0; i < n; i++) if (((p.stars && p.stars[i]) | 0) >= 3) c++;
     return { c, n };
   }
+  function clearedAt(p, i) {
+    const ds = (p && p.diffStars) || {};
+    return ((ds.easy && ds.easy[i]) | 0) > 0 || ((ds.medium && ds.medium[i]) | 0) > 0 || ((ds.hard && ds.hard[i]) | 0) > 0;
+  }
+  function chapterCount(p, from, to) {
+    let c = 0;
+    for (let i = from; i < to; i++) if (clearedAt(p, i)) c++;
+    return c;
+  }
+  function skinTiers(p) {
+    if (!SD.Skins || !SD.Skins.tierEarned) return 0;
+    let c = 0;
+    for (let i = 0; i < 3; i++) if (SD.Skins.tierEarned(p, i)) c++;
+    return c;
+  }
+  function dailyClears(p) {
+    const b = p && p.daily && p.daily.best;
+    return b && typeof b === 'object' ? Object.keys(b).length : 0;
+  }
+  const FT_KINDS = ['singularity', 'antimatter', 'blood'];
   function ownsCap(p) {
     if (!p) return false;
     if (SD.StarShop && SD.StarShop.ownsCap) {
@@ -96,6 +131,9 @@
       a.stats.types = Array.isArray(s.types) ? s.types.filter(k => typeof k === 'string') : [];
       a.stats.mk3 = s.mk3 ? 1 : 0;
       a.stats.avrillPlaced = s.avrillPlaced ? 1 : 0;
+      if (s.tutorial) a.stats.tutorial = 1;
+      if (s.ft) a.stats.ft = 1;
+      if (Array.isArray(s.flawlessLv)) a.stats.flawlessLv = s.flawlessLv.map(n => n | 0).filter((n, i, arr) => n >= 0 && arr.indexOf(n) === i);
       return a;
     },
     isUnlocked(p, id) { return !!(p && p.achievements && p.achievements.unlocked && p.achievements.unlocked[id]); },
@@ -119,6 +157,13 @@
       if (it.bar === 'kills') return Math.min(it.goal, st.kills | 0);
       if (it.bar === 'types') return Math.min(it.goal, (st.types || []).length);
       if (it.bar === 'siege') return Math.min(it.goal, (p && p.siegeBestWave) | 0);
+      if (it.bar === 'chapter-1') return chapterCount(p, 0, 10);
+      if (it.bar === 'chapter-2') return chapterCount(p, 10, 20);
+      if (it.bar === 'chapter-3') return chapterCount(p, 20, 29);
+      if (it.bar === 'flawless') return Math.min(it.goal, (st.flawlessLv || []).length);
+      if (it.bar === 'skins') return skinTiers(p);
+      if (it.bar === 'dailyclears') return Math.min(it.goal, dailyClears(p));
+      if (it.bar === 'streak3') return Math.min(it.goal, (SD.Daily && p && p.daily) ? SD.Daily.liveStreak(p.daily) : ((p && p.daily && p.daily.streak) | 0));
       if (it.bar === 'streak') return Math.min(it.goal, (SD.Daily && p && p.daily) ? SD.Daily.liveStreak(p.daily) : ((p && p.daily && p.daily.streak) | 0));
       return 0;
     },
@@ -133,6 +178,14 @@
       if (id === 'sweep-hard') return swept(p, 'hard').c >= nStory;
       if (id === 'three-star') return threeCount(p).c > 0 || (ctx.win && (ctx.stars | 0) >= 3);
       if (id === 'constellation') return threeCount(p).c >= nStory;
+      if (it.level != null && it.minDiff) {
+        const i = it.level;
+        const ds = (p && p.diffStars) || {};
+        const hard = ((ds.hard && ds.hard[i]) | 0) > 0;
+        const med = ((ds.medium && ds.medium[i]) | 0) > 0;
+        const okNow = !!(ctx.win && !ctx.daily && ctx.levelIndex === i && (ctx.difficulty === 'hard' || (it.minDiff === 'medium' && ctx.difficulty === 'medium')));
+        return hard || (it.minDiff === 'medium' && med) || okNow;
+      }
       if (it.level != null) {
         const i = it.level;
         const ds = (p && p.diffStars) || {};
@@ -154,6 +207,18 @@
       if (id === 'capstone') return ownsCap(p);
       if (id === 'daily-clear') return !!(p && p.daily && p.daily.lastClear) || !!ctx.daily;
       if (id === 'daily-streak-7') return ((p && p.daily && p.daily.streak) | 0) >= 7 || (ctx.streak | 0) >= 7;
+      if (id === 'tutorial') return !!ctx.tutorial || !!st.tutorial;
+      if (id === 'chapter-1') return chapterCount(p, 0, 10) >= 10;
+      if (id === 'chapter-2') return chapterCount(p, 10, 20) >= 10;
+      if (id === 'chapter-3') return chapterCount(p, 20, 29) >= 9;
+      if (id === 'ft-first') return !!st.ft || !!ctx.ft;
+      if (id === 'ft-win') return !!ctx.win && !!ctx.usedFt;
+      if (id === 'toolkit') return !!ctx.toolkit;
+      if (id === 'flawless-5') return (st.flawlessLv || []).length >= 5;
+      if (id === 'flawless-hard') return !!ctx.win && !ctx.daily && !!ctx.flawless && ctx.difficulty === 'hard';
+      if (id === 'skins-all') return skinTiers(p) >= 3;
+      if (id === 'daily-streak-3') return ((p && p.daily && p.daily.streak) | 0) >= 3 || (ctx.streak | 0) >= 3;
+      if (id === 'daily-10') return dailyClears(p) >= 10;
       if (id === 'close-call') return !!ctx.closeCall;
       if (id === 'early-bird') return !!ctx.earlyBird;
       return false;
@@ -176,11 +241,16 @@
     unlockFrom(p, ctx) {
       if (!p) return [];
       if (!p.achievements) p.achievements = this.empty();
+      ctx = ctx || {};
+      if (ctx.win && ctx.flawless && !ctx.daily && ctx.levelIndex != null) {
+        const lv = p.achievements.stats.flawlessLv || (p.achievements.stats.flawlessLv = []);
+        if (lv.indexOf(ctx.levelIndex) < 0) lv.push(ctx.levelIndex);
+      }
       const now = Date.now();
       const got = [];
       for (const it of LIST) {
         if (this.isUnlocked(p, it.id)) continue;
-        if (this.met(p, it, ctx || {})) {
+        if (this.met(p, it, ctx)) {
           p.achievements.unlocked[it.id] = now;
           got.push(it.id);
         }
@@ -193,6 +263,7 @@
     },
     addType(p, kind) {
       if (!p.achievements) p.achievements = this.empty();
+      if (FT_KINDS.indexOf(kind) >= 0) p.achievements.stats.ft = 1;
       const types = p.achievements.stats.types || (p.achievements.stats.types = []);
       if (kind && ['laser', 'missile', 'ice', 'railgun', 'tesla', 'pulse'].indexOf(kind) >= 0 && types.indexOf(kind) < 0) types.push(kind);
     },
@@ -213,14 +284,32 @@
     g.lineCap = 'round';
     g.lineJoin = 'round';
     const id = (it && it.id) || '';
-    if (id.indexOf('sweep-') === 0 || id === 'first-clear' || id === 'three-star' || id === 'constellation') {
+    if (id.indexOf('sweep-') === 0 || id === 'first-clear' || id === 'three-star' || id === 'constellation' || id.indexOf('chapter-') === 0) {
       g.beginPath();
       g.moveTo(0, -s * 0.55); g.lineTo(s * 0.18, -s * 0.12); g.lineTo(s * 0.58, -s * 0.12);
       g.lineTo(s * 0.24, s * 0.12); g.lineTo(s * 0.36, s * 0.55); g.lineTo(0, s * 0.28);
       g.lineTo(-s * 0.36, s * 0.55); g.lineTo(-s * 0.24, s * 0.12); g.lineTo(-s * 0.58, -s * 0.12);
       g.lineTo(-s * 0.18, -s * 0.12); g.closePath();
       locked ? g.stroke() : (g.globalAlpha *= 0.35, g.fill(), g.globalAlpha /= 0.35, g.stroke());
-    } else if (id.indexOf('boss-') === 0) {
+    } else if (id === 'tutorial') {
+      g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.2); g.lineTo(0, s * 0.06); g.stroke();
+      g.beginPath(); g.arc(0, s * 0.24, 1.5, 0, Math.PI * 2); g.fill();
+    } else if (id === 'ft-first' || id === 'ft-win') {
+      g.beginPath();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * s * 0.48, Math.sin(a) * s * 0.48); }
+      g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.2, -s * 0.2); g.lineTo(s * 0.2, s * 0.2); g.moveTo(s * 0.2, -s * 0.2); g.lineTo(-s * 0.2, s * 0.2); g.stroke();
+    } else if (id === 'toolkit') {
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.arc(k * s * 0.34, 0, s * 0.15, 0, Math.PI * 2); k === 0 ? g.fill() : g.stroke(); }
+      g.beginPath(); g.moveTo(-s * 0.5, s * 0.34); g.lineTo(s * 0.5, s * 0.34); g.stroke();
+    } else if (id === 'skins-all') {
+      g.beginPath(); g.arc(0, 0, s * 0.44, 0, Math.PI * 2); g.stroke();
+      [[-0.2, -0.12], [0.18, -0.16], [0.02, 0.2]].forEach(d => { g.beginPath(); g.arc(d[0] * s, d[1] * s, s * 0.09, 0, Math.PI * 2); g.fill(); });
+    } else if (id === 'flawless-5' || id === 'flawless-hard') {
+      g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.18, 0.02 * s); g.lineTo(-0.04 * s, s * 0.2); g.lineTo(s * 0.28, -s * 0.22); g.stroke();
+    } else if (id.indexOf('boss-') === 0 || id === 'mimic-medium' || id.indexOf('edisar-') === 0) {
       g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
       g.beginPath(); g.moveTo(-s * 0.2, s * 0.08); g.lineTo(0, -s * 0.28); g.lineTo(s * 0.2, s * 0.08); g.closePath(); g.stroke();
     } else if (id.indexOf('siege-') === 0) {
@@ -238,7 +327,7 @@
     } else if (id === 'flawless') {
       g.beginPath(); g.arc(0, 0, s * 0.42, 0, Math.PI * 2); g.stroke();
       g.beginPath(); g.moveTo(-s * 0.18, 0.02 * s); g.lineTo(-0.04 * s, s * 0.2); g.lineTo(s * 0.28, -s * 0.22); g.stroke();
-    } else if (id === 'capstone' || id === 'daily-clear' || id === 'daily-streak-7') {
+    } else if (id === 'capstone' || id === 'daily-clear' || id === 'daily-streak-7' || id === 'daily-streak-3' || id === 'daily-10') {
       g.beginPath();
       g.moveTo(0, -s * 0.5); g.lineTo(s * 0.4, 0); g.lineTo(0, s * 0.5); g.lineTo(-s * 0.4, 0); g.closePath();
       locked ? g.stroke() : (g.globalAlpha *= 0.3, g.fill(), g.globalAlpha /= 0.3, g.stroke());

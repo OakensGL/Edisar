@@ -373,11 +373,12 @@ SD.Title = class {
     this.armoryBtn = { x: 407, y: 182, w: 154, h: 48, label: 'ARMORY', rgb: '255,220,120', size: 20, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.arsenalBtn = { x: 575, y: 182, w: 154, h: 48, label: 'ARSENAL', rgb: '80,255,210', size: 18, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.helpBtn = { x: 764, y: 182, w: 196, h: 48, label: 'HOW TO PLAY', rgb: '180,210,255', size: 16, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.dailyBtn = { x: 212, y: 236, w: 136, h: 30, label: 'DAILY', rgb: '255,200,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.achBtn = { x: 362, y: 236, w: 148, h: 30, label: 'ACHIEVEMENTS', rgb: '200,220,255', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.skinsBtn = { x: 512, y: 236, w: 136, h: 30, label: 'SKINS', rgb: '232,196,96', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.story = { x: 662, y: 236, w: 136, h: 30, label: 'STORY', rgb: '255,210,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.creditsBtn = { x: 812, y: 236, w: 136, h: 30, label: 'CREDITS', rgb: '200,210,230', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.dailyBtn = { x: 193, y: 236, w: 112, h: 30, label: 'DAILY', rgb: '255,200,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.achBtn = { x: 332, y: 236, w: 150, h: 30, label: 'ACHIEVEMENTS', rgb: '200,220,255', size: 11, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.skinsBtn = { x: 471, y: 236, w: 112, h: 30, label: 'SKINS', rgb: '232,196,96', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.story = { x: 591, y: 236, w: 112, h: 30, label: 'STORY', rgb: '255,210,90', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.creditsBtn = { x: 711, y: 236, w: 112, h: 30, label: 'CREDITS', rgb: '200,210,230', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
+    this.tutBtn = { x: 831, y: 236, w: 112, h: 30, label: 'TUTORIAL', rgb: '255,130,160', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.mute = { x: W - 58, y: 28, w: 96, h: 32, label: SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON', rgb: '180,200,255', size: 13 };
     this.closeHelp = { x: W / 2, y: 522, w: 180, h: 36, label: 'CLOSE', rgb: '80,170,255', size: 16 };
     this.showCredits = false;
@@ -447,6 +448,7 @@ SD.Title = class {
     if (SD.Input.hit('KeyD')) { SD.Audio.click(); SD.start('daily', { from: 'title' }); return; }
     if (SD.Input.hit('KeyY')) { SD.Audio.click(); SD.start('achievements', { from: 'title' }); return; }
     if (SD.Input.hit('KeyK')) { SD.Audio.click(); SD.start('skins', { from: 'title' }); return; }
+    if (SD.Input.hit('KeyU')) { SD.Audio.click(); SD.start('level', { index: 0, tutorial: true }); return; }
     for (const p of SD.Input.takeClicks()) {
       if (SD.inBtn(this.mute, p)) { SD.Audio.toggleMute(); SD.Audio.click(); }
       else if (SD.inBtn(this.play, p)) { SD.Audio.click(); SD.start('levels'); }
@@ -457,6 +459,7 @@ SD.Title = class {
       else if (SD.inBtn(this.skinsBtn, p)) { SD.Audio.click(); SD.start('skins', { from: 'title' }); }
       else if (SD.inBtn(this.story, p)) { SD.Audio.click(); SD.start('crawl'); }
       else if (SD.inBtn(this.creditsBtn, p)) { this.showCredits = true; SD.Audio.click(); }
+      else if (SD.inBtn(this.tutBtn, p)) { SD.Audio.click(); SD.start('level', { index: 0, tutorial: true }); }
       else if (SD.inBtn(this.helpBtn, p)) { this.help = true; SD.Audio.click(); }
     }
   }
@@ -507,6 +510,7 @@ SD.Title = class {
     SD.drawButton(g, this.skinsBtn, mouse.over && SD.inBtn(this.skinsBtn, mouse), this.T);
     SD.drawButton(g, this.story, mouse.over && SD.inBtn(this.story, mouse), this.T);
     SD.drawButton(g, this.creditsBtn, mouse.over && SD.inBtn(this.creditsBtn, mouse), this.T);
+    SD.drawButton(g, this.tutBtn, mouse.over && SD.inBtn(this.tutBtn, mouse), this.T);
     SD.drawButton(g, this.mute, SD.Audio.muted || (mouse.over && SD.inBtn(this.mute, mouse)), this.T);
 
     SD.neonText(g, 'v' + SD.VERSION, 44, 28, 12, '200,210,230', { blur: 4, alpha: 0.8 });
@@ -577,24 +581,29 @@ SD.Title = class {
       'Bring Oakens or Nebula. Tap them, then a tile to move. R or SPECIAL hits every ship (Oakens: missile rain, Nebula: red lightning).',
       'Hover or long-press a turret in the build bar to see what it does. Long-press does not place it. Drag a turret onto a pad to build. T retries the level (with a confirm).',
       'The HUD speed button (or F) cycles x1 / x2 / x3. It only speeds the battle, not the music.',
-      'ACHIEVEMENTS on the title tracks story clears, bosses, LAST STAND, and a few secrets. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS gives every turret three looks (common, rare, legendary); pick one per turret. Tier unlocks are listed on each locked card.',
+      'TUTORIAL (title or pause menu) replays Dr. Nebula\'s guided level. ACHIEVEMENTS has tabs and hidden ???. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS gives every turret three looks (common, rare, legendary). Tier unlocks are listed on each locked card.',
       '',
       SD.Input.touchMode
         ? 'PHONE  ·  DRAG A TURRET ONTO A PAD  ·  SPECIAL AND SEND WAVE ARE ON THE HUD  ·  LANDSCAPE'
         : 'DESKTOP  ·  1–7 SELECT  ·  DRAG TO PLACE  ·  R SPECIAL  ·  T RETRY  ·  U UPGRADE  ·  F SPEED  ·  P PAUSE',
     ];
-    g.font = 'bold 12px ' + C().font;
-    const wrapped = [];
-    raw.forEach(ln => {
-      if (!ln) { wrapped.push({ text: '', small: false }); return; }
-      const small = ln === raw[raw.length - 1];
-      wrapText(g, ln, w - 48).forEach(part => wrapped.push({ text: part, small }));
-    });
+    let fsz = 12, wrapped = [], lh = 17;
     const top = 92, bot = 500;
-    const lh = Math.min(17, (bot - top) / Math.max(1, wrapped.length - 1));
+    for (const tryFs of [12, 11, 10.5, 10]) {
+      fsz = tryFs;
+      g.font = 'bold ' + fsz + 'px ' + C().font;
+      wrapped = [];
+      raw.forEach(ln => {
+        if (!ln) { wrapped.push({ text: '', small: false }); return; }
+        const small = ln === raw[raw.length - 1];
+        wrapText(g, ln, w - 48).forEach(part => wrapped.push({ text: part, small }));
+      });
+      lh = Math.min(17, (bot - top) / Math.max(1, wrapped.length - 1));
+      if (lh >= fsz + 3) break;
+    }
     wrapped.forEach((ln, i) => {
       if (!ln.text) return;
-      SD.neonText(g, ln.text, W / 2, top + i * lh, ln.small ? 11 : 12, ln.small ? '180,210,255' : '220,230,245', { blur: 5, alpha: 0.92 });
+      SD.neonText(g, ln.text, W / 2, top + i * lh, ln.small ? Math.min(11, fsz) : fsz, ln.small ? '180,210,255' : '220,230,245', { blur: 5, alpha: 0.92 });
     });
     SD.drawButton(g, this.closeHelp, SD.Input.mouse.over && SD.inBtn(this.closeHelp, SD.Input.mouse), this.T);
   }
@@ -834,43 +843,77 @@ SD.AchievementsScreen = class {
     this.T = 0;
     this.stars = new SD.Starfield(1.05);
     this.shot = opt.shot || false;
-    this.from = opt.from === 'title' ? 'title' : 'title';
+    this.from = 'title';
     this.progress = this.shot ? this.shotProgress() : SD.Progress.load();
+    this.tabs = [
+      { id: 'story', label: 'STORY', cats: ['story'], rgb: '255,220,120' },
+      { id: 'bosses', label: 'BOSSES', cats: ['boss'], rgb: '255,170,210' },
+      { id: 'siege', label: 'LAST STAND', cats: ['siege'], rgb: '255,150,100' },
+      { id: 'combat', label: 'COMBAT', cats: ['combat', 'armory'], rgb: '120,220,255' },
+      { id: 'daily', label: 'DAILY', cats: ['daily'], rgb: '255,200,90' },
+      { id: 'secret', label: 'SECRET', cats: ['secret'], rgb: '170,180,200' },
+    ];
+    const want = opt.tab && this.tabs.findIndex(t => t.id === opt.tab);
+    this.tab = want >= 0 ? want : 0;
     this.hover = null;
+    this.sel = null;
     this.back = { x: 70, y: 26, w: 100, h: 30, label: 'BACK', rgb: '180,200,255', size: 14, fill: 'rgba(6,8,16,0.88)', drop: true };
-    this.layout = this.buildLayout();
+    this.setTab(this.tab);
+    if (this.shot && opt.pick) this.sel = this.layout.find(c => c.it.id === opt.pick) || this.sel;
   }
   shotProgress() {
     const p = SD.Progress.empty();
-    p.unlocked = 9;
+    const n = (SD.CONFIG.levels || []).length || 29;
+    const arr = (f) => Array.from({ length: n }, (_, i) => f(i));
+    p.unlocked = 24;
     p.diffStars = {
-      easy:   [3, 3, 3, 3, 2, 3, 1, 3, 3],
-      medium: [3, 2, 1, 0, 0, 0, 0, 0, 0],
-      hard:   [2, 0, 0, 0, 0, 0, 0, 0, 0],
+      easy: arr(i => i < 22 ? ([3, 3, 2, 3, 3, 3, 1, 3, 3, 2][i % 10]) : 0),
+      medium: arr(i => i < 12 ? ([3, 2, 1][i % 3]) : 0),
+      hard: arr(i => i < 3 ? 2 : 0),
     };
     p.stars = p.diffStars.easy.map((e, i) => Math.max(e, p.diffStars.medium[i], p.diffStars.hard[i]));
-    p.siegeBestWave = 22; p.siegeStars = 2;
-    p.avrillKilled = 0;
+    p.siegeBestWave = 31; p.siegeStars = 2;
     p.bought = ['laser-reach', 'offense-cap'];
-    p.daily = { stars: 4, streak: 4, lastClear: '2026-11-29', best: {}, lastScore: 0 };
+    p.daily = { stars: 4, streak: 4, lastClear: '2026-11-29', best: { '2026-11-20': 900, '2026-11-21': 800, '2026-11-22': 900, '2026-11-23': 700, '2026-11-24': 640, '2026-11-25': 520 }, lastScore: 0 };
     p.achievements = SD.Achievements.empty();
-    p.achievements.stats = { kills: 420, types: ['laser', 'missile', 'ice', 'tesla'], mk3: 1, avrillPlaced: 0 };
+    p.achievements.stats = { kills: 3420, types: ['laser', 'missile', 'ice', 'tesla', 'railgun'], mk3: 1, avrillPlaced: 0, tutorial: 1, ft: 1, flawlessLv: [0, 1, 4] };
     SD.Achievements.sync(p);
-    // Reveal one secret for the screenshot
     p.achievements.unlocked['close-call'] = Date.now();
     return p;
   }
+  tabItems(i) {
+    const t = this.tabs[i];
+    return SD.Achievements.list.filter(it => t.cats.indexOf(it.cat) >= 0);
+  }
+  setTab(i) {
+    this.tab = (i + this.tabs.length) % this.tabs.length;
+    this.layout = this.buildLayout();
+    this.sel = this.layout[0] || null;
+    this.hover = null;
+  }
   buildLayout() {
-    const items = SD.Achievements.list;
-    const cols = items.length > 45 ? 10 : items.length > 40 ? 9 : 8, rows = Math.max(4, Math.ceil(items.length / cols));
-    const gapX = 7, gapY = 6;
-    const x0 = 18, y0 = 78;
-    const w = (W - x0 * 2 - gapX * (cols - 1)) / cols;
-    const h = (H - y0 - 34 - gapY * (rows - 1)) / rows;
-    return items.map((it, i) => {
-      const c = i % cols, r = Math.floor(i / cols);
-      return { it, i, x: x0 + c * (w + gapX) + w / 2, y: y0 + r * (h + gapY) + h / 2, w, h };
+    const items = this.tabItems(this.tab);
+    const cols = Math.min(8, items.length || 1), cw = 118, ch = 82, gx = 8, gy = 8;
+    const rows = Math.ceil(items.length / 8);
+    const y0 = 122;
+    const out = [];
+    items.forEach((it, i) => {
+      const r = Math.floor(i / 8), c = i % 8;
+      const inRow = Math.min(8, items.length - r * 8);
+      const rowW = inRow * cw + (inRow - 1) * gx;
+      out.push({ it, i, x: W / 2 - rowW / 2 + c * (cw + gx) + cw / 2, y: y0 + r * (ch + gy) + ch / 2, w: cw, h: ch });
     });
+    return out;
+  }
+  tabRects() {
+    const tk = SD.mobK(), h = Math.round(30 * Math.min(1.3, tk));
+    const w = 150, gap = 8, total = this.tabs.length * w + (this.tabs.length - 1) * gap;
+    return this.tabs.map((t, i) => ({ x: W / 2 - total / 2 + i * (w + gap) + w / 2, y: 96, w, h, i }));
+  }
+  tabCounts(i) {
+    const items = this.tabItems(i);
+    const have = items.filter(it => SD.Achievements.isUnlocked(this.progress, it.id)).length;
+    return { have, all: items.length };
   }
   cardAt(p) {
     return this.layout.find(c => Math.abs(p.x - c.x) <= c.w / 2 && Math.abs(p.y - c.y) <= c.h / 2) || null;
@@ -879,20 +922,17 @@ SD.AchievementsScreen = class {
     this.T += dt;
     this.stars.update(dt);
     const mouse = SD.Input.mouse;
-    this.hover = (mouse.over && this.cardAt(mouse)) || this.hover && this.shot && this.layout[4] || null;
-    if (this.shot) this.hover = this.layout.find(c => c.it.id === 'kills-1000') || this.hover;
+    this.hover = (mouse.over && this.cardAt(mouse)) || null;
     if (SD.Input.hit('Escape')) { SD.Audio.click(); SD.start('title'); return; }
-    if (SD.Input.hit('ArrowLeft') || SD.Input.hit('Digit1')) { SD.Audio.click(); this.setSector(0); }
-    if (SD.Input.hit('ArrowRight') || SD.Input.hit('Digit2')) {
-      if (this.shot || this.chapter2Unlocked()) { SD.Audio.click(); this.setSector(1); }
-      else SD.Audio.deny();
-    }
+    if (SD.Input.hit('ArrowLeft')) { SD.Audio.click(); this.setTab(this.tab - 1); }
+    if (SD.Input.hit('ArrowRight')) { SD.Audio.click(); this.setTab(this.tab + 1); }
+    for (let k = 1; k <= this.tabs.length; k++) if (SD.Input.hit('Digit' + k)) { SD.Audio.click(); this.setTab(k - 1); }
     for (const p of SD.Input.takeClicks()) {
-      if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); }
-      else {
-        const hit = this.cardAt(p);
-        if (hit) { this.hover = hit; SD.Audio.click(); }
-      }
+      if (SD.inBtn(this.back, p)) { SD.Audio.click(); SD.start('title'); return; }
+      const tr = this.tabRects().find(r => SD.inBtn(r, p));
+      if (tr) { SD.Audio.click(); this.setTab(tr.i); continue; }
+      const hit = this.cardAt(p);
+      if (hit) { this.sel = hit; SD.Audio.click(); }
     }
   }
   draw(g) {
@@ -903,17 +943,38 @@ SD.AchievementsScreen = class {
     SD.neonText(g, 'ACHIEVEMENTS', W / 2, 28, 22, '255,220,140', { blur: 10 });
     const tot = SD.Achievements.totals(this.progress);
     SD.neonText(g, tot.have + '  /  ' + tot.denom + '  UNLOCKED', W / 2, 56, 12, '200,210,220', { blur: 4, alpha: 0.9 });
-    for (const c of this.layout) this.drawCard(g, c, this.hover === c);
-    const tip = this.hover && this.hover.it;
-    if (tip) {
-      const locked = !SD.Achievements.isUnlocked(this.progress, tip.id);
-      const secret = tip.secret && locked;
-      const text = secret ? 'CLASSIFIED' : (tip.name + '  —  ' + tip.hint);
-      SD.neonText(g, text, W / 2, H - 16, 11, secret ? '160,165,175' : (tip.rgb || '200,210,220'), { blur: 3, alpha: 0.9 });
-    }
+    SD.drawAchBar(g, W / 2 - 110, 66, 220, 5, tot.have / Math.max(1, tot.denom), '255,220,140');
+    this.tabRects().forEach(r => {
+      const t = this.tabs[r.i], c = this.tabCounts(r.i);
+      const label = t.id === 'secret' ? t.label + '  ' + c.have + ' / ???' : t.label + '  ' + c.have + ' / ' + c.all;
+      SD.drawButton(g, { x: r.x, y: r.y, w: r.w, h: r.h, label, rgb: t.rgb, size: 11, fill: 'rgba(6,8,16,0.88)', drop: true }, r.i === this.tab || (mouse.over && SD.inBtn(r, mouse)), this.T);
+    });
+    for (const c of this.layout) this.drawCard(g, c, this.hover === c, this.sel === c);
+    this.drawDetail(g, this.hover || this.sel);
     SD.drawScanlines(g);
   }
-  drawCard(g, c, hover) {
+  drawDetail(g, c) {
+    const x = 18, w = W - 36, h = 84, y = H - h - 12;
+    SD.drawMetalPanel(g, x, y, w, h, 10, { rgb: c ? (c.it.secret && !SD.Achievements.isUnlocked(this.progress, c.it.id) ? '140,150,160' : (c.it.rgb || '180,200,220')) : '140,150,160', edge: 0.4, line: 1.2 });
+    if (!c) return;
+    const it = c.it, p = this.progress;
+    const owned = SD.Achievements.isUnlocked(p, it.id);
+    const secret = it.secret && !owned;
+    const rgb = secret ? '150,158,170' : (it.rgb || '200,210,220');
+    SD.drawAchIcon(g, it, x + 44, y + h / 2, 26, rgb, !owned);
+    SD.neonText(g, secret ? '???' : it.name, x + 86, y + 24, 17, rgb, { blur: 6, align: 'left' });
+    SD.neonText(g, secret ? 'Hidden achievement. Keep playing to discover it.' : it.hint, x + 86, y + 48, 12, '210,220,235', { blur: 3, align: 'left', alpha: 0.95 });
+    let right = owned ? 'UNLOCKED' : 'LOCKED';
+    const ts = owned && p.achievements && p.achievements.unlocked[it.id];
+    if (ts && ts > 1e12) { try { right = 'UNLOCKED  ' + new Date(ts).toLocaleDateString(); } catch (e) {} }
+    SD.neonText(g, right, x + w - 18, y + 24, 12, owned ? rgb : '150,158,170', { blur: 4, align: 'right', alpha: owned ? 1 : 0.8 });
+    if (!secret && it.goal) {
+      const cur = SD.Achievements.progress(p, it) || 0;
+      SD.drawAchBar(g, x + 86, y + 62, 300, 8, Math.min(1, cur / it.goal), rgb);
+      SD.neonText(g, cur + ' / ' + it.goal, x + 398, y + 67, 12, rgb, { blur: 3, align: 'left' });
+    }
+  }
+  drawCard(g, c, hover, sel) {
     const it = c.it;
     const p = this.progress;
     const owned = SD.Achievements.isUnlocked(p, it.id);
@@ -921,9 +982,9 @@ SD.AchievementsScreen = class {
     const rgb = secret ? '140,150,160' : (it.rgb || '180,200,220');
     const x = c.x - c.w / 2, y = c.y - c.h / 2;
     SD.drawMetalPanel(g, x, y, c.w, c.h, 10, {
-      rgb: hover || owned ? rgb : '130,140,150',
-      edge: hover ? 0.7 : owned ? 0.45 : 0.22,
-      line: hover ? 1.6 : 1.1,
+      rgb: hover || sel || owned ? rgb : '130,140,150',
+      edge: sel ? 0.9 : hover ? 0.7 : owned ? 0.45 : 0.22,
+      line: sel ? 2 : hover ? 1.6 : 1.1,
     });
     if (!owned) {
       g.save();
@@ -931,19 +992,17 @@ SD.AchievementsScreen = class {
       g.fillStyle = 'rgba(4,6,10,0.28)'; g.fill();
       g.restore();
     }
-    SD.drawAchIcon(g, it, c.x, c.y - 18, 14, rgb, !owned);
+    SD.drawAchIcon(g, it, c.x, c.y - 20, 17, rgb, !owned);
     const title = secret ? '???' : it.name;
-    SD.neonText(g, title, c.x, c.y + 2, 8, rgb, { blur: 3, alpha: owned ? 1 : 0.7 });
+    SD.neonText(g, title, c.x, c.y + 4, title.length > 12 ? 9 : 10, rgb, { blur: 3, alpha: owned ? 1 : 0.7 });
     if (!secret && it.goal) {
       const cur = SD.Achievements.progress(p, it) || 0;
-      SD.drawAchBar(g, x + 8, c.y + 14, c.w - 16, 5, cur / (it.goal || 1), rgb);
-      SD.neonText(g, cur + ' / ' + it.goal, c.x, c.y + 28, 7, rgb, { blur: 2, alpha: 0.8 });
+      SD.drawAchBar(g, x + 10, c.y + 16, c.w - 20, 6, cur / (it.goal || 1), rgb);
+      SD.neonText(g, cur + ' / ' + it.goal, c.x, c.y + 32, 9, rgb, { blur: 2, alpha: 0.85 });
     } else if (owned) {
-      SD.neonText(g, 'UNLOCKED', c.x, c.y + 20, 7, rgb, { blur: 2, alpha: 0.75 });
-    } else if (secret) {
-      SD.drawLockIcon(g, c.x, c.y + 20, 7, rgb, 0.7);
+      SD.neonText(g, 'UNLOCKED', c.x, c.y + 26, 9, rgb, { blur: 2, alpha: 0.8 });
     } else {
-      SD.drawLockIcon(g, c.x, c.y + 20, 7, rgb, 0.6);
+      SD.drawLockIcon(g, c.x, c.y + 26, 9, rgb, secret ? 0.7 : 0.6);
     }
   }
 };
@@ -2389,6 +2448,7 @@ SD.Defense = class {
       hero: { oakens: SD.Sprites.hero('oakens'), nebula: SD.Sprites.hero('nebula') },
       turret: {},
     };
+    this._tutOpt = !!opt.tutorial;
     this.rebakeTurrets();
     this.reset();
     if (opt.startWave && this.prepareSiegeAt) this.prepareSiegeAt(opt.startWave);
@@ -3137,6 +3197,7 @@ SD.Defense = class {
       flawless: this.hull >= this.maxHull,
       specialist: kinds.length === 1,
       closeCall: this.hull === 1,
+      usedFt: kinds.some(k => k === 'singularity' || k === 'antimatter' || k === 'blood'),
       earlyBird: (this._earlySends || 0) >= 8,
       daily: !!this.daily,
       streak: this.score.dailyStreak,
@@ -4135,6 +4196,9 @@ SD.Defense = class {
     if (!conf || !this.abilityReady(id)) { SD.Audio.deny(); return; }
     this.abCd[id] = conf.cd * (this.hasPerk('charge') ? 0.82 : 1);
     this.aim = null;
+    this._abUsed = this._abUsed || {};
+    this._abUsed[id] = 1;
+    if (!this.endless && !this.daily && this._abUsed.orbital && this._abUsed.drones && this._abUsed.emp) this.checkAchievements({ toolkit: 1 });
     if (id === 'orbital') {
       this.fx.ring(x, y, conf.rgb, conf.radius, 0.55);
       this.fx.burst(x, y, conf.rgb, 22, 180, 0.5, 2.2);
@@ -5638,6 +5702,7 @@ SD.Defense = class {
       const diff = (ctx && ctx.difficulty) || this.difficulty;
       if (ctx && ctx.flawless && !this.endless && (diff === 'medium' || diff === 'hard')) extra.carbon = 1;
       skins = SD.Skins.sync(p, extra) || [];
+      if (skins.length) SD.Achievements.unlockFrom(p, {}).forEach(id => got.push(id));
     }
     if (got.length || skins.length) {
       SD.Progress.save(p);

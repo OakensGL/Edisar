@@ -1,6 +1,6 @@
 /* Starlight: Last Station — global namespace + tunables. */
 window.SD = window.SD || {};
-SD.VERSION = '0.5.6';
+SD.VERSION = '0.5.7';
 SD.PORTAL = !!window.SD_PORTAL;
 SD.W = 1024; SD.H = 576;
 SD.TILE = 32;
@@ -1182,7 +1182,7 @@ SD.Progress = {
   empty() {
     const n = (SD.CONFIG.levels && SD.CONFIG.levels.length) || 6;
     const z = () => Array.from({ length: n }, () => 0);
-    return { unlocked: 1, stars: z(), diffStars: { easy: z(), medium: z(), hard: z() }, difficulty: 'easy', bought: [], siegeBest: 0, siegeBestWave: 0, siegeStars: 0, avrillStars: 0, avrillKilled: 0, avrillMedal: 0, avrillTurret: 0, nebulaSkin: 0, nebulaSkinOn: 0, daily: (SD.Daily && SD.Daily.empty) ? SD.Daily.empty() : { stars: 0, streak: 0, lastClear: '', best: {}, lastScore: 0 }, achievements: (SD.Achievements && SD.Achievements.empty) ? SD.Achievements.empty() : { unlocked: {}, stats: { kills: 0, types: [], mk3: 0, avrillPlaced: 0 } }, skins: (SD.Skins && SD.Skins.empty) ? SD.Skins.empty() : { current: 'default', unlocked: { default: 1 } } };
+    return { tutorialDone: 0, unlocked: 1, stars: z(), diffStars: { easy: z(), medium: z(), hard: z() }, difficulty: 'easy', bought: [], siegeBest: 0, siegeBestWave: 0, siegeStars: 0, avrillStars: 0, avrillKilled: 0, avrillMedal: 0, avrillTurret: 0, nebulaSkin: 0, nebulaSkinOn: 0, daily: (SD.Daily && SD.Daily.empty) ? SD.Daily.empty() : { stars: 0, streak: 0, lastClear: '', best: {}, lastScore: 0 }, achievements: (SD.Achievements && SD.Achievements.empty) ? SD.Achievements.empty() : { unlocked: {}, stats: { kills: 0, types: [], mk3: 0, avrillPlaced: 0 } }, skins: (SD.Skins && SD.Skins.empty) ? SD.Skins.empty() : { current: 'default', unlocked: { default: 1 } } };
   },
   load() {
     const base = SD.Progress.empty();
@@ -1190,6 +1190,8 @@ SD.Progress = {
       const v = JSON.parse(SD.store.get(SD.CONFIG.storage.progress, ''));
       if (v && typeof v === 'object') {
         base.unlocked = Math.max(1, v.unlocked | 0);
+        // v0.5.7: players with any earlier progress have already learned the basics.
+        base.tutorialDone = (v.tutorialDone || base.unlocked > 1 || (v.siegeBestWave | 0) > 0 || (Array.isArray(v.stars) && v.stars.some(n => n > 0))) ? 1 : 0;
         base.stars = base.stars.map((_, i) => (v.stars && v.stars[i]) || 0);
         base.diffStars = v.diffStars && typeof v.diffStars === 'object' ? v.diffStars : null;
         base.difficulty = v.difficulty;

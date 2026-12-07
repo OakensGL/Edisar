@@ -50,8 +50,9 @@
     SD.state = 'levels';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
-  } else if (shot && (shot[1] === 'achievements' || shot[1] === 'achieve')) {
-    SD.game = new SD.AchievementsScreen({ shot: true });
+  } else if (shot && /^ach(ievements?|ieve)(story|bosses|siege|combat|daily|secret)?$/.test(shot[1])) {
+    const tabName = (/(story|bosses|siege|combat|daily|secret)$/.exec(shot[1]) || [])[1];
+    SD.game = new SD.AchievementsScreen({ shot: true, tab: tabName, pick: tabName === 'combat' ? 'flawless-5' : tabName === 'bosses' ? 'mimic-medium' : tabName === 'story' ? 'chapter-2' : undefined });
     SD.state = 'achievements';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
@@ -117,7 +118,7 @@
     }
     if (s === 'play' || s === 'level') {
       SD.state = 'play';
-      SD.game = new SD.Defense({ levelIndex: opt.index || 0, hero: opt.hero, auto: opt.auto, bought: opt.bought, difficulty: opt.difficulty, daily: !!opt.daily, challenge: opt.challenge });
+      SD.game = new SD.Defense({ levelIndex: opt.index || 0, hero: opt.hero, auto: opt.auto, bought: opt.bought, difficulty: opt.difficulty, daily: !!opt.daily, challenge: opt.challenge, tutorial: !!opt.tutorial });
       if (credit) credit.style.display = 'none';
       if (SD.Audio.stopMusic) SD.Audio.stopMusic();
     } else if (s === 'siege') {

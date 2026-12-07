@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.6
+# Starlight: Last Station v0.5.7
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -17,8 +17,15 @@ difficulty (up to 3 per level per difficulty), plus LAST STAND milestones,
 a hidden reward, and up to 30 stars from Daily Challenges, for 218
 maximum. LAST STAND is unchanged and does not use difficulty modes.
 
-ACHIEVEMENTS (from the title) track story clears, bosses, LAST STAND
-milestones, combat feats, and two secrets. Progress is saved and older
+TUTORIAL (title button, U key, or the pause menu) replays Dr. Nebula's
+guided first level. It starts by itself the first time Level 1 is opened on
+a fresh save (flag `tutorialDone`; saves with earlier progress count as done)
+and can be skipped.
+
+ACHIEVEMENTS (from the title) has tabs for story clears (including each
+chapter), bosses (Mimic and Edisar on Medium or Hard), LAST STAND milestones,
+combat feats (Forbidden Tech, abilities, flawless runs, skins), dailies, and
+three secrets (shown as ???). Progress is saved and older
 saves are backfilled where the data already exists (clears, waves, the
 Dark Avrill kill, and ARMORY capstones).
 
