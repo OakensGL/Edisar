@@ -562,7 +562,7 @@ SD.Title = class {
     g.restore();
     SD.neonText(g, 'HOW TO PLAY', W / 2, 68, 24, '200,230,255', { blur: 12 });
     const raw = [
-      'Twenty campaign levels in two chapters, ten waves each. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
+      'Twenty-nine campaign levels in three chapters, ten waves each. In Chapter III, pink-linked Siphon Drones hack Nebula: kill them, or stun or freeze them to pause the link. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
       'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (218 maximum). Something waits at wave 50...',
       'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
       'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
@@ -648,6 +648,7 @@ SD.Crawl = class {
     this.bg = null;
     this.bgReady = false;
     this.shot = !!opt.shot;
+    this.opt = opt;
     this.leaving = null;
     this.FONT = SD.CONFIG.crawlFont;
     this.SIZE = 44;
@@ -702,8 +703,9 @@ SD.Crawl = class {
   layout() {
     const dummy = SD.mkCanvas(16, 16).getContext('2d');
     dummy.font = this.font(this.SIZE);
-    const title = 'THE RETURN OF EDISAR STARLIGHT';
-    const paras = [
+    const custom = this.opt && this.opt.paras;
+    const title = (this.opt && this.opt.title) || 'THE RETURN OF EDISAR STARLIGHT';
+    const paras = custom ? this.opt.paras.slice() : [
       "The war was supposed to be over. Avrill's sacrifice broke Edisar's fleet, and his flagship fell at the edge of the solar system.",
       'But Edisar Starlight survived.',
       'From the shadows of deep space, he has rebuilt his fleet, stronger than ever, and now it marches straight for Earth.',
@@ -711,6 +713,7 @@ SD.Crawl = class {
       'Every ship that falls brings them closer to victory. Every ship that passes brings Earth closer to its end.',
       'The defense of humanity begins now...',
     ];
+    const lastHi = custom ? paras.length - 1 : -1;
     const items = [];
     let y = 0;
     dummy.font = this.font(40);
@@ -721,7 +724,7 @@ SD.Crawl = class {
     y += 28;
     dummy.font = this.font(this.SIZE);
     paras.forEach((p, i) => {
-      const rgb = i === 1 || i === paras.length - 1 ? '235,252,255' : '225,250,255';
+      const rgb = custom ? (i === lastHi ? '255,215,130' : '225,250,255') : (i === 1 || i === paras.length - 1 ? '235,252,255' : '225,250,255');
       for (const ln of this.wrap(dummy, p, this.MAXW)) {
         items.push({ y, text: ln, font: this.font(this.SIZE), rgb, size: this.SIZE });
         y += this.LH;
@@ -749,7 +752,7 @@ SD.Crawl = class {
     if (this.shot) return;
     if (this.leaving != null) {
       this.leaving += dt;
-      if (this.leaving >= 0.7) SD.start('levels');
+      if (this.leaving >= 0.7) { this.leaving = -99; SD.start((this.opt && this.opt.after) || 'levels'); }
       return;
     }
     if (SD.Input.hit('KeyM')) { SD.Audio.toggleMute(); SD.Audio.click(); }
@@ -859,7 +862,7 @@ SD.AchievementsScreen = class {
   }
   buildLayout() {
     const items = SD.Achievements.list;
-    const cols = items.length > 40 ? 9 : 8, rows = Math.max(4, Math.ceil(items.length / cols));
+    const cols = items.length > 45 ? 10 : items.length > 40 ? 9 : 8, rows = Math.max(4, Math.ceil(items.length / cols));
     const gapX = 7, gapY = 6;
     const x0 = 18, y0 = 78;
     const w = (W - x0 * 2 - gapX * (cols - 1)) / cols;

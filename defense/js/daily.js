@@ -84,7 +84,7 @@
       const date = key || this.todayKey();
       const rnd = rng(hash32('starlight-daily-v1-' + date));
       const levels = (SD.CONFIG && SD.CONFIG.levels) || [];
-      const levelIndex = Math.floor(rnd() * Math.max(1, levels.length));
+      const levelIndex = Math.floor(rnd() * Math.max(1, Math.min(20, levels.length)));
       const roll = rnd();
       let difficulty = roll < 0.40 ? 'easy' : roll < 0.75 ? 'medium' : 'hard';
       // v0.5.1: keep the daily a winnable ritual on the toughest maps.

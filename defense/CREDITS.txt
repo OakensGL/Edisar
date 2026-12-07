@@ -453,3 +453,35 @@ tier on every turret.
   SINGULARITY: Event Horizon, Quasar, Pulsar
   ANTIMATTER CANNON: Containment, Positron, Annihilator
   BLOOD REACTOR: Vampire, Plague, Bone Altar
+
+
+v0.5.6
+------
+Chapter III, NEBULA'S HEART: the story finale.
+After the Umbral Reach boss, Edisar finally says what he came for: "I never
+wanted your station. I want her." The war was a hunt for Dr. Nebula's core,
+the only tech that can rebuild his scarred body and power an unstoppable
+fleet. Oakens goes on the offensive across nine new sectors (levels 21-29,
+third galaxy-map page with its own crimson-gold nebula and parallax).
+  New: Siphon Drones hack Nebula. A pink link fills toward the Nebula turret
+  (or the Nebula hero; otherwise the nearest turret). When it fills, she goes
+  offline for a few seconds. Kill the siphon, or stun or freeze it to pause
+  the link. A HUD bar shows the hack progress.
+  New ships: Siphon Drone, Nova Lancer (fast, armored), Aegis Bulwark
+  (shielded carrier that splits into Razors).
+  Bosses: Breach Warden, Relay Siphon, Mother Siphon (spawns siphons),
+  Ghostline Marauder, Black Archive, The Mimic (adapts to your top-damage
+  turret), Spine Dreadnought, Citadel Gatekeeper.
+  Avrill returns before level 25: rebuilt by Nebula from her backups after
+  the Last Stand. From then on her FIREWALL makes hacks 40% slower and
+  shorter, and AVRILL OVERRIDE resets a siphon link every 20 seconds.
+  Level 29, FINAL BATTLE: Edisar on the Starlight Ascendant, in three phases
+  (flagship; stolen Nebula tech that copies your turrets' attacks back at
+  your grid; hull fusion), with dialogue between phases, a phase-marked boss
+  bar, warnings and boss music changes.
+  Ending: Nebula takes back what was stolen, an ending crawl, credits, and a
+  signal from beyond the charted stars: PROJECT STARLIGHT. Then back to the
+  menu; LAST STAND and the Daily Challenge stay as they were.
+  Story scenes between chapters use the station art of Oakens and Dr. Nebula.
+  New achievements: Starved Brood, Nothing to Copy, Nebula's Heart, Firewall.
+  Old saves keep all progress; levels 21-29 simply appear after level 20.

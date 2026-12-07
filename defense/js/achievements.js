@@ -22,18 +22,21 @@
     ['boss-rift', 'RIFT CLOSED', 'Defeat the boss of Triple Rift.'],
     ['boss-meridian', 'VICE BREAK', 'Defeat the boss of Iron Meridian.'],
     ['boss-umbra', 'LONG WATCH', 'Defeat the boss of Umbral Reach.'],
+    ['boss-mother', 'STARVED BROOD', 'Defeat the Mother Siphon in The Cradle.', 22],
+    ['boss-mimic', 'NOTHING TO COPY', 'Defeat The Mimic in Mirror Yards.', 25],
+    ['nebulas-heart', "NEBULA'S HEART", 'Defeat Edisar Starlight in the final battle.', 28],
   ];
 
   const LIST = [
     { id: 'first-clear', name: 'FIRST LIGHT', hint: 'Clear any story level.', cat: 'story', rgb: '255,220,120' },
-    { id: 'sweep-easy', name: 'EASY SWEEP', hint: 'Clear all 20 story levels on Easy.', cat: 'story', rgb: '255,220,120', bar: 'sweep-easy', goal: 20 },
-    { id: 'sweep-medium', name: 'MEDIUM SWEEP', hint: 'Clear all 20 story levels on Medium.', cat: 'story', rgb: '80,170,255', bar: 'sweep-medium', goal: 20 },
-    { id: 'sweep-hard', name: 'HARD SWEEP', hint: 'Clear all 20 story levels on Hard. Clearing the first 9 on Hard unlocks the LEGENDARY turret skins.', cat: 'story', rgb: '255,70,80', bar: 'sweep-hard', goal: 20 },
+    { id: 'sweep-easy', name: 'EASY SWEEP', hint: 'Clear all 29 story levels on Easy.', cat: 'story', rgb: '255,220,120', bar: 'sweep-easy', goal: 29 },
+    { id: 'sweep-medium', name: 'MEDIUM SWEEP', hint: 'Clear all 29 story levels on Medium.', cat: 'story', rgb: '80,170,255', bar: 'sweep-medium', goal: 29 },
+    { id: 'sweep-hard', name: 'HARD SWEEP', hint: 'Clear all 29 story levels on Hard. Clearing the first 9 on Hard unlocks the LEGENDARY turret skins.', cat: 'story', rgb: '255,70,80', bar: 'sweep-hard', goal: 29 },
     { id: 'three-star', name: 'THREE-STAR', hint: 'Earn 3 stars on any story level.', cat: 'story', rgb: '255,220,120' },
-    { id: 'constellation', name: 'CONSTELLATION', hint: 'Earn 3 stars on every story level. 3-starring the first 9 on Medium unlocks the RARE turret skins.', cat: 'story', rgb: '255,220,140', bar: 'constellation', goal: 20 },
+    { id: 'constellation', name: 'CONSTELLATION', hint: 'Earn 3 stars on every story level. 3-starring the first 9 on Medium unlocks the RARE turret skins.', cat: 'story', rgb: '255,220,140', bar: 'constellation', goal: 29 },
   ];
   BOSS.forEach((b, i) => {
-    LIST.push({ id: b[0], name: b[1], hint: b[2], cat: 'boss', rgb: '200,210,230', level: i });
+    LIST.push({ id: b[0], name: b[1], hint: b[2], cat: 'boss', rgb: b[3] != null ? '255,170,210' : '200,210,230', level: b[3] != null ? b[3] : i });
   });
   LIST.push(
     { id: 'siege-10', name: 'TENTH WAVE', hint: 'Reach wave 10 in LAST STAND.', cat: 'siege', rgb: '255,200,120', bar: 'siege', goal: 10 },
@@ -51,6 +54,7 @@
     { id: 'capstone', name: 'KEYSTONE', hint: 'Buy an ARMORY capstone.', cat: 'armory', rgb: '255,180,90' },
     { id: 'daily-clear', name: 'DAILY DUTY', hint: 'Complete a Daily Challenge. Unlocks the COMMON turret skins. Five daily clears unlock the RARE ones.', cat: 'daily', rgb: '255,210,120' },
     { id: 'daily-streak-7', name: 'WEEK ON WATCH', hint: 'Clear Daily Challenges on 7 days in a row.', cat: 'daily', rgb: '255,200,90', bar: 'streak', goal: 7 },
+    { id: 'firewall', name: 'FIREWALL', hint: 'Win a Chapter III level with Siphon Drones without Nebula ever being hacked.', cat: 'combat', rgb: '255,90,210' },
     { id: 'close-call', name: 'CLOSE CALL', hint: 'Win a story level with 1 hull remaining.', cat: 'secret', rgb: '255,90,110', secret: true },
     { id: 'early-bird', name: 'EARLY BIRD', hint: 'Win a story level after sending at least 8 waves early.', cat: 'secret', rgb: '80,220,255', secret: true },
   );
@@ -144,6 +148,7 @@
       if (id === 'mk3') return !!(st.mk3) || !!ctx.mk3;
       if (id === 'full-rack') return (st.types || []).length >= 6;
       if (id === 'flawless') return !!ctx.flawless || !!st.flawless;
+      if (id === 'firewall') return !!ctx.firewall;
       if (id === 'specialist') return !!ctx.specialist || !!st.specialist;
       if (id === 'avrill-online') return !!(st.avrillPlaced) || !!ctx.avrillPlaced;
       if (id === 'capstone') return ownsCap(p);

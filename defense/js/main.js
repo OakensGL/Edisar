@@ -65,6 +65,9 @@
     SD.state = 'skins';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();
+  } else if (shot && SD.c3ShotRoute && SD.c3ShotRoute(shot[1])) {
+    if (credit) credit.style.display = 'none';
+    if (SD.Audio.playTitle) SD.Audio.playTitle();
   } else if (shot && SD.ftShotRoute && SD.ftShotRoute(shot[1])) {
     if (credit) credit.style.display = 'none';
   } else if (shot && shot[1].indexOf('arsenal') === 0) {
@@ -102,6 +105,16 @@
   }
 
   const _bootStart = (s, opt = {}) => {
+    if ((s === 'play' || s === 'level') && !opt.story && !opt.daily && !opt.auto && SD.C3 && SD.C3.gate(opt)) {
+      if (credit) credit.style.display = 'none';
+      SD.Input.takeDowns(); SD.Input.takeClicks();
+      return;
+    }
+    if (SD.C3 && SD.C3.start(s, opt)) {
+      if (credit) credit.style.display = 'none';
+      SD.Input.takeDowns(); SD.Input.takeClicks();
+      return;
+    }
     if (s === 'play' || s === 'level') {
       SD.state = 'play';
       SD.game = new SD.Defense({ levelIndex: opt.index || 0, hero: opt.hero, auto: opt.auto, bought: opt.bought, difficulty: opt.difficulty, daily: !!opt.daily, challenge: opt.challenge });

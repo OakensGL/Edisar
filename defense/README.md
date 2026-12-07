@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.5
+# Starlight: Last Station v0.5.6
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -6,7 +6,7 @@ Hold the last station against Commander Edisar Starlight's fleet.
 Open `index.html` in a browser (a local static server is best; a PWA install
 is available over http). No build step.
 
-Play opens a galaxy map of the twenty story levels, split across two chapter pages. Each can be played on
+Play opens a galaxy map of the twenty-nine story levels, split across three chapter pages (Chapter III, NEBULA'S HEART, is the story finale). Each can be played on
 EASY (the original balance), MEDIUM, or HARD. The last pick is remembered.
 Medium for a level unlocks after you clear that level on Easy; Hard
 unlocks after a Medium clear. Stars are saved per level per difficulty;

@@ -14,16 +14,21 @@
     trench: '140,200,230', echo: '170,120,230', horizon: '230,120,70',
     cinder: '230,110,50', knife: '180,200,210', rift: '150,110,230',
     meridian: '190,180,140', umbra: '160,80,230',
+    breach: '230,110,110', relay: '255,90,210', cradle: '230,80,180', ghostline: '70,210,200', reunion: '170,190,255',
+    mirror: '110,240,210', spine: '220,190,130', citadel: '240,120,70', heart: '255,200,110',
   };
-  const FINALE = { 8: 1, 19: 1 };              // L9, L20
-  const SIGNATURE = { 2: 1, 5: 1, 14: 1 };      // Edisar's Flagship, The Eclipse, Ash Monarch
-  const FEATURE_ORDER = ['splinter', 'shade', 'mender', 'hive', 'wraith', 'razor', 'juggernaut', 'cryo', 'shielded', 'armored'];
-  const FEATURE_NAME = { splinter: 'SPLINTER', shade: 'SHADE', mender: 'MENDER', hive: 'HIVE POD', wraith: 'WRAITH', razor: 'RAZOR', juggernaut: 'JUGGERNAUT', cryo: 'CRYO', shielded: 'SHIELDED', armored: 'ARMORED' };
+  const FINALE = { 8: 1, 19: 1, 28: 1 };       // L9, L20, L29
+  const SIGNATURE = { 2: 1, 5: 1, 14: 1, 22: 1, 25: 1 }; // + Mother Siphon, The Mimic
+  const FEATURE_ORDER = ['siphon', 'bulwark', 'lancer', 'splinter', 'shade', 'mender', 'hive', 'wraith', 'razor', 'juggernaut', 'cryo', 'shielded', 'armored'];
+  const FEATURE_NAME = { siphon: 'SIPHON', bulwark: 'BULWARK', lancer: 'LANCER', splinter: 'SPLINTER', shade: 'SHADE', mender: 'MENDER', hive: 'HIVE POD', wraith: 'WRAITH', razor: 'RAZOR', juggernaut: 'JUGGERNAUT', cryo: 'CRYO', shielded: 'SHIELDED', armored: 'ARMORED' };
   const NEB = [
     { base: ['#04050e', '#090820'], far: ['60,110,255', '150,80,230', '230,80,170', '240,190,90'], near: ['110,170,255', '190,120,255', '255,150,210'] },
     { base: ['#030a0d', '#06141a'], far: ['40,220,200', '60,230,140', '255,130,60', '210,80,200'], near: ['90,255,230', '120,255,170', '255,170,100'] },
+    { base: ['#0e0208', '#1a0412'], far: ['255,60,110', '255,150,60', '200,60,255', '255,210,120'], near: ['255,110,160', '255,190,110', '230,120,255'] },
   ];
-  const ROUTE_RGB = ['110,200,255', '110,255,200'];
+  const ROUTE_RGB = ['110,200,255', '110,255,200', '255,130,180'];
+  const SEC_START = [0, 9, 20], SEC_END = () => [9, 20, SD.CONFIG.levels.length];
+  const secOf = (i) => (i >= 20 ? 2 : i >= 9 ? 1 : 0);
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -215,19 +220,27 @@
       this.playBtn = { x: 0, y: 0, w: 160, h: 58, label: 'PLAY', size: 26, rgb: '255,220,120' };
       this.contBtn = { x: 0, y: 0, w: 190, h: 50, label: 'CONTINUE', size: 20, rgb: '255,220,120' };
       this.starPanel = { x: 745, y: 36, w: 290, h: 56 };
+      this.ch1Btn.x = W / 2 - 236; this.ch1Btn.w = 200; this.ch1Btn.label = 'I  ·  LAST STATION';
+      this.ch2Btn.x = W / 2 - 20; this.ch2Btn.w = 200; this.ch2Btn.label = 'II  ·  RIFT WAKE';
+      this.ch3Btn = { x: W / 2 + 206, y: this.ch2Btn.y, w: 220, h: this.ch2Btn.h, label: "III  ·  NEBULA'S HEART", rgb: '255,130,180', size: this.ch2Btn.size, fill: this.ch2Btn.fill, drop: true };
+      this.nebW = [1, 0, 0];
       if (shot) {
         if (this.shotKind === 'levelcard') { this.setSector(1); this.focus = 14; }
         else if (this.shotKind === 'levelcard1') { this.setSector(0); this.focus = 8; }
         else if (this.shotKind === 'levelzoom') { this.setSector(1); this.zoom = { i: 11, t: 0.27, dur: 0.42, frozen: true }; }
         else if (this.shotKind === 'riftwake') this.setSector(1);
-      } else if (opt.sector == null && this.nextIdx() >= 9 && this.chapter2Unlocked()) this.setSector(1);
+        else if (this.shotKind === 'heart') this.setSector(2);
+      } else if (opt.sector != null) this.setSector(opt.sector);
+      else if (this.nextIdx() >= 20 && this.chapter3Unlocked()) this.setSector(2);
+      else if (this.nextIdx() >= 9 && this.chapter2Unlocked()) this.setSector(1);
       this.nebMix = this.sector;
+      this.nebW = [0, 1, 2].map(k => (k === this.sector ? 1 : 0));
     }
 
     shotProgress2(kind) {
-      const z = () => Array.from({ length: 20 }, () => 0);
+      const z = () => Array.from({ length: SD.CONFIG.levels.length }, () => 0);
       const ch2 = kind !== 'levelselect' && kind !== 'levelcard1';
-      const n = ch2 ? 16 : 7;
+      const n = kind === 'heart' ? 26 : ch2 ? 16 : 7;
       const easy = z().map((_, i) => (i < n - 1 ? (i % 4 === 3 ? 2 : 3) : 0));
       const med = z().map((_, i) => (i < n - 1 && i % 3 !== 2 ? (i % 4 === 0 ? 3 : 2) : 0));
       const hard = z().map((_, i) => (i < n - 1 && i % 5 === 0 ? (i % 2 ? 1 : 2) : 0));
@@ -236,6 +249,7 @@
     }
 
     cleared(i) { return SD.starSlots(this.progress, i).some(Boolean); }
+    chapter3Unlocked() { return (this.progress.unlocked | 0) >= 21; }
     nextIdx() {
       const top = Math.min(SD.CONFIG.levels.length, this.progress.unlocked | 0);
       for (let i = 0; i < top; i++) if (!this.cleared(i)) return i;
@@ -246,10 +260,12 @@
       const orbits = [
         [[110, 250], [215, 350], [330, 240], [445, 345], [560, 235], [675, 345], [790, 245], [885, 345], [940, 268]],
         [[70, 245], [158, 345], [246, 240], [334, 345], [422, 235], [510, 345], [598, 240], [686, 345], [774, 245], [862, 345], [945, 268]],
+        [[95, 345], [200, 262], [305, 360], [415, 265], [525, 365], [635, 268], [745, 362], [850, 272], [942, 330]],
       ];
-      const start = this.sector ? 9 : 0, end = this.sector ? SD.CONFIG.levels.length : 9;
-      const orbit = orbits[this.sector] || orbits[0];
-      const base = this.sector ? 21 : 26;
+      const sec = this.sector | 0;
+      const start = SEC_START[sec] || 0, end = SEC_END()[sec] || 9;
+      const orbit = orbits[sec] || orbits[0];
+      const base = sec === 1 ? 21 : sec === 2 ? 25 : 26;
       this.cards = SD.CONFIG.levels.slice(start, end).map((lv, k) => {
         const i = start + k, pos = orbit[k] || [80 + (k % 6) * 140, 240 + (k % 2) * 140];
         const scale = FINALE[i] ? 1.4 : SIGNATURE[i] ? 1.18 : 1;
@@ -264,7 +280,7 @@
       }
     }
 
-    setSector(s) { super.setSector(s); this.focus = null; }
+    setSector(s) { this.sector = Math.max(0, Math.min(2, s | 0)); this.buildCards(); this.focus = null; }
 
     cardOf(i) { return this.cards.find(c => c.i === i) || null; }
 
@@ -301,6 +317,7 @@
       const tgt = (m.over && !SD.Input.touchMode) ? (m.x - W / 2) : Math.sin(this.T * 0.25) * 70;
       this.par += (tgt - this.par) * Math.min(1, dt * 3);
       this.nebMix += ((this.sector ? 1 : 0) - this.nebMix) * Math.min(1, dt * 4);
+      for (let k = 0; k < 3; k++) this.nebW[k] += ((k === this.sector ? 1 : 0) - this.nebW[k]) * Math.min(1, dt * 4);
       this.mute.label = SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON';
       if (SD.Input.hit('KeyM')) { SD.Audio.toggleMute(); SD.Audio.click(); }
       if (SD.Input.hit('Escape')) { SD.Audio.click(); if (this.focus != null) this.focus = null; else SD.start('title'); return; }
@@ -332,6 +349,8 @@
         else if (SD.inBtn(this.ch1Btn, p)) { SD.Audio.click(); this.setSector(0); }
         else if (SD.inBtn(this.ch2Btn, p)) {
           if (this.shot || this.chapter2Unlocked()) { SD.Audio.click(); this.setSector(1); } else SD.Audio.deny();
+        } else if (SD.inBtn(this.ch3Btn, p)) {
+          if (this.shot || this.chapter3Unlocked()) { SD.Audio.click(); this.setSector(2); } else SD.Audio.deny();
         } else if (diffBtn) {
           if (this.shot) { this.difficulty = diffBtn.id; SD.Audio.click(); }
           else { this.progress = SD.Progress.setDifficulty(diffBtn.id); this.difficulty = this.progress.difficulty; SD.Audio.click(); }
@@ -355,7 +374,7 @@
         if (SD.inBtn(this.contBtn, p)) {
           const n = this.nextIdx(), c = this.cardOf(n);
           SD.Audio.click();
-          if (c) this.startLevel(c); else { this.setSector(n >= 9 ? 1 : 0); this.focus = n; this.openedAt = n; }
+          if (c) this.startLevel(c); else { this.setSector(secOf(n)); this.focus = n; this.openedAt = n; }
         }
         return;
       }
@@ -372,15 +391,13 @@
 
     /* ---------- drawing ---------- */
     drawBackground(g) {
-      const base = nebulaLayer('far', 0), base2 = nebulaLayer('far', 1);
-      const px = this.par, mix = this.nebMix;
+      const px = this.par, wts = this.nebW || [1, 0, 0];
       const put = (img, f, a) => { if (a <= 0.01) return; g.globalAlpha = a; g.drawImage(img, -40 - px * f, -22 - px * f * 0.4, W + 80, H + 44); };
       g.save();
-      put(base, 0.05, 1 - mix);
-      put(base2, 0.05, mix);
+      g.fillStyle = '#04030a'; g.fillRect(0, 0, W, H);
+      for (let k = 0; k < 3; k++) put(nebulaLayer('far', k), 0.05, Math.min(1, wts[k]));
       g.globalCompositeOperation = 'lighter';
-      put(nebulaLayer('near', 0), 0.14, (1 - mix) * 0.9);
-      put(nebulaLayer('near', 1), 0.14, mix * 0.9);
+      for (let k = 0; k < 3; k++) put(nebulaLayer('near', k), k === 2 ? 0.2 : 0.14, wts[k] * 0.9);
       g.restore();
       g.save(); g.globalCompositeOperation = 'lighter';
       for (const s of this.skyStars) {
@@ -396,8 +413,8 @@
     }
 
     drawRoutes(g) {
-      const ch = this.sector;
-      const rgb = ROUTE_RGB[ch];
+      const ch = this.sector | 0;
+      const rgb = ROUTE_RGB[ch] || ROUTE_RGB[0];
       for (const s of this.segs) {
         const done = this.cleared(s.a.i);
         g.save();
@@ -656,17 +673,21 @@
       SD.drawButton(g, this.mute, SD.Audio.muted || (mouse.over && SD.inBtn(this.mute, mouse)), this.T);
       this.diffBtns.forEach(b => SD.drawButton(g, b, b.id === this.difficulty || (mouse.over && SD.inBtn(b, mouse)), this.T));
       const ch2on = this.chapter2Unlocked() || !!this.shot;
+      const ch3on = this.chapter3Unlocked() || !!this.shot;
       SD.drawButton(g, this.ch1Btn, this.sector === 0 || (mouse.over && SD.inBtn(this.ch1Btn, mouse)), this.T);
       SD.drawButton(g, this.ch2Btn, this.sector === 1 || (mouse.over && SD.inBtn(this.ch2Btn, mouse)), this.T);
+      SD.drawButton(g, this.ch3Btn, this.sector === 2 || (mouse.over && SD.inBtn(this.ch3Btn, mouse)), this.T);
       if (!ch2on) SD.drawLockIcon(g, this.ch2Btn.x + this.ch2Btn.w / 2 - 14, this.ch2Btn.y, 9, '180,190,200', 0.85);
+      if (!ch3on) SD.drawLockIcon(g, this.ch3Btn.x + this.ch3Btn.w / 2 - 14, this.ch3Btn.y, 9, '180,190,200', 0.85);
       // pulsing dot on the chapter that holds the next level
-      const n = this.nextIdx();
-      if (n >= 0 && (n >= 9) !== !!this.sector && (n < 9 || ch2on)) {
-        const b = n >= 9 ? this.ch2Btn : this.ch1Btn;
+      const n = this.nextIdx(), ns = secOf(n);
+      if (n >= 0 && ns !== this.sector && (ns === 0 || (ns === 1 && ch2on) || (ns === 2 && ch3on))) {
+        const b = ns === 2 ? this.ch3Btn : ns === 1 ? this.ch2Btn : this.ch1Btn;
         g.save(); g.fillStyle = `rgba(255,220,120,${0.65 + 0.35 * Math.sin(this.T * 5)})`;
         g.beginPath(); g.arc(b.x + b.w / 2 - 8, b.y - b.h / 2 + 3, 5, 0, 6.2832); g.fill(); g.restore();
       }
-      SD.neonText(g, this.sector ? 'CHAPTER II  ·  LEVELS 10–20' : 'CHAPTER I  ·  LEVELS 1–9', W / 2, 172, 12, this.sector ? '90,240,215' : '190,205,230', { blur: 4, alpha: 0.9 });
+      const secLabel = ['CHAPTER I  ·  LEVELS 1–9', 'CHAPTER II  ·  LEVELS 10–20', "CHAPTER III  ·  NEBULA'S HEART  ·  LEVELS 21–29"][this.sector | 0];
+      SD.neonText(g, secLabel, W / 2, 172, 12, ['190,205,230', '90,240,215', '255,150,190'][this.sector | 0], { blur: 4, alpha: 0.9 });
       this.drawCard(g, mouse);
       this.drawSiegeCard(g, mouse);
       SD.drawScanlines(g);
