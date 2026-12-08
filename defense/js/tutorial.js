@@ -61,12 +61,7 @@
     { id: 'pick', title: 'BUILD', hl: (g) => btn(g, 'laser'), done: (g) => !!g.shop || hasTurret(g),
       text: () => 'Turrets are your defense. Tap LASER in the build bar to arm it. It is cheap and shoots fast.' },
     { id: 'drop', title: 'PLACE IT', hl: (g) => g.shop ? tileRect(g.tut.tile) : btn(g, 'laser'), done: hasTurret,
-      text: (g) => g.shop ? 'Now tap the glowing square beside the road to place it. You can also drag a turret from the bar onto a square.' : 'Pick LASER in the build bar first, then tap the glowing square.' },
-    { id: 'paths', title: 'WHY THE ROAD MATTERS', modal: true, path: true, ring: true, hl: () => null,
-      avoid: (g) => { const r = (g.path.pts || []); const a = r[0], b = r[r.length - 1]; return [{ x: a.x - 40, y: a.y - 40, w: 110, h: 110 }, { x: b.x - 70, y: b.y - 70, w: 140, h: 140 }]; },
-      text: () => 'Ships follow this road from the gate to our station. A turret only fires inside its range ring, so build where the road bends close to it. The longer ships stay in range, the more damage they take.' },
-    { id: 'select', title: 'SELECT', hl: (g) => turretRect(g.turrets[0]), skipIf: (g) => !hasTurret(g), done: (g) => !!g.picked,
-      text: () => 'Tap your turret to select it. Its range ring and options appear in the bar below.' },
+      text: (g) => g.shop ? 'Tap the glowing square beside the road. Ships follow the road to our station, and a turret only fires inside its range, so build where the road bends close.' : 'Pick LASER in the build bar first, then tap the glowing square.' },
     { id: 'upgrade', title: 'UPGRADE', hl: (g) => g.picked ? btn(g, 'up') : turretRect(g.turrets[0]), skipIf: (g) => !hasTurret(g), done: (g) => g.turrets.some(t => t.level >= 2),
       enter: (g) => {
         if (!g.picked && g.turrets.length) g.picked = g.turrets[0];
@@ -74,27 +69,18 @@
         const need = g.upCostOf(t) + 10;
         if (g.credits < need) { const add = need - g.credits; g.credits += add; g.banner = { text: 'NEBULA SENT  +' + add + ' CR', life: 2, rgb: NEB }; }
       },
-      text: (g) => g.picked ? 'UPGRADE spends credits to make a turret hit harder and reach farther. Tap it now. MK III unlocks a special power.' : 'Tap your turret again, then UPGRADE.' },
-    { id: 'sell', title: 'SELL', modal: true, hl: (g) => union([btn(g, 'sell'), btn(g, 'pri')]), skipIf: (g) => !hasTurret(g),
-      enter: (g) => { if (!g.picked && g.turrets.length) g.picked = g.turrets[0]; },
-      text: () => 'SELL refunds 70% of what you spent, so a misplaced turret costs little. TGT chooses who it shoots first: the lead ship, the toughest, the weakest and so on.' },
+      text: (g) => g.picked ? 'UPGRADE spends credits so a turret hits harder and reaches farther. Tap it now. SELL refunds 70%, and TGT picks who it shoots first.' : 'Tap your turret, then UPGRADE.' },
     { id: 'economy', title: 'CREDITS', modal: true, hl: () => ({ x: 270, y: 6, w: 140, h: 36 }),
-      text: () => "CR is our gold. Every ship you destroy pays credits, and so does calling waves early. Spend it on turrets and upgrades. Gold LOCK pads are premium spots that cost extra credits to open." },
+      text: () => "CR is our gold. Ships you destroy pay credits, and so do early wave calls. Gold LOCK pads are premium spots: tap one to unlock it for extra credits." },
     { id: 'wave', title: 'FIRST WAVE', hl: (g) => btn(g, 'wave'), done: (g) => g.waveActive || g.waveIndex > 0,
-      text: () => 'Ready? Tap START WAVE. Ships come in waves, ten per level. Hull is what the station has left. If it hits zero, we lose.' },
+      text: () => 'Ready? Tap START WAVE. Ten waves per level. Hull is what the station has left. If it hits zero, we lose.' },
     { id: 'early', title: 'CALL IT EARLY', hl: (g) => btn(g, 'wave'), done: (g) => (g._earlySends | 0) > 0 || g.waveIndex >= 3,
       text: (g) => g.canCallNext() ? "Don't wait for the timer: tap the glowing wave button to send the next wave early. You earn bonus credits for the time you save, but only do it when your defense is ready." : 'Ships are inbound. In a moment the wave button will let you call the next wave early for bonus credits.' },
     { id: 'abilities', title: 'MY ABILITIES', hl: (g) => union(g.uiButtons().filter(b => (b.id || '').indexOf('ab-') === 0 || b.id === 'hspecial').map(b => rectOf(b, 3))),
       done: (g) => Object.keys(g.abCd || {}).some(k => g.abCd[k] > 0),
       text: () => 'These are my station abilities. ORBITAL strikes a spot, DRONES hold ships still, EMP strips shields. Tap one, then tap the road. Your pilot also has a SPECIAL. Try one now.' },
-    { id: 'speed', title: 'SPEED AND PAUSE', modal: true, hl: (g) => union([btn(g, 'speed'), btn(g, 'pause')]),
-      text: () => 'The x button cycles game speed up to x3 when you are confident. PAUSE freezes the action so you can plan. P or Esc also pauses.' },
-    { id: 'bar', title: 'THE BUILD BAR', modal: true, hl: (g) => union([{ x: 4, y: H - C().hud.bottom + 4, w: 548, h: C().hud.bottom - 8 }, btn(g, 'ftpage')]),
-      text: () => 'Your build bar holds every turret type, and keys 1 to 7 pick them. NEBULA unlocks at level 3. Once you buy Forbidden Tech in the ARSENAL, a FORBIDDEN button flips this bar to a second page of rare, limited turrets.' },
-    { id: 'stars', title: 'STARS AND RESEARCH', modal: true, hl: () => ({ x: 40, y: 6, w: 150, h: 36 }),
-      text: () => 'Finish a level with most of your hull left to earn up to 3 stars. Spend stars in the ARMORY research tree, Offense, Control and Engineering, for permanent upgrades. Harder difficulties earn more.' },
     { id: 'done', title: 'READY', modal: true, next: 'FINISH', hl: () => null,
-      text: () => "That's everything, Oakens. Hold the line and bring the hull home. You can replay this briefing from the title screen or the pause menu." },
+      text: () => "That's it, Oakens. The x button speeds up the battle and PAUSE freezes it. Stars from clean levels buy upgrades in the ARMORY. Replay this briefing from TUTORIAL, U, or the pause menu." },
   ];
   const IDX = {}; STEPS.forEach((s, i) => { IDX[s.id] = i; });
   const cur = (T) => STEPS[T.i];
@@ -390,9 +376,9 @@
       this.credits = 180;
       const at = IDX[m[1]];
       start(this, 0);
-      if (at >= IDX.paths) {
+      if (at >= IDX.upgrade) {
         const t = pickTile(this);
-        if (t) { const tu = this.place(t.tx, t.ty, 'laser', 1); this.credits -= this.costOf('laser'); if (at > IDX.select) this.picked = tu; }
+        if (t) { const tu = this.place(t.tx, t.ty, 'laser', 1); this.credits -= this.costOf('laser'); this.picked = tu; }
       }
       if (at >= IDX.economy && at < IDX.wave) { this.picked = null; }
       if (at >= IDX.early && at <= IDX.abilities) { this.startWave(); this.sim(at === IDX.early ? 5 : 8); this.callClock = 9; this.banner = null; }

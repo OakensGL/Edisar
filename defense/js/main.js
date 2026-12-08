@@ -30,8 +30,8 @@
     SD.state = 'crawl';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playCrawl) SD.Audio.playCrawl();
-  } else if (shot && shot[1] === 'help') {
-    SD.game = new SD.Title({ shot: 'help' });
+  } else if (shot && /^help\d?$/.test(shot[1])) {
+    SD.game = new SD.Title({ shot: 'help', helpPage: +(shot[1].slice(4) || 0) });
     SD.state = 'title';
     if (credit) credit.style.display = 'none';
     if (SD.Audio.playTitle) SD.Audio.playTitle();

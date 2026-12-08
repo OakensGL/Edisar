@@ -362,6 +362,65 @@ function inHud(p) {
 }
 
 /* ================================================================== Title */
+/* How to Play, split into short pages (v0.5.10). */
+SD.helpPages = () => [
+  { title: 'THE BASICS', items: [
+    'Build turrets on the marked pads beside the road. Drag a turret from the build bar onto a pad.',
+    'Gold LOCK pads are premium chokepoints. Pay their credits once to unlock them, then build.',
+    'Ships follow the road to your station. Every ship that gets through costs hull. At zero hull the station falls.',
+    'Tap a turret to UPGRADE it (MK I, II, III) or SELL it. Credits and turrets reset every level.',
+  ] },
+  { title: 'TURRETS', items: [
+    'LASER · MISSILES · ICE · RAILGUN · TESLA · PULSE (strips shields and poisons hulls; MK III toxin spreads). NEBULA joins from Level 3, one per map.',
+    'Upgrade twice for MK III specials: twin beams, cluster, freeze, full pierce, longer chains, spreading toxin.',
+    'Each turret can target First, Last, Strongest, Weakest or Closest. Toggle it in the turret panel.',
+    'Hover or long-press a turret in the build bar to see what it does. Long-press does not place it.',
+  ] },
+  { title: 'SHIPS AND WAVES', items: [
+    'Tap a ship to see its HP, weaknesses and resistances. Pick the turret that counters it.',
+    'About 3s after a wave starts you can send the next one and fight several at once. The bonus scales with time saved.',
+    'PERFECT WAVE means no hull lost at all. When a wave costs hull, a short readout shows which ships leaked and which turrets counter them.',
+    'Edisar flagships fly a straight line at the station and fire an ion EMP that briefly disables nearby turrets.',
+  ] },
+  { title: 'ABILITIES AND HEROES', items: [
+    'Abilities: Orbital Strike, Drones (brief hold), EMP (drops shields). Tap the button, then the field. Esc or right-click cancels.',
+    'Bring Oakens or Nebula. Tap them, then a tile to move. R or SPECIAL hits every ship (Oakens: missile rain, Nebula: red lightning).',
+    'In Chapter III, pink-linked Siphon Drones hack Nebula. Kill them, or stun or freeze them to pause the link.',
+  ] },
+  { title: 'CAMPAIGN', items: [
+    'Twenty-nine levels in three chapters, ten waves each. Later maps use two or three entrance gates.',
+    'Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks after you clear a level on Easy; Hard after Medium.',
+    'Star colors show the highest difficulty: yellow Easy, blue Medium, red Hard. Each difficulty awards up to 3 stars per level.',
+  ] },
+  { title: 'LAST STAND', items: [
+    'Unlocks after Level 3. An endless siege where waves never stop and grow harder.',
+    'A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station.',
+    'Score points for kills, waves cleared, and hull held. Your best score is saved.',
+    'Stars at waves 10, 20 and 30 count toward the ARMORY. Something waits at wave 50...',
+  ] },
+  { title: 'ARMORY AND EXTRAS', items: [
+    'ARMORY (title, level map, or A in a match) spends stars on a three-branch tree: Offense, Control, Engineering. Only one capstone can be taken. Reset is free.',
+    'ARSENAL (title or E) is a turret and ship encyclopedia: what each does, and its best counters.',
+    'TUTORIAL (title, U, or the pause menu) replays Dr. Nebula\'s guided level. DAILY is one seeded challenge each day. ACHIEVEMENTS and SKINS have their own screens.',
+  ] },
+  { title: 'CONTROLS', items: SD.Input.touchMode ? [
+    'DRAG a turret from the bar onto a pad. TAP a turret or ship to inspect it.',
+    'SPECIAL and SEND WAVE are on the HUD. The speed button cycles x1 / x2 / x3.',
+    'Play in landscape. Pause from the HUD button.',
+  ] : [
+    '1–7 select a turret  ·  DRAG to place it on a pad.',
+    'U upgrade  ·  R hero special  ·  F speed (x1 / x2 / x3)  ·  P or Esc pause.',
+    'T retry (with a confirm)  ·  M sound  ·  H on the title opens this guide.',
+  ] },
+];
+
+SD.romanTier = (n) => {
+  const tab = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = ''; n = Math.max(0, n | 0);
+  for (const [v, r] of tab) while (n >= v) { out += r; n -= v; }
+  return out;
+};
+
 SD.Title = class {
   constructor(opt = {}) {
     this.T = 0;
@@ -369,6 +428,7 @@ SD.Title = class {
     this.bg = null;
     this.bgReady = false;
     this.help = !!(opt.help || opt.shot === 'help');
+    this.helpPage = opt.helpPage | 0;
     this.play = { x: 239, y: 182, w: 154, h: 48, label: 'PLAY', rgb: '80,170,255', size: 22, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.armoryBtn = { x: 407, y: 182, w: 154, h: 48, label: 'ARMORY', rgb: '255,220,120', size: 20, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.arsenalBtn = { x: 575, y: 182, w: 154, h: 48, label: 'ARSENAL', rgb: '80,255,210', size: 18, fill: 'rgba(6,8,16,0.88)', drop: true };
@@ -381,6 +441,8 @@ SD.Title = class {
     this.tutBtn = { x: 831, y: 236, w: 112, h: 30, label: 'TUTORIAL', rgb: '255,130,160', size: 13, fill: 'rgba(6,8,16,0.88)', drop: true };
     this.mute = { x: W - 58, y: 28, w: 96, h: 32, label: SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON', rgb: '180,200,255', size: 13 };
     this.closeHelp = { x: W / 2, y: 522, w: 180, h: 36, label: 'CLOSE', rgb: '80,170,255', size: 16 };
+    this.helpPrev = { x: W / 2 - 250, y: 522, w: 160, h: 36, label: '◀  PREV', rgb: '180,210,255', size: 15 };
+    this.helpNext = { x: W / 2 + 250, y: 522, w: 160, h: 36, label: 'NEXT  ▶', rgb: '80,255,170', size: 15 };
     this.showCredits = false;
     this.loadBg();
     this.prepAmbient();
@@ -429,19 +491,34 @@ SD.Title = class {
     this.stars.update(dt);
     this.mute.label = SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON';
     if (SD.Input.hit('KeyM')) { SD.Audio.toggleMute(); SD.Audio.click(); }
-    if (this.help || this.showCredits) {
+    if (this.help) {
+      const pages = SD.helpPages(), last = pages.length - 1;
+      const go = (d) => { const n = Math.max(0, Math.min(last, this.helpPage + d)); if (n !== this.helpPage) { this.helpPage = n; SD.Audio.click(); } };
+      if (SD.Input.hit('Escape')) { this.help = false; SD.Audio.click(); }
+      else if (SD.Input.hit('ArrowRight') || SD.Input.hit('PageDown')) go(1);
+      else if (SD.Input.hit('ArrowLeft') || SD.Input.hit('PageUp')) go(-1);
+      else if (SD.Input.confirm()) { if (this.helpPage >= last) { this.help = false; SD.Audio.click(); } else go(1); }
+      for (const p of SD.Input.takeClicks()) {
+        if (!this.help) break;
+        if (this.helpPage > 0 && SD.inBtn(this.helpPrev, p)) go(-1);
+        else if (this.helpPage < last && SD.inBtn(this.helpNext, p)) go(1);
+        else if (SD.inBtn(this.closeHelp, p) || !this.inHelpPanel(p)) { this.help = false; SD.Audio.click(); }
+      }
+      return;
+    }
+    if (this.showCredits) {
       if (SD.Input.hit('Escape') || SD.Input.confirm()) {
-        this.help = false; this.showCredits = false; SD.Audio.click();
+        this.showCredits = false; SD.Audio.click();
       }
       for (const p of SD.Input.takeClicks()) {
         if (SD.inBtn(this.closeHelp, p) || !this.inHelpPanel(p)) {
-          this.help = false; this.showCredits = false; SD.Audio.click();
+          this.showCredits = false; SD.Audio.click();
         }
       }
       return;
     }
     if (SD.Input.confirm()) { SD.Audio.click(); SD.start('levels'); return; }
-    if (SD.Input.hit('Escape') || SD.Input.hit('KeyH')) { this.help = true; SD.Audio.click(); }
+    if (SD.Input.hit('Escape') || SD.Input.hit('KeyH')) { this.help = true; this.helpPage = 0; SD.Audio.click(); }
     if (SD.Input.hit('KeyC')) { this.showCredits = true; SD.Audio.click(); }
     if (SD.Input.hit('KeyA')) { SD.Audio.click(); SD.start('armory', { from: 'title' }); return; }
     if (SD.Input.hit('KeyE')) { SD.Audio.click(); SD.start('arsenal', { from: 'title' }); return; }
@@ -460,7 +537,7 @@ SD.Title = class {
       else if (SD.inBtn(this.story, p)) { SD.Audio.click(); SD.start('crawl'); }
       else if (SD.inBtn(this.creditsBtn, p)) { this.showCredits = true; SD.Audio.click(); }
       else if (SD.inBtn(this.tutBtn, p)) { SD.Audio.click(); SD.start('level', { index: 0, tutorial: true }); }
-      else if (SD.inBtn(this.helpBtn, p)) { this.help = true; SD.Audio.click(); }
+      else if (SD.inBtn(this.helpBtn, p)) { this.help = true; this.helpPage = 0; SD.Audio.click(); }
     }
   }
 
@@ -556,7 +633,10 @@ SD.Title = class {
   }
 
   drawHelp(g) {
-    this.closeHelp.y = 522;
+    const pages = SD.helpPages(), last = pages.length - 1;
+    this.helpPage = Math.max(0, Math.min(last, this.helpPage | 0));
+    const pg = pages[this.helpPage];
+    this.closeHelp.y = 522; this.helpPrev.y = 522; this.helpNext.y = 522;
     g.save(); g.fillStyle = 'rgba(4,2,12,0.62)'; g.fillRect(0, 0, W, H); g.restore();
     const x = W / 2 - 360, y = 36, w = 720, h = 524;
     g.save();
@@ -564,48 +644,43 @@ SD.Title = class {
     g.fillStyle = 'rgba(8,10,20,0.92)'; g.fill();
     g.strokeStyle = 'rgba(180,200,220,0.4)'; g.lineWidth = 1.4; g.stroke();
     g.restore();
-    SD.neonText(g, 'HOW TO PLAY', W / 2, 68, 24, '200,230,255', { blur: 12 });
-    const raw = [
-      'Twenty-nine campaign levels in three chapters, ten waves each. In Chapter III, pink-linked Siphon Drones hack Nebula: kill them, or stun or freeze them to pause the link. Credits and turrets reset every level. Later maps use two or three entrance gates. Pick EASY, MEDIUM, or HARD on the level map. Medium unlocks on a level after you clear it on Easy; Hard unlocks after you clear it on Medium. Star colors show the highest difficulty that slot was earned at: yellow Easy, blue Medium, red Hard. Each difficulty awards its own stars (up to 3 per level per difficulty).',
-      'LAST STAND (unlock after Level 3) is an endless siege. Waves never stop and grow harder. A new gate and a new sky open every ten waves, and Edisar flagships fly straight at the station. Score points for kills, waves cleared, and hull held; your best score is saved. Stars at waves 10, 20, and 30 count toward the ARMORY, along with campaign stars from every difficulty, a hidden reward, and up to 30 stars from Daily Challenges (218 maximum). Something waits at wave 50...',
-      'Build only on marked pads. Gold pads are premium chokepoints — pay credits to unlock them.',
-      'ARMORY on the title or level map (or A in a match) spends stars on a three-branch tree: Offense, Control, and Engineering. Lower tiers in every branch can all be bought. Only one capstone can be taken. Reset is free and refunds every star.',
-      'ARSENAL on the title (or E) is a turret encyclopedia: what each tower does, which ships it beats or struggles with, and how every MK upgrade changes the numbers. An ENEMIES tab lists ship traits and best counters.',
-      'LASER · MISSILES · ICE · RAILGUN · TESLA · PULSE (strips shields and poisons hulls; MK III toxin spreads).',
-      'NEBULA · Level 3 and later, one per map. High Level Performance.',
-      'Upgrade twice for MK III specials (twin beams, cluster, freeze, full pierce, longer chains, spreading toxin).',
-      'Tap a ship to see HP, weaknesses and resistances. Edisar flagships fly a straight line at the station and fire an ion EMP that briefly disables nearby turrets.',
-      'About 3s after a wave starts you can send the next one and fight several at once. Bonus scales with time saved.',
-      'Each turret can target First, Last, Strongest, Weakest or Closest — toggle it in the turret panel.',
-      'Abilities: Orbital Strike, Drones (brief hold), EMP (drops shields). Tap the button, then the field. Esc or right-click cancels.',
-      'Bring Oakens or Nebula. Tap them, then a tile to move. R or SPECIAL hits every ship (Oakens: missile rain, Nebula: red lightning).',
-      'Hover or long-press a turret in the build bar to see what it does. Long-press does not place it. Drag a turret onto a pad to build. T retries the level (with a confirm).',
-      'The HUD speed button (or F) cycles x1 / x2 / x3. It only speeds the battle, not the music.',
-      'TUTORIAL (title or pause menu) replays Dr. Nebula\'s guided level. ACHIEVEMENTS has tabs and hidden ???. DAILY is one seeded story challenge each local day, with a small ARMORY star on the first clear. SKINS gives every turret three looks (common, rare, legendary). Tier unlocks are listed on each locked card.',
-      '',
-      SD.Input.touchMode
-        ? 'PHONE  ·  DRAG A TURRET ONTO A PAD  ·  SPECIAL AND SEND WAVE ARE ON THE HUD  ·  LANDSCAPE'
-        : 'DESKTOP  ·  1–7 SELECT  ·  DRAG TO PLACE  ·  R SPECIAL  ·  T RETRY  ·  U UPGRADE  ·  F SPEED  ·  P PAUSE',
-    ];
-    let fsz = 12, wrapped = [], lh = 17;
-    const top = 92, bot = 500;
-    for (const tryFs of [12, 11, 10.5, 10]) {
-      fsz = tryFs;
-      g.font = 'bold ' + fsz + 'px ' + C().font;
-      wrapped = [];
-      raw.forEach(ln => {
-        if (!ln) { wrapped.push({ text: '', small: false }); return; }
-        const small = ln === raw[raw.length - 1];
-        wrapText(g, ln, w - 48).forEach(part => wrapped.push({ text: part, small }));
+    SD.neonText(g, 'HOW TO PLAY', W / 2, 66, 22, '200,230,255', { blur: 12 });
+    SD.neonText(g, 'PAGE ' + (this.helpPage + 1) + ' / ' + pages.length + '  ·  ' + pg.title, W / 2, 98, 15, '255,220,120', { blur: 8 });
+    // bullet list, largest font that fits
+    const top = 134, bot = 492, bw = w - 100;
+    const phone = SD.Input.touchMode;
+    let fsz = 14, laid = [], lh = 20;
+    for (const tryFs of (phone ? [18, 17, 16, 15, 14, 13] : [16, 15, 14, 13])) {
+      fsz = tryFs; g.font = 'bold ' + fsz + 'px ' + C().font;
+      lh = Math.round(fsz * 1.38);
+      laid = pg.items.map(t => {
+        const lines = []; let cur = '';
+        for (const wd of String(t).split(' ')) {
+          const test = cur ? cur + ' ' + wd : wd;
+          if (g.measureText(test).width > bw && cur) { lines.push(cur); cur = wd; } else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
       });
-      lh = Math.min(17, (bot - top) / Math.max(1, wrapped.length - 1));
-      if (lh >= fsz + 3) break;
+      const tot = laid.reduce((a, l) => a + l.length * lh + 9, 0);
+      if (tot <= bot - top) break;
     }
-    wrapped.forEach((ln, i) => {
-      if (!ln.text) return;
-      SD.neonText(g, ln.text, W / 2, top + i * lh, ln.small ? Math.min(11, fsz) : fsz, ln.small ? '180,210,255' : '220,230,245', { blur: 5, alpha: 0.92 });
-    });
-    SD.drawButton(g, this.closeHelp, SD.Input.mouse.over && SD.inBtn(this.closeHelp, SD.Input.mouse), this.T);
+    let yy = top + lh / 2;
+    for (const lines of laid) {
+      SD.neonText(g, '▸', x + 34, yy, fsz, '80,170,255', { blur: 4, fixed: true, align: 'left' });
+      lines.forEach((ln, i) => { SD.neonText(g, ln, x + 56, yy + i * lh, fsz, '225,233,246', { blur: 3, alpha: 0.95, align: 'left', fixed: true }); });
+      yy += lines.length * lh + 9;
+    }
+    // page dots
+    for (let i = 0; i <= last; i++) {
+      g.save(); g.beginPath(); g.arc(W / 2 + (i - last / 2) * 18, 500, i === this.helpPage ? 4.5 : 3, 0, 6.2832);
+      g.fillStyle = i === this.helpPage ? 'rgba(255,220,120,0.95)' : 'rgba(180,200,220,0.4)'; g.fill(); g.restore();
+    }
+    const mouse = SD.Input.mouse;
+    if (this.helpPage > 0) SD.drawButton(g, this.helpPrev, mouse.over && SD.inBtn(this.helpPrev, mouse), this.T);
+    if (this.helpPage < last) SD.drawButton(g, this.helpNext, mouse.over && SD.inBtn(this.helpNext, mouse), this.T);
+    SD.drawButton(g, this.closeHelp, mouse.over && SD.inBtn(this.closeHelp, mouse), this.T);
+    if (!phone) SD.neonText(g, '← →  OR  SPACE  TURN THE PAGE  ·  ESC CLOSES', W / 2, 550, 10, '160,180,205', { blur: 2, alpha: 0.8, fixed: true });
   }
   drawCredits(g) {
     this.closeHelp.y = 500;
@@ -2738,10 +2813,85 @@ SD.Defense = class {
     return !!(pad && pad.premium && !pad.open);
   }
 
+  /* Why a drop or tap could not place the armed turret: 'occupied', 'credits', 'nopad' or null. */
+  placeFailReason(tx, ty, kind) {
+    kind = kind || this.shop;
+    if (!this.inPlay(tx, ty)) return null;
+    if (this.occupied(tx, ty)) return 'occupied';
+    const pad = this.padAt(tx, ty);
+    if (!pad || this.onPath(tx, ty)) return 'nopad';
+    if (pad.premium && !pad.open) return this.credits < (pad.cost || 0) + this.costOf(kind) ? 'credits' : null;
+    return this.canBuild(kind) ? null : 'credits';
+  }
+  /* Red flash on the pad plus a short floating message (v0.5.10). */
+  placeFx(tx, ty, reason) {
+    if (!this.inPlay(tx, ty)) return;
+    const text = reason === 'occupied' ? 'PAD OCCUPIED' : reason === 'credits' ? 'NOT ENOUGH CREDITS' : 'NO BUILD PAD HERE';
+    const p = tileCenter(tx, ty), now = performance.now();
+    this._padFx = { tx, ty, x: p.x, y: p.y, text, t0: now };
+    if (this.padLocked(tx, ty)) this._lockTip = { tx, ty, until: now + 4500 };
+  }
+  drawPadFx(g) {
+    const now = performance.now();
+    const f = this._padFx;
+    if (f) {
+      const age = (now - f.t0) / 1000;
+      if (age > 1.5) this._padFx = null;
+      else {
+        const a = Math.max(0, 1 - age / 1.1), pulse = 0.55 + 0.45 * Math.abs(Math.sin(age * 16));
+        const s = TILE - 2;
+        g.save();
+        SD.roundRect(g, f.x - s / 2, f.y - s / 2, s, s, 5);
+        g.fillStyle = `rgba(255,40,70,${0.5 * a * pulse})`; g.fill();
+        g.strokeStyle = `rgba(255,90,110,${Math.min(1, a * 1.4)})`; g.lineWidth = 3;
+        g.shadowColor = 'rgba(255,50,80,0.9)'; g.shadowBlur = 10 * SD.view.scale; g.stroke();
+        g.restore();
+        const ta = Math.min(1, (1.5 - age) * 2.5, age * 12 + 0.2), tk = Math.min(SD.mobK(), 1.35);
+        const sz = Math.round(13 * tk);
+        g.save(); g.font = `bold ${sz}px ${C().font}`;
+        const tw = g.measureText(f.text).width + 22; g.restore();
+        const cx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, f.x)), cy = Math.max(78, f.y - 30 - age * 18);
+        g.save(); g.globalAlpha = ta;
+        SD.roundRect(g, cx - tw / 2, cy - sz * 0.85, tw, sz * 1.7, 6);
+        g.fillStyle = 'rgba(30,4,10,0.86)'; g.fill(); g.strokeStyle = 'rgba(255,90,110,0.85)'; g.lineWidth = 1.3; g.stroke();
+        g.restore();
+        SD.neonText(g, f.text, cx, cy, sz, '255,120,135', { blur: 5, alpha: ta, fixed: true });
+      }
+    }
+    /* Gold LOCK pad tooltip: hover on desktop, sticky after a failed tap or drop. */
+    let tip = this._lockTip && now < this._lockTip.until ? this._lockTip : null;
+    if (!tip && SD.Input.mouse.over && !SD.Input.touchMode && !this.paused && !this.drag) {
+      const m = SD.Input.mouse;
+      if (!inHud(m) && !this.over && !this.score) { const h = tileAt(m.x, m.y); if (this.padLocked(h.tx, h.ty)) tip = { tx: h.tx, ty: h.ty }; }
+    }
+    if (tip && this.padLocked(tip.tx, tip.ty)) this.drawLockTip(g, tip);
+  }
+  drawLockTip(g, tip) {
+    const pad = this.padAt(tip.tx, tip.ty), p = tileCenter(tip.tx, tip.ty);
+    const touch = SD.Input.touchMode, tk = Math.min(SD.mobK(), 1.3), sz = Math.round(12 * tk);
+    const lines = [
+      ['LOCKED PREMIUM PAD  ·  ' + pad.cost + ' CR', '255,225,110', 1.08],
+      ['Gold pads sit on key chokepoints on the road.', '230,236,248', 1],
+      [(touch ? 'Tap' : 'Click') + ' it to unlock for ' + pad.cost + ' CR, then build.', '230,236,248', 1],
+    ];
+    if (this.credits < pad.cost) lines.push(['You need ' + (pad.cost - this.credits) + ' more CR.', '255,140,150', 1]);
+    g.save(); g.font = `bold ${Math.round(sz * 1.08)}px ${C().font}`;
+    let w = 0; for (const l of lines) w = Math.max(w, g.measureText(l[0]).width);
+    g.restore();
+    w += 26; const lh = Math.round(sz * 1.5), h = lines.length * lh + 14;
+    let x = Math.max(6, Math.min(W - w - 6, p.x - w / 2)), y = p.y - TILE / 2 - 8 - h;
+    if (y < 76) y = p.y + TILE / 2 + 8;
+    g.save();
+    SD.roundRect(g, x, y, w, h, 8); g.fillStyle = 'rgba(10,8,22,0.95)'; g.fill();
+    g.strokeStyle = 'rgba(255,215,90,0.85)'; g.lineWidth = 1.4; g.stroke();
+    g.restore();
+    lines.forEach((l, i) => SD.neonText(g, l[0], x + w / 2, y + 7 + lh * (i + 0.5), Math.round(sz * l[2]), l[1], { fixed: true, blur: 3 }));
+  }
+
   tryUnlock(tx, ty) {
     const pad = this.padAt(tx, ty);
     if (!pad || pad.open || !pad.premium) return false;
-    if (this.credits < pad.cost) { SD.Audio.deny(); this.flashGold = 0.4; return false; }
+    if (this.credits < pad.cost) { SD.Audio.deny(); this.flashGold = 0.4; this.placeFx(tx, ty, 'credits'); return false; }
     this.credits -= pad.cost;
     pad.open = true;
     const p = tileCenter(tx, ty);
@@ -2793,11 +2943,11 @@ SD.Defense = class {
     if (this.padLocked(tx, ty)) {
       const pad = this.padAt(tx, ty);
       const need = (pad ? pad.cost : 0) + this.costOf(this.shop);
-      if (this.credits < need) { SD.Audio.deny(); this.flashGold = 0.4; return false; }
+      if (this.credits < need) { SD.Audio.deny(); this.flashGold = 0.4; this.placeFx(tx, ty, 'credits'); return false; }
       if (!this.tryUnlock(tx, ty)) return false;
     }
-    if (!this.canPlace(tx, ty)) { SD.Audio.deny(); return false; }
-    if (!this.canBuild(this.shop)) { SD.Audio.deny(); this.flashGold = 0.4; return false; }
+    if (!this.canPlace(tx, ty)) { SD.Audio.deny(); this.placeFx(tx, ty, this.placeFailReason(tx, ty, this.shop) || 'nopad'); return false; }
+    if (!this.canBuild(this.shop)) { SD.Audio.deny(); this.flashGold = 0.4; this.placeFx(tx, ty, 'credits'); return false; }
     const kind = this.shop;
     this.credits -= this.costOf(kind);
     const turret = this.place(tx, ty, kind, 1);
@@ -4659,6 +4809,7 @@ SD.Defense = class {
         this.pickedHero = true; this.picked = null; this.shop = null; this.inspected = null;
         SD.Audio.click();
       } else if (existing) {
+        if (this.shop) this.placeFx(tx, ty, 'occupied');
         this.picked = existing;
         this.shop = null;
         this.pickedHero = false;
@@ -4795,7 +4946,7 @@ SD.Defense = class {
     }
     const { tx, ty } = tileAt(x, y);
     if (this.canDrop(tx, ty, kind)) this.tryPlace(tx, ty);
-    else { this.shop = null; SD.Audio.deny(); }
+    else { this.shop = null; SD.Audio.deny(); this.placeFx(tx, ty, this.placeFailReason(tx, ty, kind) || 'nopad'); }
   }
 
   canRestart() {
@@ -4839,12 +4990,28 @@ SD.Defense = class {
       shake:  { x: W / 2, y: 456, w: 200, h: 32, label: 'SCREEN SHAKE: ' + (SD.FX && SD.FX.shake ? 'ON' : 'OFF'), rgb: '180,200,255', size: 13 },
     };
   }
+  /* Defeat screen (v0.5.10b): the hull-loss panel is compact and the buttons sit a clear
+     gap below it. Shared by drawing and click handling, so both always agree. */
+  defeatLayout() {
+    const rows = SD.leakRows ? SD.leakRows(this._leakLog) : [];
+    if (!rows.length) return { rows, panel: null, again: 446, menu: 508, againH: 52, menuH: 46 };
+    const mob = SD.mobK() > 1.05;
+    const opt = mob ? { topPad: 12, belowTitle: 23, rh: 21 } : { topPad: 12, belowTitle: 21, rh: 17 };
+    const panel = SD.leakPanelLayout(rows, W / 2, this.endless ? (mob ? 318 : 306) : (mob ? 344 : 330), opt);
+    panel.opt = opt;
+    const againH = 46, menuH = 42, gap = 18, bgap = 10;
+    const again = panel.bottom + gap + againH / 2;
+    const menu = again + againH / 2 + bgap + menuH / 2;
+    return { rows, panel, again, menu, againH, menuH };
+  }
   overButtons() {
+    const L = this.over === 'win' ? null : this.defeatLayout();
     return {
-      again: { x: W / 2, y: 382, w: 260, h: 52, label: this.over === 'win' ? 'PLAY AGAIN' : 'RETRY', rgb: this.over === 'win' ? '80,170,255' : '255,200,90', size: 22 },
-      menu:  { x: W / 2, y: 446, w: 260, h: 46, label: 'MENU', rgb: '255,80,220', size: 20 },
+      again: { x: W / 2, y: L ? L.again : 382, w: 260, h: L ? L.againH : 52, label: this.over === 'win' ? 'PLAY AGAIN' : 'RETRY', rgb: this.over === 'win' ? '80,170,255' : '255,200,90', size: L ? 20 : 22 },
+      menu:  { x: W / 2, y: L ? L.menu : 446, w: 260, h: L ? L.menuH : 46, label: 'MENU', rgb: '255,80,220', size: L ? 18 : 20 },
     };
   }
+
   handleRestartInput(clicks) {
     const btns = this.restartButtons();
     if (SD.Input.hitAny('Escape', 'Backspace', 'KeyN')) { this.cancelRestart(); return; }
@@ -5027,6 +5194,7 @@ SD.Defense = class {
     this.drawHeroSpecial(g);
     this.drawFloaters(g);
     this.drawEnemyInfo(g);
+    this.drawPadFx(g);
 
     this.drawHud(g);
     this.drawAchToasts(g);
@@ -5320,6 +5488,28 @@ SD.Defense = class {
       g.restore();
     }
     this.drawTurretAt(g, t, scale);
+    if (scale === 1) this.drawTierBadge(g, t);
+  }
+
+  /* Small roman-numeral tier badge (v0.5.10b): only on upgraded turrets (II, III, ...).
+     Base level shows nothing, so the map stays clean. It uses the level count, so it also
+     works if a turret ever has more levels (none has branching paths today). */
+  drawTierBadge(g, t) {
+    const lv = t.level | 0;
+    if (lv < 2) return;
+    const label = SD.romanTier(lv);
+    // phone: bigger badge so it stays readable when the canvas is shrunk
+    const k = SD.mobK();
+    const sz = Math.round(9.5 * k), h = Math.round(13 * k);
+    g.save();
+    g.font = `bold ${sz}px ${C().font}`;
+    const w = Math.max(h, Math.ceil(g.measureText(label).width) + Math.round(6 * k));
+    const cx = t.x + 13, cy = t.y + 12;
+    SD.roundRect(g, cx - w / 2, cy - h / 2, w, h, h / 2);
+    g.fillStyle = 'rgba(10,8,20,0.92)'; g.fill();
+    g.strokeStyle = lv >= 3 ? 'rgba(255,150,235,0.95)' : 'rgba(255,215,100,0.95)'; g.lineWidth = 1.2; g.stroke();
+    g.restore();
+    SD.neonText(g, label, cx, cy + 0.5, sz, lv >= 3 ? '255,170,240' : '255,225,120', { fixed: true, blur: 2 });
   }
 
   drawTurretAt(g, t, scale = 1) {
@@ -6035,9 +6225,14 @@ SD.Defense = class {
       SD.neonText(g, 'SECTOR HELD', W / 2, 200, 52, '80,255,180', { blur: 22 });
       SD.neonText(g, "Edisar's flagship is down. The station stands.", W / 2, 260, 18, '220,230,255', { blur: 8, alpha: 0.9 });
     } else {
-      SD.neonText(g, 'HULL BREACHED', W / 2, 200, 48, '255,80,120', { blur: 22 });
-      SD.neonText(g, "The station has fallen to Edisar's fleet.", W / 2, 256, 18, '220,230,255', { blur: 8, alpha: 0.9 });
-      if (!this.endless && SD.nearMissLines) SD.nearMissLines(this).forEach((l, i) => SD.neonText(g, l.text, W / 2, 298 + i * 28, i ? 13 : 16, l.rgb, { blur: 8 }));
+      SD.neonText(g, 'HULL BREACHED', W / 2, 196, 46, '255,80,120', { blur: 22 });
+      SD.neonText(g, "The station has fallen to Edisar's fleet.", W / 2, 250, 18, '220,230,255', { blur: 8, alpha: 0.9 });
+      const L = this.defeatLayout();
+      if (!this.endless && SD.nearMissLines) SD.nearMissLines(this).forEach((l, i) => SD.neonText(g, l.text, W / 2, (SD.mobK() > 1.05 ? 278 : 284) + i * 22, i ? 13 : 16, l.rgb, { blur: 8 }));
+      if (L.rows.length) {
+        const total = L.rows.reduce((a, r) => a + r.hull, 0);
+        SD.drawLeakPanel(g, L.rows, W / 2, L.panel.y, 'WHY YOU LOST HULL  ·  ' + total + ' LEAKED', 1, true, L.panel.opt);
+      }
     }
     const b = this.overButtons();
     SD.drawButton(g, b.again, mouse.over && SD.inBtn(b.again, mouse), this.T);

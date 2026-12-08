@@ -51,7 +51,17 @@
     const key = e.boss ? 'boss' : e.type;
     this._leakTypes[key] = (this._leakTypes[key] || 0) + dmg;
     this._combo = 0;
+    const hull0 = this.hull;
     origLeak.call(this, e);
+    /* Real hull points lost (v0.5.10): per wave run and for the whole level. */
+    const lost = Math.max(0, hull0 - this.hull);
+    if (lost > 0) {
+      this._runLost = (this._runLost || 0) + lost;
+      for (const m of [(this._runLeaks = this._runLeaks || {}), (this._leakLog = this._leakLog || {})]) {
+        const r = m[e.type] || (m[e.type] = { n: 0, hull: 0 });
+        r.n += 1; r.hull += lost;
+      }
+    }
     this.addShake(e.boss ? 7 : Math.min(5, 2 + dmg), e.boss ? 0.55 : 0.22);
     if (this.hull <= 0 && !this._nearMiss) {
       const boss = this.enemies.find(x => x.boss && !x.dead && x !== e);
@@ -67,9 +77,15 @@
   const origStart = D.startWave;
   D.startWave = function () {
     const before = this.waveIndex;
+    const wasActive = !!this.waveActive;
+    const hullNow = this.hull;
     origStart.call(this);
     if (this.waveIndex === before) return;
-    this._waveLeaks = 0;
+    /* A wave run starts from idle; early or auto sends stack onto the same run,
+       so leaks and hull loss keep counting until everything is cleared. */
+    if (!wasActive || this._runHull0 == null) {
+      this._waveLeaks = 0; this._runLost = 0; this._runLeaks = {}; this._runHull0 = hullNow;
+    }
     const isBoss = !this.endless && this.waveIndex >= this.wavesLen();
     const groups = this.groups || [];
     const bossInGroups = groups.some(gr => C_isBoss(gr.type));
@@ -81,11 +97,15 @@
   const origCleared = D.onWaveCleared;
   D.onWaveCleared = function () {
     const earned = (this.waveStats && this.waveStats.earned) | 0;
-    const leaks = this._waveLeaks | 0;
+    const lostHull = this._runLost | 0;
+    const perfect = lostHull === 0 && this.hull >= (this._runHull0 == null ? this.hull : this._runHull0);
+    const rows = perfect ? [] : SD.leakRows(this._runLeaks);
     origCleared.call(this);
     if (this.score || this.over || this.shot) return;
-    this._clearInfo = { earned, perfect: leaks === 0, life: 2.4 };
-    if (leaks === 0) {
+    const life = rows.length ? 5.2 : 2.4;
+    this._clearInfo = { earned, perfect, lost: lostHull, rows, life, max: life };
+    this._runHull0 = null;
+    if (perfect) {
       const base = (this.routes && this.routes.base) || this.path.base;
       this.fx.ring(base.x, base.y, '80,255,180', 70, 0.6);
     }
@@ -131,9 +151,10 @@
       SD.neonText(g, '⚠  WARNING  ·  FLAGSHIP INBOUND  ⚠', W / 2, 155, 17, '255,90,100', { blur: 12, alpha: Math.min(1, t * 1.5) });
     }
     if (this._clearInfo && !this.bossLine) {
-      const c = this._clearInfo, a = Math.min(1, c.life * 2, (2.4 - c.life) * 4);
+      const c = this._clearInfo, a = Math.min(1, c.life * 2, ((c.max || 2.4) - c.life) * 4);
       const txt = (c.perfect ? 'PERFECT WAVE  ·  ' : '') + '+' + c.earned + ' CR';
       SD.neonText(g, txt, W / 2, 124, 15, c.perfect ? '80,255,180' : '255,220,90', { blur: 9, alpha: a });
+      if (c.rows && c.rows.length) SD.drawLeakPanel(g, c.rows, W / 2, 162, 'HULL LOST  −' + c.lost + '  ·  WHAT GOT THROUGH', a, true);
     }
     if ((this._combo | 0) >= 5) {
       const pop = Math.max(0, this._comboPop || 0) / 0.18;
@@ -178,6 +199,58 @@
     }
     return out.slice(0, 2);
   };
+
+  /* ---------- why you lost hull (v0.5.10) ---------- */
+  function counterOf(type) {
+    const d = SD.CONFIG.enemies[type] || {};
+    return d.weak && d.weak.length ? d.weak.slice(0, 3).join(' · ') : 'ANY TURRET';
+  }
+  SD.leakRows = function (map) {
+    const rows = Object.keys(map || {}).map(k => {
+      const d = SD.CONFIG.enemies[k] || {};
+      return { type: k, name: String(d.name || k).toUpperCase(), n: map[k].n, hull: map[k].hull, counter: counterOf(k) };
+    });
+    rows.sort((a, b) => b.hull - a.hull);
+    return rows;
+  };
+  /* Panel of up to three rows: "2x ARMORED  −4 HULL" on the left, counter turrets on the right. */
+  /* Panel geometry (v0.5.10b: compact option with its own row height, so the phone text
+     boost never makes rows touch). Layout relative to the title baseline y:
+     box top = y - topPad, title, gap belowTitle to the first row, then rows of height rh. */
+  SD.leakPanelLayout = function (rows, cx, y, opt = {}) {
+    const shown = (rows || []).slice(0, 3), extra = (rows || []).slice(3);
+    const total = shown.length + (extra.length ? 1 : 0);
+    const w = opt.w || 560, rh = opt.rh || 19;
+    const topPad = opt.topPad == null ? 14 : opt.topPad, below = opt.belowTitle == null ? 24 : opt.belowTitle;
+    const top = y - topPad;
+    const lastRow = y + below + (total - 1) * rh;
+    return { shown, extra, total, w, rh, top, bottom: lastRow + rh / 2 + 6, cx, y, below };
+  };
+  SD.drawLeakPanel = function (g, rows, cx, y, title, alpha, backing, opt) {
+    if (!rows || !rows.length) return;
+    const L = SD.leakPanelLayout(rows, cx, y, opt || {});
+    const { shown, extra, w, rh } = L;
+    g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
+    if (backing) {
+      SD.roundRect(g, cx - w / 2, L.top, w, L.bottom - L.top, 8);
+      g.fillStyle = 'rgba(8,4,14,0.72)'; g.fill();
+      g.strokeStyle = 'rgba(255,90,110,0.45)'; g.lineWidth = 1.2; g.stroke();
+    }
+    g.restore();
+    SD.neonText(g, title, cx, y, 13, '255,110,130', { blur: 6, alpha });
+    const lx = cx - w / 2 + 16, rx = cx + w / 2 - 16;
+    shown.forEach((r, i) => {
+      const yy = y + L.below + i * rh;
+      SD.neonText(g, r.n + '×  ' + r.name + '   −' + r.hull + ' HULL', lx, yy, 12, '255,205,215', { blur: 3, align: 'left', alpha, maxW: 300 });
+      SD.neonText(g, 'COUNTER  ' + r.counter, rx, yy, 11, '120,255,180', { blur: 3, align: 'right', alpha, maxW: 210 });
+    });
+    if (extra.length) {
+      const n = extra.reduce((a, r) => a + r.hull, 0);
+      SD.neonText(g, '+ ' + extra.length + ' MORE TYPE' + (extra.length > 1 ? 'S' : '') + '   −' + n + ' HULL', lx, y + L.below + shown.length * rh, 11, '190,180,200', { blur: 2, align: 'left', alpha });
+    }
+  };
+  const origReset = D.reset;
+  D.reset = function () { this._leakLog = {}; this._runLeaks = {}; this._runLost = 0; this._runHull0 = null; return origReset.apply(this, arguments); };
 
   /* Near-miss and tip lines for the defeat screen. */
   SD.nearMissLines = function (d) {

@@ -538,3 +538,19 @@ v0.5.9 (smooth story scroll, ending art, Bazooka Joe's lair hook)
   beep that slows down near the end. It fades in with the art and respects mute.
   Art: Chapter III ending art (assets/ending-art.jpg) and Bazooka Joe's
   weapons lair (assets/hook-lair.jpg), by the project's illustrator.
+
+v0.5.10 (playtest fixes)
+  PERFECT WAVE now only shows (and only counts) when the station lost no
+  hull at all during the wave, including waves sent early or by auto-waves.
+  Dropping a turret where it cannot go now flashes the pad red and shows
+  "PAD OCCUPIED" or "NOT ENOUGH CREDITS". Gold LOCK pads have a tooltip.
+  How to Play is split into eight short pages (arrows or buttons).
+  Nebula's tutorial is nine steps instead of fifteen (still skippable and
+  replayable). The footer credits are larger.
+  After a wave that cost hull, a readout lists which ships leaked, how much
+  hull each cost and which turrets counter them; the defeat screen adds a
+  "WHY YOU LOST HULL" summary.
+  Follow-up: the defeat screen's "WHY YOU LOST HULL" panel is more compact
+  and the RETRY / MENU buttons sit a clear gap below it (desktop and phone).
+  Upgraded turrets on the map carry a small roman-numeral tier badge
+  (II, III); a base MK I turret shows no badge.
