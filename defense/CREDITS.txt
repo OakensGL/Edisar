@@ -514,3 +514,27 @@ v0.5.8 (install tip and Chapter III dailies)
   them. Players who have not reached Chapter III keep the same L1-20 seed
   as before. Streaks and past daily scores are unchanged. Unfair modifier
   pairs on siphon maps and the finale are excluded.
+
+v0.5.9 (smooth story scroll, ending art, Bazooka Joe's lair hook)
+  Scrolling story text (STORY crawl, Chapter III ending crawl, credits) no
+  longer trembles. Every line is drawn once into its own bitmap and then
+  moved by fractions of a pixel, instead of being redrawn every frame and
+  snapped to whole device pixels.
+  The Chapter III ending crawl now plays over the new ending art.
+  The ending crawl's last two paragraphs now end on a warning signal
+  instead of the Starlight tease (Project Starlight is a prequel).
+  After the credits, the "sequel signal" screen is now Bazooka Joe's
+  weapons lair, with a slow push-in, Joe's line and TO BE CONTINUED. If the
+  lair art is missing, the radio-signal screen is used, with a new quote
+  and TO BE CONTINUED.
+  Hook music: "Music Box 1: Spooky Waltz" by Aureolus_Omicron, from
+  "4 Music Box Tracks".
+  Source:  https://opengameart.org/content/4-music-box-tracks
+  License: CC0  (https://creativecommons.org/publicdomain/zero/1.0/)
+           CC0. No credit required; credited here anyway.
+  File:    assets/music-box-spooky-waltz.ogg (re-encoded to a smaller Ogg Vorbis)
+  Under it, a weapons-lab ambience is synthesized at runtime with the Web
+  Audio API: a low machine hum, occasional electric sparks and a monitor
+  beep that slows down near the end. It fades in with the art and respects mute.
+  Art: Chapter III ending art (assets/ending-art.jpg) and Bazooka Joe's
+  weapons lair (assets/hook-lair.jpg), by the project's illustrator.

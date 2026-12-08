@@ -1,5 +1,5 @@
-/* Starlight: Last Station v0.5.8 — cache the app shell for offline / PWA play. */
-const CACHE = 'starlight-td-v0.5.8';
+/* Starlight: Last Station v0.5.9 — cache the app shell for offline / PWA play. */
+const CACHE = 'starlight-td-v0.5.9';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const ASSETS = [
   './js/skinscreen.js',
   './js/chapter3.js',
   './js/tutorial.js',
+  './js/scrolltext.js',
   './js/main.js',
   './js/pwa.js',
   './icons/icon-192.png',
@@ -36,12 +37,15 @@ const ASSETS = [
   './icons/favicon-48.png',
   './assets/title-bg.jpg',
   './assets/crawl-bg.jpg',
+  './assets/ending-art.jpg',
+  './assets/hook-lair.jpg',
   './assets/edisar-scarred.jpg',
   './assets/bazooka-joe.jpg',
   './assets/bazooka-joe-valio.jpg',
   './assets/space-dimensions-retro.ogg',
   './assets/skyfire.ogg',
   './assets/without-fear.ogg',
+  './assets/music-box-spooky-waltz.ogg',
   './assets/brave-pilots.ogg',
   './assets/battle-in-the-stars.ogg',
   './assets/deathmatch.ogg',

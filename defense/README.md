@@ -1,4 +1,4 @@
-# Starlight: Last Station v0.5.8
+# Starlight: Last Station v0.5.9
 
 A tower defense set in the Project Starlight universe.
 Hold the last station against Commander Edisar Starlight's fleet.
@@ -197,3 +197,6 @@ Last Stand music rotates four tracks with the sky every ten waves:
 "Epic Boss Battle" by Juhani Junkala / SubspaceAudio (CC0) and "Deck Fight
 Theme" by GTDStudio aka Palrom (OGA-BY 3.0). See CREDITS.txt and the in-game
 Credits panel for sources and full attribution.
+The Chapter III hook (after the credits) uses "Music Box 1: Spooky Waltz"
+by Aureolus_Omicron (CC0, https://opengameart.org/content/4-music-box-tracks),
+with a synthesized weapons-lab ambience under it.

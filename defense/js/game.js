@@ -690,6 +690,12 @@ SD.Crawl = class {
       img.onerror = () => { if (next) next(); };
       img.src = src;
     };
+    if (this.opt && this.opt.ending) {
+      // v0.5.9: the Chapter III ending crawl ("NEBULA'S HEART") plays over Leo's ending art.
+      this.endingArt = true;
+      tryLoad('assets/ending-art.jpg', () => tryLoad('assets/crawl-bg.jpg'));
+      return;
+    }
     tryLoad('assets/crawl-bg.jpg', () => tryLoad('assets/crawl-bg.webp', () => tryLoad('assets/crawl-bg.png')));
   }
 
@@ -756,8 +762,9 @@ SD.Crawl = class {
   }
 
   update(dt) {
-    this.T += dt;
-    if (!this.bgReady) this.stars.update(dt);
+    this._sdt = SD.steadyDt ? SD.steadyDt(dt) : dt;
+    this.T += this._sdt;
+    if (!this.bgReady) this.stars.update(this._sdt);
     if (this.shot) return;
     if (this.leaving != null) {
       this.leaving += dt;
@@ -778,25 +785,28 @@ SD.Crawl = class {
   draw(g) {
     if (this.bgReady) {
       g.drawImage(this.bg, 0, 0, W, H);
-      const dim = g.createRadialGradient(W * 0.50, H * 0.48, 50, W * 0.50, H * 0.50, 560);
-      dim.addColorStop(0, 'rgba(0,0,0,0.46)');
-      dim.addColorStop(0.45, 'rgba(0,0,0,0.32)');
-      dim.addColorStop(1, 'rgba(0,0,0,0.16)');
-      g.fillStyle = dim;
-      g.fillRect(0, 0, W, H);
+      if (!this.endingArt) {
+        const dim = g.createRadialGradient(W * 0.50, H * 0.48, 50, W * 0.50, H * 0.50, 560);
+        dim.addColorStop(0, 'rgba(0,0,0,0.46)');
+        dim.addColorStop(0.45, 'rgba(0,0,0,0.32)');
+        dim.addColorStop(1, 'rgba(0,0,0,0.16)');
+        g.fillStyle = dim;
+        g.fillRect(0, 0, W, H);
+      }
     } else {
       SD.drawSpaceBg(g);
       this.stars.draw(g, this.T);
     }
     // Starlight-style soft dark veil for readability
     const a = Math.min(1, this.T / 0.7) * (this.leaving != null ? 1 : this.fin());
-    if (a > 0) {
+    if (a > 0 && !this.endingArt) {
       const grd = g.createLinearGradient(0, 0, 0, H);
       grd.addColorStop(0, 'rgba(0,0,0,0)');
-      grd.addColorStop(0.10, `rgba(0,0,0,${0.28 * a})`);
-      grd.addColorStop(0.28, `rgba(0,0,0,${0.58 * a})`);
-      grd.addColorStop(0.72, `rgba(0,0,0,${0.58 * a})`);
-      grd.addColorStop(0.90, `rgba(0,0,0,${0.28 * a})`);
+      const vf = this.endingArt && this.bgReady ? 0.62 : 1; // lighter veil over the ending art so the characters stay visible
+      grd.addColorStop(0.10, `rgba(0,0,0,${0.28 * a * vf})`);
+      grd.addColorStop(0.28, `rgba(0,0,0,${0.58 * a * vf})`);
+      grd.addColorStop(0.72, `rgba(0,0,0,${0.58 * a * vf})`);
+      grd.addColorStop(0.90, `rgba(0,0,0,${0.28 * a * vf})`);
       grd.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = grd; g.fillRect(0, 0, W, H);
     }
@@ -809,33 +819,54 @@ SD.Crawl = class {
       }
     }
     const fadeIn = Math.max(0, 1 - this.T / 0.8);
-    const fadeOut = this.leaving != null ? Math.min(1, this.leaving / 0.7) : (1 - this.fin());
+    const fadeOut = Math.max(1 - this.fin(), this.leaving != null ? Math.min(1, Math.abs(this.leaving) / 0.7) : 0); // v0.5.9: no flash back to the art when the crawl auto-ends
     const fade = Math.max(fadeIn, fadeOut);
     if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
     SD.drawScanlines(g);
   }
 
+  /* v0.5.9: the crawl text is pre-rendered per line (see scrolltext.js) and blitted
+     at sub-pixel offsets, so the scroll no longer snaps between device pixels. */
+  crawlLayer() {
+    const key = this.items.map(it => it.text + '|' + it.font + '|' + it.rgb).join('\n') + '|' + ((SD.view && SD.view.scale) || 1).toFixed(4);
+    if (this._layer && this._layerKey === key) return this._layer;
+    const lines = this.items.map(it => ({
+      y: it.y, x: this.TEXT_X, font: it.font, size: it.size,
+      paint: (x, px, py) => {
+        if (this.endingArt) {
+          // v0.5.9b: soft dark halo hugging this text line only (the art itself is no longer dimmed).
+          const tw = x.measureText(it.text).width, sz = it.size, cy = py + sz * 0.55;
+          const rx = tw / 2 + sz * 1.4, ry = sz * 1.25;
+          x.save();
+          x.translate(px, cy); x.scale(1, ry / rx);
+          const hg = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+          hg.addColorStop(0, 'rgba(0,0,0,0.55)');
+          hg.addColorStop(0.55, 'rgba(0,0,0,0.42)');
+          hg.addColorStop(0.8, 'rgba(0,0,0,0.18)');
+          hg.addColorStop(1, 'rgba(0,0,0,0)');
+          x.fillStyle = hg; x.fillRect(-rx, -rx, rx * 2, rx * 2);
+          x.restore();
+        }
+        x.shadowColor = 'rgba(0,0,0,0.95)'; x.shadowBlur = (this.endingArt ? 30 : 22) * ((SD.view && SD.view.scale) || 1);
+        x.lineJoin = 'round'; x.lineWidth = this.endingArt ? 7 : 6; x.strokeStyle = `rgba(0,0,0,${this.endingArt ? 0.7 : 0.55})`;
+        x.strokeText(it.text, px, py);
+        x.shadowColor = `rgba(${it.rgb},0.85)`; x.shadowBlur = 14 * ((SD.view && SD.view.scale) || 1);
+        x.fillStyle = `rgba(${it.rgb},1)`; x.fillText(it.text, px, py);
+        x.shadowBlur = 0;
+      },
+    }));
+    this._layer = new SD.ScrollText(lines, (cy) => Math.max(0, Math.min(1, Math.min((cy - this.TEXT_TOP) / 70, (this.TEXT_BOT - cy) / 70))), { centreFrac: 0.55, pad: 46 });
+    this._layerKey = key;
+    return this._layer;
+  }
+
   drawCrawl(g) {
-    const s = Math.min(this.SPEED * Math.max(0, this.T - this.T_START), this.S_END);
-    g.textAlign = 'center'; g.textBaseline = 'top';
-    const sc = SD.view ? SD.view.scale : 1;
-    for (const it of this.items) {
-      const y = this.TEXT_Y0 + it.y - s;
-      if (y < -80 || y > H + 10) continue;
-      const cy = y + it.size * 0.55;
-      const e = Math.max(0, Math.min(1, Math.min((cy - this.TEXT_TOP) / 70, (this.TEXT_BOT - cy) / 70)));
-      if (e <= 0) continue;
-      g.font = it.font;
-      g.shadowColor = `rgba(0,0,0,${0.9 * e})`; g.shadowBlur = 22 * sc;
-      g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = `rgba(0,0,0,${0.55 * e})`;
-      g.strokeText(it.text, this.TEXT_X, y);
-      g.shadowColor = `rgba(${it.rgb},${0.85 * e})`; g.shadowBlur = 14 * sc;
-      g.fillStyle = `rgba(${it.rgb},${e})`; g.fillText(it.text, this.TEXT_X, y);
-    }
-    g.shadowBlur = 0; g.lineWidth = 1;
+    const target = Math.min(this.SPEED * Math.max(0, this.T - this.T_START), this.S_END);
+    if (!this._scrollPos) this._scrollPos = new SD.ScrollPos();
+    const s = this.shot ? target : this._scrollPos.step(target, this._sdt || 0);
+    this.crawlLayer().draw(g, this.TEXT_Y0 - s);
   }
 };
-
 
 /* ======================================================== Achievements */
 SD.AchievementsScreen = class {

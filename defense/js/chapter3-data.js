@@ -378,12 +378,12 @@
     firewall: A("Firewall's up. His siphons drain you slower while I'm on the line.", 'Firewall'),
     crawlTitle: "NEBULA'S HEART",
     crawl: [
-      "Edisar Starlight's flagship fell in the dark between the stars, and with it the war he started to steal a heart that was never his.",
+      "Edisar Starlight's flagship fell in the dark between the stars, and with it the war he started to steal Nebula's core.",
       'Dr. Nebula recovered every fragment of her stolen technology. The core that could have powered his fleet now powers a station, a home, and a friend.',
       'Avrill, restored and remembered, took her place among the defenders she once fought.',
       'Oakens said nothing. He never does. He simply turned the station toward home.',
       'But as the last wreck cooled, the long-range array caught a faint signal, repeating from somewhere beyond the charted stars...',
-      'It carried a single word: STARLIGHT.',
+      'It was not a call for help. It was a warning.',
     ],
   };
 })();

@@ -628,6 +628,7 @@
     ['n', 'Dr. Nebula'], ['n', 'Commander Edisar Starlight'], ['n', 'Avrill "Supernova"'], ['n', 'Bazooka Joe'],
     ['g'],
     ['t', 'ILLUSTRATIONS'], ['n', 'Oakens & Dr. Nebula station art  ·  Edisar, Avrill, Bazooka Joe portraits'],
+    ['n', 'Chapter III ending art  ·  Bazooka Joe\'s weapons lair'],
     ['g'],
     ['t', 'MUSIC'],
     ['n', 'Matthew Pablo  ·  Space Dimensions'],
@@ -635,6 +636,7 @@
     ['n', 'ISAo  ·  The Evil Sacrifice Archenemies'],
     ['n', 'Emma_MA  ·  Megasong'], ['n', 'Snabisch  ·  Phase Zero'], ['n', 'Ansimuz  ·  Boss Fight 2'],
     ['n', 'Juhani Junkala / SubspaceAudio  ·  Epic Boss Battle'], ['n', 'GTDStudio (Palrom)  ·  Deck Fight Theme'],
+    ['n', 'Aureolus_Omicron  ·  Music Box 1: Spooky Waltz (CC0)'],
     ['s', 'CC-BY licensed, via OpenGameArt.org  ·  full list in CREDITS.txt'],
     ['g'],
     ['t', 'SET IN THE UNIVERSE OF'], ['h2', 'PROJECT STARLIGHT'],
@@ -642,8 +644,44 @@
     ['h2', 'THANK YOU FOR PLAYING'],
     ['s', 'LAST STAND and the Daily Challenge are still waiting for you.'],
   ];
+  /* One bottom line: "BAZOOKA JOE:" in Joe's orange, the quote in warm white. Shrinks to fit. */
+  function drawJoeLine(g, cx, y, alpha) {
+    const F = SD.CONFIG.font;
+    const a = 'BAZOOKA JOE: ', b = '"Don\'t worry, Commander. We\'re going to have so much fun together."';
+    let size = SD.mobText(20);
+    g.save();
+    g.font = `bold ${size}px ${F}`;
+    const wa = g.measureText(a).width, wb = g.measureText(b).width;
+    const maxW = W - 50;
+    if (wa + wb > maxW) { size = Math.max(9, size * maxW / (wa + wb)); g.font = `bold ${size}px ${F}`; }
+    const wa2 = g.measureText(a).width, tot = wa2 + g.measureText(b).width;
+    const x0 = cx - tot / 2;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.shadowColor = `rgba(0,0,0,${0.95 * alpha})`; g.shadowBlur = 10;
+    g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = `rgba(0,0,0,${0.7 * alpha})`;
+    g.strokeText(a, x0, y); g.strokeText(b, x0 + wa2, y);
+    g.shadowBlur = 0;
+    g.fillStyle = `rgba(255,170,60,${alpha})`; g.shadowColor = `rgba(255,150,40,${0.8 * alpha})`; g.shadowBlur = 12 * ((SD.view && SD.view.scale) || 1);
+    g.fillText(a, x0, y);
+    g.fillStyle = `rgba(255,225,190,${alpha})`; g.shadowColor = `rgba(255,200,140,${0.5 * alpha})`; g.shadowBlur = 8 * ((SD.view && SD.view.scale) || 1);
+    g.fillText(b, x0 + wa2, y);
+    g.restore();
+  }
+
+  /* v0.5.9: Bazooka Joe's weapons lair (optional art). If it fails to load, the hook falls back to the radio-signal screen. */
+  let lairImg = null, lairState = 'idle';
+  function loadLair() {
+    if (lairState !== 'idle') return;
+    lairState = 'loading';
+    const im = new Image();
+    im.onload = () => { lairImg = im; lairState = 'ok'; };
+    im.onerror = () => { lairState = 'fail'; };
+    im.src = 'assets/hook-lair.jpg';
+  }
+  const HOOK_END = 22; // hook auto-leaves at 22 s
   SD.Credits = class {
     constructor(opt = {}) {
+      loadLair();
       this.T = opt.at || 0; this.shot = !!opt.shot; this.mode = opt.mode || 'credits';
       this.stars = new SD.Starfield(1.4);
       this.leaving = null;
@@ -661,7 +699,8 @@
       if (this.mode === 'hook') this.hookT = opt.at || 7;
     }
     update(dt) {
-      this.T += dt; this.stars.update(dt);
+      this._sdt = SD.steadyDt ? SD.steadyDt(dt) : dt;
+      this.T += this._sdt; this.stars.update(this._sdt);
       if (this.mode === 'hook') this.hookT += dt;
       if (this.shot) return;
       if (this.leaving != null) { this.leaving += dt; if (this.leaving > 0.7) { this.leaving = -99; SD.start('title'); } return; }
@@ -669,12 +708,18 @@
       const tap = SD.Input.takeClicks().length || SD.Input.confirm() || SD.Input.hit('Space') || SD.Input.hit('Escape');
       if (this.mode === 'credits') {
         const done = (this.T * this.speed) > this.len + H * 0.6;
-        if ((tap && this.T > 0.6) || done) { SD.Audio.click(); this.mode = 'hook'; this.hookT = 0; if (SD.Audio.playMusic) SD.Audio.playMusic('fear', { dur: 1.5 }); }
-      } else if ((tap && this.hookT > 1.2) || this.hookT > 22) { SD.Audio.click(); this.leaving = 0.001; if (SD.Audio.stopMusic) SD.Audio.stopMusic({ dur: 0.7 }); }
+        if ((tap && this.T > 0.6) || done) { SD.Audio.click(); this.mode = 'hook'; this.hookT = 0; this.startHookAudio(); }
+      } else if ((tap && this.hookT > 1.2) || this.hookT > HOOK_END) { SD.Audio.click(); this.leaving = 0.001; if (SD.Audio.stopMusic) SD.Audio.stopMusic({ dur: 0.7 }); if (SD.Audio.stopLab) SD.Audio.stopLab(0.7); }
+      if (this.mode === 'hook' && !this._hookAudio && !this.shot) this.startHookAudio(); // shot=c3hook route starts in hook mode
+    }
+    startHookAudio() {
+      this._hookAudio = true;
+      if (SD.Audio.playMusic) SD.Audio.playMusic('musicbox', { dur: 1.5, restart: true });
+      if (SD.Audio.startLab) SD.Audio.startLab({ fade: 2.0, slowFrom: HOOK_END - 6 });
     }
     draw(g) {
       SD.drawSpaceBg(g, this.mode === 'hook' ? 'void' : 'heart');
-      this.stars.draw(g, this.T);
+      if (this.mode !== 'hook' || !lairImg) this.stars.draw(g, this.T);
       if (this.mode === 'credits') this.drawCredits(g); else this.drawHook(g);
       const hint = SD.Input.touchMode ? 'TAP TO CONTINUE' : 'CLICK / SPACE TO CONTINUE';
       if (!this.shot) SD.neonText(g, hint, W / 2, H - 16, 11, '220,220,255', { blur: 4, alpha: 0.55 });
@@ -682,21 +727,80 @@
       if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, W, H); }
       SD.drawScanlines(g);
     }
-    drawCredits(g) {
-      const off = H - 40 - this.T * this.speed;
+    creditsLayer() {
+      const k = ((SD.view && SD.view.scale) || 1).toFixed(4), mk = SD.mobK();
+      const key = k + '|' + mk.toFixed(3);
+      if (this._layer && this._layerKey === key) return this._layer;
+      const F = SD.CONFIG.font;
+      const lines = [];
       for (const r of this.rows) {
-        const y = off + r.y;
-        if (y < -40 || y > H + 20 || r.k === 'g') continue;
-        const e = Math.max(0, Math.min(1, Math.min((y - 30) / 60, (H - 30 - y) / 60)));
-        if (e <= 0) continue;
-        if (r.k === 'h') SD.neonText(g, r.text, W / 2, y, 36, '255,210,120', { blur: 16, alpha: e, maxW: W - 60 });
-        else if (r.k === 'h2') SD.neonText(g, r.text, W / 2, y, 26, '255,140,190', { blur: 12, alpha: e, maxW: W - 60 });
-        else if (r.k === 't') SD.neonText(g, r.text, W / 2, y, 13, '150,200,255', { blur: 5, alpha: e });
-        else if (r.k === 's') SD.neonText(g, r.text, W / 2, y, 13, '200,200,220', { blur: 3, alpha: e * 0.85, maxW: W - 80 });
-        else SD.neonText(g, r.text, W / 2, y, 17, '240,238,250', { blur: 4, alpha: e, maxW: W - 80 });
+        if (r.k === 'g') continue;
+        let size, rgb, blur, alpha = 1, maxW = 0, white = 0.16;
+        if (r.k === 'h') { size = 36; rgb = '255,210,120'; blur = 16; maxW = W - 60; }
+        else if (r.k === 'h2') { size = 26; rgb = '255,140,190'; blur = 12; maxW = W - 60; }
+        else if (r.k === 't') { size = 13; rgb = '150,200,255'; blur = 5; }
+        else if (r.k === 's') { size = 13; rgb = '200,200,220'; blur = 3; alpha = 0.85; maxW = W - 80; }
+        else { size = 17; rgb = '240,238,250'; blur = 4; maxW = W - 80; }
+        size = SD.mobText(size);
+        const text = r.text, yTop = r.y - size / 2; // neonText centres vertically on y
+        lines.push({
+          y: yTop, x: W / 2, font: `bold ${size}px ${F}`, size,
+          paint: (x, px, py) => {
+            let sz = size;
+            x.font = `bold ${sz}px ${F}`;
+            if (maxW) { const tw = x.measureText(text).width; if (tw > maxW) { sz = Math.max(6, sz * maxW / tw); x.font = `bold ${sz}px ${F}`; } }
+            const yy = py + size / 2;
+            x.textBaseline = 'middle';
+            x.shadowColor = `rgba(${rgb},${alpha})`; x.shadowBlur = blur * ((SD.view && SD.view.scale) || 1);
+            x.fillStyle = `rgba(${rgb},${alpha})`; x.fillText(text, px, yy);
+            x.shadowBlur = 0; x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(255,255,255,${white * alpha})`; x.fillText(text, px, yy);
+            x.globalCompositeOperation = 'source-over';
+            x.textBaseline = 'top';
+          },
+        });
       }
+      this._layer = new SD.ScrollText(lines, (cy) => Math.max(0, Math.min(1, Math.min((cy - 30) / 60, (H - 30 - cy) / 60))), { centreFrac: 0.5, pad: 40 });
+      this._layerKey = key;
+      return this._layer;
+    }
+    drawCredits(g) {
+      const target = this.T * this.speed;
+      if (!this._scrollPos) this._scrollPos = new SD.ScrollPos();
+      const s = this.shot ? target : this._scrollPos.step(target, this._sdt || 0);
+      this.creditsLayer().draw(g, H - 40 - s);
     }
     drawHook(g) {
+      if (lairImg) this.drawHookLair(g); else this.drawHookRadio(g);
+    }
+    /* v0.5.9 art hook: Joe's weapons lair, slow push-in, Joe's line in the dark bottom strip, then TO BE CONTINUED. */
+    drawHookLair(g) {
+      const t = this.hookT;
+      const ease = 1 - Math.pow(1 - Math.min(1, t / HOOK_END), 1.6);
+      const z = 1.0 + 0.10 * ease;                 // slow push-in
+      const dw = W * z, dh = H * z;
+      const cx = W * 0.5, cy = H * 0.46;           // focus a little above centre (faces)
+      g.save();
+      g.beginPath(); g.rect(0, 0, W, H); g.clip();
+      g.drawImage(lairImg, cx - dw / 2, cy - dh / 2, dw, dh);
+      g.restore();
+      const fade = Math.min(1, t / 1.6);           // art fades in from black
+      if (fade < 1) { g.fillStyle = `rgba(0,0,0,${1 - fade})`; g.fillRect(0, 0, W, H); }
+      // bottom strip is already dark in the art; reinforce it for contrast
+      const bg = g.createLinearGradient(0, H * 0.62, 0, H);
+      bg.addColorStop(0, 'rgba(0,0,0,0)');
+      bg.addColorStop(0.45, 'rgba(0,0,0,0.55)');
+      bg.addColorStop(1, 'rgba(0,0,0,0.86)');
+      g.fillStyle = bg; g.fillRect(0, H * 0.62, W, H * 0.38);
+      const ap = (k) => Math.max(0, Math.min(1, (t - k) / 0.9));
+      const joeA = ap(2.2);
+      if (joeA > 0) {
+        drawJoeLine(g, W / 2, 452, joeA);
+      }
+      const tcA = ap(5.2);
+      if (tcA > 0) SD.neonText(g, 'TO BE CONTINUED', W / 2, 524, SD.mobText(40), '255,215,120', { blur: 22, alpha: tcA });
+    }
+    /* Fallback when the lair art is missing: the radio-signal screen. */
+    drawHookRadio(g) {
       const t = this.hookT;
       const cx = W / 2, cy = 180;
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -715,9 +819,9 @@
       SD.glow(g, cx, cy, 30, 30, '160,220,255', 0.5 + 0.3 * Math.sin(t * 5));
       const ap = (k) => Math.max(0, Math.min(1, (t - k) / 0.8));
       SD.neonText(g, 'INCOMING SIGNAL  ·  ORIGIN UNKNOWN', W / 2, 56, 15, '150,210,255', { blur: 8, alpha: ap(0.2) * (0.75 + 0.25 * Math.sin(t * 6)) });
-      SD.neonText(g, '"...is anyone receiving? Repeat: this is the Starlight beacon..."', W / 2, 360, 15, '220,230,250', { blur: 5, alpha: ap(1.6), maxW: W - 80 });
-      SD.neonText(g, 'PROJECT STARLIGHT', W / 2, 420, 44, '255,215,120', { blur: 22, alpha: ap(3.4) });
-      SD.neonText(g, 'THE STORY CONTINUES', W / 2, 470, 15, '255,170,210', { blur: 8, alpha: ap(5) });
+      SD.neonText(g, '"...whoever holds the Heart... we know where you are. We are coming."', W / 2, 360, 15, '220,230,250', { blur: 5, alpha: ap(1.6), maxW: W - 80 });
+      SD.neonText(g, 'TO BE CONTINUED', W / 2, 420, 44, '255,215,120', { blur: 22, alpha: ap(3.4) });
+      SD.neonText(g, 'A NEW THREAT RISES', W / 2, 470, 13, '255,170,210', { blur: 6, alpha: ap(5) * 0.85 });
     }
   };
 

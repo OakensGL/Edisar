@@ -22,6 +22,7 @@ SD.Audio = (() => {
     score:  { src: 'assets/space-heroes.ogg',            loop: true,  vol: 0.42 },
     win:    { src: 'assets/victory-tune.ogg',            loop: false, vol: 0.50 },
     lose:   { src: 'assets/defeated.ogg',                loop: false, vol: 0.50 },
+    musicbox: { src: 'assets/music-box-spooky-waltz.ogg', loop: true,  vol: 0.46 }, // v0.5.9 hook: Aureolus_Omicron, CC0
   };
   const players = {};
   function ensure(id) {
@@ -52,6 +53,7 @@ SD.Audio = (() => {
     if (ac && ac.state === 'suspended') ac.resume();
     started = true;
     applyMute();
+    if (lab && lab.pending) { const o = lab.pending; lab = null; if (want === 'musicbox') labStart(o); }
     if (want && !muted) playMusic(want, { restart: false, dur: 0.4 });
   }
 
@@ -237,7 +239,87 @@ SD.Audio = (() => {
     },
   };
 
+
+  /* ---------- v0.5.9 hook: synthesized weapons-lab ambience ----------
+     Low machine hum (two detuned oscillators + a slow beat), occasional electric spark
+     bursts (filtered noise crackles) and a vital-signs monitor beep about once a second
+     that slows down near the end of the hook (unstable patient). All routed through
+     `master`, so mute silences it. */
+  let lab = null;
+  function labStart(opt = {}) {
+    if (!ac || !master) { lab = lab || { pending: opt }; return; }
+    if (lab && lab.on) return;
+    const t0 = ac.currentTime;
+    const out = ac.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.exponentialRampToValueAtTime(1, t0 + (opt.fade ?? 2));
+    out.connect(master);
+    const humG = ac.createGain(); humG.gain.value = 0.16;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+    humG.connect(lp).connect(out);
+    const oscs = [];
+    for (const [f, type, a] of [[48, 'sine', 1], [48.7, 'sine', 0.6], [96, 'triangle', 0.18], [145, 'sine', 0.06]]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f; g.gain.value = a;
+      o.connect(g).connect(humG); o.start(t0); oscs.push(o);
+    }
+    // slow swell of the hum
+    const lfo = ac.createOscillator(), lfoG = ac.createGain();
+    lfo.frequency.value = 0.13; lfoG.gain.value = 0.05;
+    lfo.connect(lfoG).connect(humG.gain); lfo.start(t0); oscs.push(lfo);
+    lab = { on: true, out, oscs, t0, nextSpark: t0 + 1.5 + Math.random() * 2, nextBeep: t0 + 1.0, slowFrom: opt.slowFrom ?? 16, timer: null };
+    lab.timer = setInterval(() => labTick(), 60);
+  }
+  function labTick() {
+    if (!lab || !lab.on || !ac) return;
+    const now = ac.currentTime, el = now - lab.t0;
+    while (lab.nextSpark <= now + 0.25) {
+      const ts = Math.max(now, lab.nextSpark);
+      const n = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) {
+        const tt = ts + i * (0.02 + Math.random() * 0.05), d = 0.015 + Math.random() * 0.05;
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 3500; f.Q.value = 1.2;
+        g.gain.setValueAtTime(0.0001, tt);
+        g.gain.exponentialRampToValueAtTime(0.10 + Math.random() * 0.14, tt + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, tt + d);
+        src.connect(f).connect(g).connect(lab.out); src.start(tt); src.stop(tt + d + 0.02);
+      }
+      lab.nextSpark += 2.2 + Math.random() * 3.5;
+    }
+    while (lab.nextBeep <= now + 0.25) {
+      const tb = Math.max(now, lab.nextBeep);
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = 1040;
+      g.gain.setValueAtTime(0.0001, tb);
+      g.gain.exponentialRampToValueAtTime(0.075, tb + 0.006);
+      g.gain.setValueAtTime(0.075, tb + 0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001, tb + 0.11);
+      o.connect(g).connect(lab.out); o.start(tb); o.stop(tb + 0.13);
+      // ~1 s interval, stretching towards ~2.4 s over the last seconds of the hook
+      const slow = Math.max(0, Math.min(1, (el - lab.slowFrom) / 6));
+      lab.nextBeep += 0.98 + 1.45 * slow * slow;
+    }
+  }
+  function labStop(dur = 0.7) {
+    if (!lab) return;
+    if (lab.pending) { lab = null; return; }
+    if (!lab.on) return;
+    const L = lab; L.on = false;
+    clearInterval(L.timer);
+    const t = ac.currentTime;
+    try {
+      L.out.gain.cancelScheduledValues(t);
+      L.out.gain.setValueAtTime(Math.max(0.0001, L.out.gain.value), t);
+      L.out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    } catch (e) {}
+    for (const o of L.oscs) { try { o.stop(t + dur + 0.05); } catch (e) {} }
+    setTimeout(() => { try { L.out.disconnect(); } catch (e) {} }, (dur + 0.2) * 1000);
+    if (lab === L) lab = null;
+  }
+
   return {
+    startLab: (opt) => labStart(opt), stopLab: (d) => labStop(d),
     unlock, toggleMute, setMuted,
     playMusic, stopMusic, playTitle, stopTitle, playCrawl, playSiege, playAvrillCut, playAvrillFight, siegeTrackId, playWave, playBuild, playScore, playWin, playLose,
     trackDuration: (id) => (TRACKS[id] && TRACKS[id].duration) || 0,
