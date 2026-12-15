@@ -457,14 +457,15 @@ tier on every turret.
 
 v0.5.6
 ------
-Chapter III, NEBULA'S HEART: the story finale.
+Chapter III, THE STARFORGE: the story finale.
 After the Umbral Reach boss, Edisar finally says what he came for: "I never
-wanted your station. I want her." The war was a hunt for Dr. Nebula's core,
+wanted your station. I want your Starforge Reactor." The war was a hunt for
+Dr. Nebula's Starforge Reactor,
 the only tech that can rebuild his scarred body and power an unstoppable
 fleet. Oakens goes on the offensive across nine new sectors (levels 21-29,
 third galaxy-map page with its own crimson-gold nebula and parallax).
   New: Siphon Drones hack Nebula. A pink link fills toward the Nebula turret
-  (or the Nebula hero; otherwise the nearest turret). When it fills, she goes
+  (or the Nebula hero; otherwise the nearest turret). When it fills, he goes
   offline for a few seconds. Kill the siphon, or stun or freeze it to pause
   the link. A HUD bar shows the hack progress.
   New ships: Siphon Drone, Nova Lancer (fast, armored), Aegis Bulwark
@@ -483,14 +484,14 @@ third galaxy-map page with its own crimson-gold nebula and parallax).
   signal from beyond the charted stars: PROJECT STARLIGHT. Then back to the
   menu; LAST STAND and the Daily Challenge stay as they were.
   Story scenes between chapters use the station art of Oakens and Dr. Nebula.
-  New achievements: Starved Brood, Nothing to Copy, Nebula's Heart, Firewall.
+  New achievements: Starved Brood, Nothing to Copy, The Starforge, Firewall.
   Old saves keep all progress; levels 21-29 simply appear after level 20.
 
 v0.5.7 (Nebula's tutorial and achievements)
   Tutorial: the first time a player opens Level 1, Dr. Nebula walks them
   through fifteen short steps with highlights: placing a turret, why the
   road matters, selecting, upgrading and selling, credits, starting a wave
-  and calling the next one early, her station abilities, speed and pause,
+  and calling the next one early, his station abilities, speed and pause,
   the build bar and its Forbidden Tech page, stars and the ARMORY research
   tree. Steps advance when the player does the thing, can be skipped one at
   a time or all at once, and the tutorial is replayed from TUTORIAL on the
@@ -554,3 +555,13 @@ v0.5.10 (playtest fixes)
   and the RETRY / MENU buttons sit a clear gap below it (desktop and phone).
   Upgraded turrets on the map carry a small roman-numeral tier badge
   (II, III); a base MK I turret shows no badge.
+
+v0.5.11 (story text)
+  Dr. Nebula is male: Chapter III lines and changelog notes that called him
+  "she" or "her" now use "he" or "him", and Bazooka Joe's "red lady"
+  lines about Nebula now say "red doc".
+  New story: Edisar is after Dr. Nebula's invention, the Starforge Reactor,
+  a reactor that rebuilds anything it touches, instead of Nebula's heart or
+  core. The twist, boss lines, final battle lines and ending crawl now say so.
+  Chapter III is renamed from NEBULA'S HEART to THE STARFORGE (galaxy map,
+  level 29, title card, ending crawl, credits and achievements).

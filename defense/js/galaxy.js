@@ -222,7 +222,7 @@
       this.starPanel = { x: 745, y: 36, w: 290, h: 56 };
       this.ch1Btn.x = W / 2 - 236; this.ch1Btn.w = 200; this.ch1Btn.label = 'I  ·  LAST STATION';
       this.ch2Btn.x = W / 2 - 20; this.ch2Btn.w = 200; this.ch2Btn.label = 'II  ·  RIFT WAKE';
-      this.ch3Btn = { x: W / 2 + 206, y: this.ch2Btn.y, w: 220, h: this.ch2Btn.h, label: "III  ·  NEBULA'S HEART", rgb: '255,130,180', size: this.ch2Btn.size, fill: this.ch2Btn.fill, drop: true };
+      this.ch3Btn = { x: W / 2 + 206, y: this.ch2Btn.y, w: 220, h: this.ch2Btn.h, label: "III  ·  THE STARFORGE", rgb: '255,130,180', size: this.ch2Btn.size, fill: this.ch2Btn.fill, drop: true };
       this.nebW = [1, 0, 0];
       if (shot) {
         if (this.shotKind === 'levelcard') { this.setSector(1); this.focus = 14; }
@@ -686,7 +686,7 @@
         g.save(); g.fillStyle = `rgba(255,220,120,${0.65 + 0.35 * Math.sin(this.T * 5)})`;
         g.beginPath(); g.arc(b.x + b.w / 2 - 8, b.y - b.h / 2 + 3, 5, 0, 6.2832); g.fill(); g.restore();
       }
-      const secLabel = ['CHAPTER I  ·  LEVELS 1–9', 'CHAPTER II  ·  LEVELS 10–20', "CHAPTER III  ·  NEBULA'S HEART  ·  LEVELS 21–29"][this.sector | 0];
+      const secLabel = ['CHAPTER I  ·  LEVELS 1–9', 'CHAPTER II  ·  LEVELS 10–20', "CHAPTER III  ·  THE STARFORGE  ·  LEVELS 21–29"][this.sector | 0];
       SD.neonText(g, secLabel, W / 2, 172, 12, ['190,205,230', '90,240,215', '255,150,190'][this.sector | 0], { blur: 4, alpha: 0.9 });
       this.drawCard(g, mouse);
       this.drawSiegeCard(g, mouse);

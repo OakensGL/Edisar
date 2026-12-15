@@ -24,7 +24,7 @@
     ['boss-umbra', 'LONG WATCH', 'Defeat the boss of Umbral Reach.'],
     ['boss-mother', 'STARVED BROOD', 'Defeat the Mother Siphon in The Cradle.', 22],
     ['boss-mimic', 'NOTHING TO COPY', 'Defeat The Mimic in Mirror Yards.', 25],
-    ['nebulas-heart', "NEBULA'S HEART", 'Defeat Edisar Starlight in the final battle.', 28],
+    ['nebulas-heart', "THE STARFORGE", 'Defeat Edisar Starlight in the final battle.', 28],
   ];
 
   const LIST = [
@@ -66,7 +66,7 @@
     { id: 'skins-all', name: 'FULL WARDROBE', hint: 'Earn all three turret skin tiers: common, rare and legendary.', cat: 'combat', rgb: '232,196,96', bar: 'skins', goal: 3 },
     { id: 'mimic-medium', name: 'MIRROR SHATTERED', hint: 'Defeat The Mimic in Mirror Yards on Medium or Hard.', cat: 'boss', rgb: '255,170,210', level: 25, minDiff: 'medium' },
     { id: 'edisar-medium', name: 'ASCENDANT DOWN', hint: 'Defeat Edisar in the final battle on Medium or Hard.', cat: 'boss', rgb: '255,170,210', level: 28, minDiff: 'medium' },
-    { id: 'edisar-hard', name: 'LAST LIGHT', hint: "Defeat Edisar Starlight in Nebula's Heart on Hard.", cat: 'boss', rgb: '255,90,120', level: 28, minDiff: 'hard' },
+    { id: 'edisar-hard', name: 'LAST LIGHT', hint: "Defeat Edisar Starlight in The Starforge on Hard.", cat: 'boss', rgb: '255,90,120', level: 28, minDiff: 'hard' },
     { id: 'daily-streak-3', name: 'THREE-PEAT', hint: 'Clear Daily Challenges on 3 days in a row.', cat: 'daily', rgb: '255,210,120', bar: 'streak3', goal: 3 },
     { id: 'daily-10', name: 'REGULAR', hint: 'Complete 10 Daily Challenges.', cat: 'daily', rgb: '255,190,90', bar: 'dailyclears', goal: 10 },
     { id: 'ft-win', name: 'ILLEGAL VICTORY', hint: 'Win a story level with Forbidden Tech on the field.', cat: 'secret', rgb: '255,60,90', secret: true },

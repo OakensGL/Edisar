@@ -1,4 +1,4 @@
-/* v0.5.6 Chapter III "NEBULA'S HEART": enemies, bosses, levels 21-29 and the story script.
+/* v0.5.6 Chapter III "THE STARFORGE": enemies, bosses, levels 21-29 and the story script.
    Loaded right after config.js so every system sees all 29 levels. */
 (() => {
   const C = SD.CONFIG;
@@ -32,20 +32,20 @@
     },
     flagship21: boss({
       name: 'Breach Warden', hp: 13600, shield: 2900, reward: 430, rgb: '255,150,120', sprite: 'c3b21',
-      line: "You crossed into my side of the dark. Bold. Keep bringing her closer, Oakens. It saves me the trip.",
+      line: "You crossed into my side of the dark. Bold. Keep bringing that Reactor closer, Oakens. It saves me the trip.",
       reply: "He's not bringing me anywhere, Edisar. We're bringing the fight to you.",
     }),
     flagship22: boss({
       name: 'Relay Siphon', hp: 12800, shield: 2700, reward: 440, rgb: '255,90,210', sprite: 'c3b22',
       hack: { time: 12, dur: 5 },
-      line: "Every relay out here drinks from her. Your doctor won't feel a thing... until she does.",
+      line: "Every relay out here drinks from your Starforge. Your defenses won't feel a thing... until they go dark.",
       reply: "I already feel you crawling through my code. Burn that relay!",
     }),
     flagship23: boss({
       name: 'Mother Siphon', hp: 12400, shield: 2700, speed: 16, reward: 520, r: 60, rgb: '255,70,190', sprite: 'c3b23', scale: 1.3,
       hack: { time: 11, dur: 5 }, brood: { type: 'siphon', cd: 15, n: 1 },
       line: "The Mother feeds the swarm, and the swarm feeds on Nebula. Elegant, isn't it?",
-      reply: "Disgusting is the word. Cut the drones and she starves.",
+      reply: "Disgusting is the word. Cut the drones and the Starforge starves.",
     }),
     flagship24: boss({
       name: 'Ghostline Marauder', hp: 14200, shield: 3000, reward: 450, rgb: '80,220,210', sprite: 'c3b24',
@@ -60,7 +60,7 @@
     flagship26: boss({
       name: 'The Mimic', hp: 10600, shield: 2400, speed: 16, reward: 540, r: 60, rgb: '120,255,220', sprite: 'c3b26', scale: 1.3,
       mimic: { cd: 9 },
-      line: "My newest toy learns your guns. A small preview of what her heart will do for me.",
+      line: "My newest toy learns your guns. A small preview of what your Starforge will do for me.",
       reply: "Then we change guns faster than it learns. Mix the line!",
     }),
     flagship27: boss({
@@ -88,7 +88,7 @@
     L({
       id: 'breach', name: 'BREACH POINT', short: 'Breach Point', variant: 'breach',
       blurb: 'The offensive begins. Two lanes meet at the edge of Edisar\'s space.',
-      intro: { edisar: "So you finally stopped hiding behind that station. Come closer. I've been waiting for her.", nebula: "Not for me, Edisar. For your surrender." },
+      intro: { edisar: "So you finally stopped hiding behind that station. Come closer. I've been waiting for your Starforge.", nebula: "Not for the Reactor, Edisar. For your surrender." },
       paths: [
         [[0, 4], [9, 4], [9, 8], [18, 8], [18, 10], [31, 10]],
         [[0, 13], [12, 13], [12, 8], [18, 8], [18, 10], [31, 10]],
@@ -298,7 +298,7 @@
       ],
     }),
     L({
-      id: 'heart', name: "NEBULA'S HEART", short: "Nebula's Heart", variant: 'heart',
+      id: 'heart', name: "THE STARFORGE", short: "The Starforge", variant: 'heart',
       blurb: 'FINAL BATTLE. Edisar\'s flagship, the Starlight Ascendant, in three phases.',
       final: true,
       paths: [
@@ -313,9 +313,9 @@
       ],
       hpMul: 3.66, waves: [
         { name: 'ASCENDANT SCREEN', groups: [['scout', 46, 0.12], ['lancer', 22, 0.22]] },
-        { name: 'HEART LANCE',    groups: [['lancer', 18, 0.24], ['siphon', 3, 2.6], ['shielded', 14, 0.30]] },
+        { name: 'FORGE LANCE',    groups: [['lancer', 18, 0.24], ['siphon', 3, 2.6], ['shielded', 14, 0.30]] },
         { name: 'ROYAL ARMOR',    groups: [['armored', 22, 0.28], ['bulwark', 6, 0.8], ['juggernaut', 3, 1.0]] },
-        { name: 'HEART DRAIN',    groups: [['siphon', 6, 1.8], ['mender', 8, 0.54], ['razor', 34, 0.07]] },
+        { name: 'FORGE DRAIN',    groups: [['siphon', 6, 1.8], ['mender', 8, 0.54], ['razor', 34, 0.07]] },
         { name: 'ROYAL GHOSTS',   groups: [['shade', 18, 0.28], ['wraith', 10, 0.34], ['lancer', 18, 0.22], ['siphon', 3, 2.4]] },
         { name: 'SPLIT THRONE',   groups: [['splinter', 10, 0.50], ['bulwark', 6, 0.8], ['hive', 6, 0.54], ['shielded', 16, 0.28]] },
         { name: 'HEAVY THRONE',   groups: [['juggernaut', 7, 0.94], ['armored', 18, 0.28], ['siphon', 5, 2.0], ['mender', 7, 0.56]] },
@@ -334,11 +334,11 @@
   C.story3 = {
     twist: [
       E("Enough. You broke another fleet. Do you think I care? Ships are cheap, Doctor.", 'Umbral Reach'),
-      E("I never wanted your station. I want her.", 'Umbral Reach'),
-      N("Me? Twenty sectors of burning ships... the raids, the sieges... all of it was for me?"),
-      E("For what's inside you. Your core rebuilds anything it touches. It is the only thing that can mend what Avrill's sacrifice burned off my face.", 'The Scars'),
-      E("And once your heart beats inside my flagship, it will power a fleet no station in this galaxy can stop.", 'The Scars'),
-      N("He was never coming for Earth. He was hunting me. Oakens... we stop defending. We go to him.", 'The Turn'),
+      E("I never wanted your station. I want your Starforge Reactor.", 'Umbral Reach'),
+      N("The Reactor? Twenty sectors of burning ships... the raids, the sieges... all of it for my machine?"),
+      E("Your Starforge rebuilds anything it touches. It is the only thing that can mend what Avrill's sacrifice burned off my face.", 'The Scars'),
+      E("And once it beats inside my flagship, it will power a fleet no station in this galaxy can stop.", 'The Scars'),
+      N("He was never coming for Earth. He was hunting my Starforge. Oakens... we stop defending. We go to him.", 'The Turn'),
       E("Then come. Bring me my prize.", 'The Invitation'),
     ],
     ch3: [
@@ -358,28 +358,28 @@
     final: [
       A("That's the Starlight Ascendant. Every piece he stole from you is wired into that hull, Doctor.", 'The Throne'),
       N("Then we take it back. Piece by piece.", 'The Throne'),
-      E("Come aboard, Doctor. Your heart was always meant to power my ship.", 'The Throne'),
+      E("Come aboard, Doctor. Your Starforge was always meant to power my ship.", 'The Throne'),
     ],
     phase2: [
       E("Clever turrets. Let me show you what I built with your stolen code.", 'Phase Two'),
       N("He's running my targeting cores! He'll copy every gun we fire. Keep the mix changing!", 'Phase Two'),
     ],
     phase3: [
-      E("No... NO. If I can't have your heart, I will BECOME the ship!", 'Phase Three'),
+      E("No... NO. If I can't have your Starforge, I will BECOME the ship!", 'Phase Three'),
       N("He's fusing himself into the hull! Everything we have, Oakens. Now!", 'Phase Three'),
     ],
     victory: [
-      N("His core is breaking... I can feel my code coming home. Every byte he stole.", 'Nebula\'s Heart'),
-      E("This... is not... the end of Starlight...", 'Nebula\'s Heart'),
-      N("It is for you. It's over, Oakens. We did it.", 'Nebula\'s Heart'),
-      A("Rest, Doctor. I'll stand watch.", 'Nebula\'s Heart'),
+      N("His core is breaking... I can feel my code coming home. Every byte he stole.", 'The Starforge'),
+      E("This... is not... the end of Starlight...", 'The Starforge'),
+      N("It is for you. It's over, Oakens. We did it.", 'The Starforge'),
+      A("Rest, Doctor. I'll stand watch.", 'The Starforge'),
     ],
     hackTip: N("He's hacking me through those Siphon Drones! Kill them before the pink link fills. Stun or freeze them to pause it.", 'Hack Alert'),
     firewall: A("Firewall's up. His siphons drain you slower while I'm on the line.", 'Firewall'),
-    crawlTitle: "NEBULA'S HEART",
+    crawlTitle: "THE STARFORGE",
     crawl: [
-      "Edisar Starlight's flagship fell in the dark between the stars, and with it the war he started to steal Nebula's core.",
-      'Dr. Nebula recovered every fragment of her stolen technology. The core that could have powered his fleet now powers a station, a home, and a friend.',
+      "Edisar Starlight's flagship fell in the dark between the stars, and with it the war he started to steal Nebula's Starforge Reactor.",
+      'Dr. Nebula recovered every fragment of his stolen technology. The Starforge Reactor that could have powered his fleet now powers a station, a home, and a friend.',
       'Avrill, restored and remembered, took her place among the defenders she once fought.',
       'Oakens said nothing. He never does. He simply turned the station toward home.',
       'But as the last wreck cooled, the long-range array caught a faint signal, repeating from somewhere beyond the charted stars...',

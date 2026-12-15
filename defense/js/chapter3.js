@@ -1,4 +1,4 @@
-/* v0.5.6 Chapter III "NEBULA'S HEART": Siphon hacks on Nebula, Avrill's firewall,
+/* v0.5.6 Chapter III "THE STARFORGE": Siphon hacks on Nebula, Avrill's firewall,
    the Mother Siphon and Mimic bosses, the three-phase Edisar finale, story scenes,
    the ending crawl, credits and the sequel signal. Patches SD.Defense like avrill.js. */
 (() => {
@@ -362,7 +362,7 @@
     return origHero.call(this, dt);
   };
 
-  // final boss down: Nebula takes her heart back
+  // final boss down: Nebula takes the Starforge Reactor back
   const origKill = P.kill;
   P.kill = function (e, paid) {
     const was = e && !e.dead;
@@ -618,7 +618,7 @@
   /* ---------- credits + sequel signal ---------- */
   const CREDITS = [
     ['h', 'EDISAR: TOWER DEFENSE'],
-    ['s', 'Chapter III  ·  Nebula\'s Heart'],
+    ['s', 'Chapter III  ·  The Starforge'],
     ['g'],
     ['t', 'CREATED BY'], ['n', 'Juan Carlos Garcia'],
     ['t', 'GAME DESIGN & ART DIRECTION'], ['n', 'Juan Carlos Garcia'],
@@ -819,7 +819,7 @@
       SD.glow(g, cx, cy, 30, 30, '160,220,255', 0.5 + 0.3 * Math.sin(t * 5));
       const ap = (k) => Math.max(0, Math.min(1, (t - k) / 0.8));
       SD.neonText(g, 'INCOMING SIGNAL  ·  ORIGIN UNKNOWN', W / 2, 56, 15, '150,210,255', { blur: 8, alpha: ap(0.2) * (0.75 + 0.25 * Math.sin(t * 6)) });
-      SD.neonText(g, '"...whoever holds the Heart... we know where you are. We are coming."', W / 2, 360, 15, '220,230,250', { blur: 5, alpha: ap(1.6), maxW: W - 80 });
+      SD.neonText(g, '"...whoever holds the Starforge... we know where you are. We are coming."', W / 2, 360, 15, '220,230,250', { blur: 5, alpha: ap(1.6), maxW: W - 80 });
       SD.neonText(g, 'TO BE CONTINUED', W / 2, 420, 44, '255,215,120', { blur: 22, alpha: ap(3.4) });
       SD.neonText(g, 'A NEW THREAT RISES', W / 2, 470, 13, '255,170,210', { blur: 6, alpha: ap(5) * 0.85 });
     }
@@ -837,7 +837,7 @@
         out.push({ card: 1, kicker: 'AFTER UMBRAL REACH', title: 'THE TRUTH', sub: 'Edisar finally says what he came for.', rgb: '255,205,90', hold: 3.2 });
         st.twist.forEach(l => out.push(l));
       }
-      out.push({ card: 1, kicker: 'CHAPTER III', title: "NEBULA'S HEART", sub: 'Oakens takes the war to Edisar.', rgb: '255,110,160', hold: 3.8 });
+      out.push({ card: 1, kicker: 'CHAPTER III', title: "THE STARFORGE", sub: 'Oakens takes the war to Edisar.', rgb: '255,110,160', hold: 3.8 });
       st.ch3.forEach(l => out.push(l));
       return { beats: out, art: 'assets/crawl-bg.jpg', tint: '40,0,30' };
     }
@@ -887,7 +887,7 @@
     if (id === 'c3chapter' || id === 'c3avrill' || id === 'c3final' || id === 'c3story') {
       const key = id === 'c3avrill' ? 'avrill' : id === 'c3final' ? 'final' : 'ch3';
       const spec = beatsFor(key);
-      const at = id === 'c3chapter' ? spec.beats.findIndex(b => b.card && b.title === "NEBULA'S HEART") : id === 'c3avrill' ? 3 : id === 'c3story' ? spec.beats.length - 1 : 0;
+      const at = id === 'c3chapter' ? spec.beats.findIndex(b => b.card && b.title === "THE STARFORGE") : id === 'c3avrill' ? 3 : id === 'c3story' ? spec.beats.length - 1 : 0;
       SD.game = new SD.StoryScene({ beats: spec.beats, art: spec.art, tint: spec.tint, shot: true, at: Math.max(0, at), hint: true });
       SD.state = 'story'; return true;
     }

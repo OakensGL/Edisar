@@ -100,7 +100,7 @@ SD.JOE_LINES = {
     "More punch on the special. If anything's still standing, I'll be shocked.",
   ],
   core: [
-    "Dark core for the red lady's toy. Handle it like it's cursed, because it is.",
+    "Dark core for the red doc's toy. Handle it like it's cursed, because it is.",
     "A hungrier Nebula beam. Don't stand in front of it. Or behind it. Or near it.",
   ],
   station: [
@@ -114,10 +114,10 @@ SD.JOE_LINES = {
     "All right, all right, take it all apart. I'll pretend this never happened.",
   ],
   placeNebula: [
-    "Oh hell. She's here. Edisar, start writing your will.",
+    "Oh hell. He's here. Edisar, start writing your will.",
     "That's Nebula's toy. Somebody tell Edisar it's over.",
     "Well, that's it. Game over, Edisar. Pack it up.",
-    "The red lady's on the pad. Those poor bastards are already dead.",
+    "The red doc's on the pad. Those poor bastards are already dead.",
     "High Level Performance, my ass. That thing's a war crime with a warranty.",
   ],
   // In-match turret upgrades (MK II / MK III). Kept short for the side toast.
@@ -183,7 +183,7 @@ SD.JOE_LINES = {
       "Now it poisons the neighbors too. That's science, baby.",
     ],
     nebula2: [
-      "The red lady's toy just got hungrier.",
+      "The red doc's toy just got hungrier.",
       "Darker beam on the pad. Don't thank me, thank physics.",
     ],
     nebula3: [
@@ -766,7 +766,7 @@ SD.Crawl = class {
       img.src = src;
     };
     if (this.opt && this.opt.ending) {
-      // v0.5.9: the Chapter III ending crawl ("NEBULA'S HEART") plays over Leo's ending art.
+      // v0.5.9: the Chapter III ending crawl ("THE STARFORGE") plays over Leo's ending art.
       this.endingArt = true;
       tryLoad('assets/ending-art.jpg', () => tryLoad('assets/crawl-bg.jpg'));
       return;
@@ -7246,7 +7246,7 @@ SD.Defense = class {
       this.enemies = [];
       ['fighter', 'shielded', 'armored'].forEach((tp, i) => this.spawn(tp, 260 + i * 150));
       this.waveIndex = 3; this.waveActive = true; this.groups = [];
-      this.showJoeLine("Oh hell. She's here. Edisar, start writing your will.", { ignoreGap: true, portrait: 'joeValio' });
+      this.showJoeLine("Oh hell. He's here. Edisar, start writing your will.", { ignoreGap: true, portrait: 'joeValio' });
       this.holdBossLine('joe');
       this._freezeSim = true;
     } else if (id === 'title') {
