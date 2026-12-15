@@ -565,3 +565,17 @@ v0.5.11 (story text)
   core. The twist, boss lines, final battle lines and ending crawl now say so.
   Chapter III is renamed from NEBULA'S HEART to THE STARFORGE (galaxy map,
   level 29, title card, ending crawl, credits and achievements).
+
+v0.6.0 (Chapter IV, Phase 1)
+  New Chapter IV, JOE'S MIDNIGHT CARNIVAL, with a fourth galaxy sector
+  (levels 30-32: Ticket Booth, Ring Toss, Carousel), a story scene before
+  level 30, and a carnival palette (big-top stripes, flickering bulbs, candy road).
+  New carnival ships: Wind-Up Soldier, Balloon Bomber (+ Mini Balloons),
+  Carousel Horse and Ringmaster. Ring Toss drops giant rings that shield and
+  speed up ships; the Carousel spins up, speeds ships and dizzies nearby turrets.
+  Music: the existing CC0 "Music Box 1: Spooky Waltz" by Aureolus_Omicron,
+  played slower with pitch following speed for the warped carnival lullaby.
+  No new audio files. Chapter IV levels do not count toward the old 29-level
+  sweeps or the Daily Challenge pool yet (SD.CONFIG.coreLevels).
+  Sector IV on the galaxy map shows circus tents instead of planets, each with
+  its own big-top colors (red/cream, blue/yellow, purple/green).

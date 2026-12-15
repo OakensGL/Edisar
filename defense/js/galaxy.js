@@ -14,21 +14,23 @@
     trench: '140,200,230', echo: '170,120,230', horizon: '230,120,70',
     cinder: '230,110,50', knife: '180,200,210', rift: '150,110,230',
     meridian: '190,180,140', umbra: '160,80,230',
+    ticket: '255,200,90', ringtoss: '255,90,140', carousel: '190,120,255',
     breach: '230,110,110', relay: '255,90,210', cradle: '230,80,180', ghostline: '70,210,200', reunion: '170,190,255',
     mirror: '110,240,210', spine: '220,190,130', citadel: '240,120,70', heart: '255,200,110',
   };
   const FINALE = { 8: 1, 19: 1, 28: 1 };       // L9, L20, L29
   const SIGNATURE = { 2: 1, 5: 1, 14: 1, 22: 1, 25: 1 }; // + Mother Siphon, The Mimic
-  const FEATURE_ORDER = ['siphon', 'bulwark', 'lancer', 'splinter', 'shade', 'mender', 'hive', 'wraith', 'razor', 'juggernaut', 'cryo', 'shielded', 'armored'];
-  const FEATURE_NAME = { siphon: 'SIPHON', bulwark: 'BULWARK', lancer: 'LANCER', splinter: 'SPLINTER', shade: 'SHADE', mender: 'MENDER', hive: 'HIVE POD', wraith: 'WRAITH', razor: 'RAZOR', juggernaut: 'JUGGERNAUT', cryo: 'CRYO', shielded: 'SHIELDED', armored: 'ARMORED' };
+  const FEATURE_ORDER = ['ringmaster', 'horse', 'balloon', 'windup', 'siphon', 'bulwark', 'lancer', 'splinter', 'shade', 'mender', 'hive', 'wraith', 'razor', 'juggernaut', 'cryo', 'shielded', 'armored'];
+  const FEATURE_NAME = { ringmaster: 'RINGMASTER', horse: 'CAROUSEL HORSE', balloon: 'BALLOON BOMBER', windup: 'WIND-UP', siphon: 'SIPHON', bulwark: 'BULWARK', lancer: 'LANCER', splinter: 'SPLINTER', shade: 'SHADE', mender: 'MENDER', hive: 'HIVE POD', wraith: 'WRAITH', razor: 'RAZOR', juggernaut: 'JUGGERNAUT', cryo: 'CRYO', shielded: 'SHIELDED', armored: 'ARMORED' };
   const NEB = [
     { base: ['#04050e', '#090820'], far: ['60,110,255', '150,80,230', '230,80,170', '240,190,90'], near: ['110,170,255', '190,120,255', '255,150,210'] },
     { base: ['#030a0d', '#06141a'], far: ['40,220,200', '60,230,140', '255,130,60', '210,80,200'], near: ['90,255,230', '120,255,170', '255,170,100'] },
     { base: ['#0e0208', '#1a0412'], far: ['255,60,110', '255,150,60', '200,60,255', '255,210,120'], near: ['255,110,160', '255,190,110', '230,120,255'] },
+    { base: ['#14041a', '#23081f'], far: ['255,70,120', '255,200,70', '170,60,220', '140,255,90'], near: ['255,120,170', '255,215,100', '190,110,255'] },
   ];
-  const ROUTE_RGB = ['110,200,255', '110,255,200', '255,130,180'];
-  const SEC_START = [0, 9, 20], SEC_END = () => [9, 20, SD.CONFIG.levels.length];
-  const secOf = (i) => (i >= 20 ? 2 : i >= 9 ? 1 : 0);
+  const ROUTE_RGB = ['110,200,255', '110,255,200', '255,130,180', '255,200,90'];
+  const SEC_START = [0, 9, 20, 29], SEC_END = () => [9, 20, 29, SD.CONFIG.levels.length];
+  const secOf = (i) => (i >= 29 ? 3 : i >= 20 ? 2 : i >= 9 ? 1 : 0);
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -68,6 +70,108 @@
 
   /* ---------- procedural art caches ---------- */
   const texCache = {}, shadeCache = {}, nebCache = {};
+
+  /* ---------- v0.6.0 Sector IV: circus tents instead of planets ----------
+     Each level gets its own big-top color scheme and trim style. */
+  const TENT = {
+    29: { a: '#cf2238', b: '#f4ead6', trim: '255,205,90', flag: '#f2c14b', roof: 1.18, scallop: 1, stripe: '255,225,150', style: 'classic' },  // Ticket Booth: red / cream, gold trim
+    30: { a: '#1f55c8', b: '#ffd23a', trim: '255,225,110', flag: '#ff4f6e', roof: 1.32, scallop: 1, stripe: '255,235,160', style: 'rings' },    // Ring Toss: blue / yellow
+    31: { a: '#7a32b8', b: '#62d84a', trim: '190,255,150', flag: '#d9a6ff', roof: 1.1,  scallop: 0, stripe: '210,255,180', style: 'stripes' },   // Carousel: purple / green, zigzag trim
+  };
+  const tentCache = {};
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
+  function tentSprite(i, r) {
+    const key = i + ':' + r;
+    if (tentCache[key]) return tentCache[key];
+    const t = TENT[i] || TENT[29];
+    const Wd = Math.ceil(r * 3.4), Hd = Math.ceil(r * 3.6), cx = Wd / 2, cy = Hd * 0.62;
+    const c = SD.mkCanvas(Wd, Hd), b = c.getContext('2d');
+    b.translate(cx, cy);
+    const baseY = r * 0.98, wallTop = r * 0.12, peakY = -r * t.roof, hw = r * 1.06, wallW = r * 0.96;
+    const N = 12;   // radial stripes across the canopy
+    // guy ropes
+    b.strokeStyle = 'rgba(235,225,205,0.55)'; b.lineWidth = Math.max(1, r * 0.035);
+    for (const sx of [-1, 1]) {
+      b.beginPath(); b.moveTo(sx * hw * 0.98, wallTop - r * 0.02); b.lineTo(sx * r * 1.5, baseY - r * 0.02); b.stroke();
+      b.fillStyle = '#c9b58a'; b.fillRect(sx * r * 1.5 - 1.5, baseY - r * 0.12, 3, r * 0.16);
+    }
+    // ground shadow
+    b.fillStyle = 'rgba(0,0,10,0.45)'; b.beginPath(); b.ellipse(0, baseY + r * 0.06, r * 1.28, r * 0.17, 0, 0, 6.2832); b.fill();
+    // walls (striped canvas skirt)
+    const wallPath = () => { b.beginPath(); b.moveTo(-wallW, wallTop); b.lineTo(wallW, wallTop); b.lineTo(wallW * 1.05, baseY); b.lineTo(-wallW * 1.05, baseY); b.closePath(); };
+    wallPath(); b.fillStyle = t.b; b.fill();
+    b.save(); wallPath(); b.clip();
+    for (let k = 0; k < 10; k++) if (k % 2 === 0) { b.fillStyle = t.a; const x0 = -wallW * 1.05 + k * wallW * 2.1 / 10; b.fillRect(x0, wallTop, wallW * 2.1 / 10, baseY - wallTop); }
+    // cylinder shading: light from the upper left, dark at the sides
+    const wg = b.createLinearGradient(-wallW * 1.05, 0, wallW * 1.05, 0);
+    wg.addColorStop(0, 'rgba(0,0,20,0.55)'); wg.addColorStop(0.32, 'rgba(255,255,255,0.12)'); wg.addColorStop(0.55, 'rgba(0,0,0,0)'); wg.addColorStop(1, 'rgba(0,0,20,0.6)');
+    b.fillStyle = wg; b.fillRect(-wallW * 1.1, wallTop, wallW * 2.2, baseY - wallTop);
+    b.fillStyle = 'rgba(0,0,20,0.35)'; b.fillRect(-wallW * 1.1, wallTop, wallW * 2.2, r * 0.1);
+    b.restore();
+    // entrance (dark opening with tied-back flaps)
+    b.fillStyle = '#12070f'; b.beginPath(); b.moveTo(-r * 0.27, baseY); b.lineTo(-r * 0.27, baseY - r * 0.42); b.quadraticCurveTo(0, baseY - r * 0.78, r * 0.27, baseY - r * 0.42); b.lineTo(r * 0.27, baseY); b.closePath(); b.fill();
+    b.fillStyle = shade(t.a, 0.8);
+    for (const sx of [-1, 1]) { b.beginPath(); b.moveTo(sx * r * 0.3, baseY - r * 0.5); b.quadraticCurveTo(sx * r * 0.12, baseY - r * 0.72, sx * r * 0.08, baseY - r * 0.5); b.lineTo(sx * r * 0.34, baseY); b.closePath(); b.fill(); }
+    b.strokeStyle = 'rgba(' + t.trim + ',0.9)'; b.lineWidth = Math.max(1, r * 0.04);
+    b.beginPath(); b.moveTo(-r * 0.29, baseY); b.lineTo(-r * 0.29, baseY - r * 0.42); b.quadraticCurveTo(0, baseY - r * 0.8, r * 0.29, baseY - r * 0.42); b.lineTo(r * 0.29, baseY); b.stroke();
+    // scalloped / zigzag valance along the eave
+    const val = (y, h) => {
+      b.beginPath(); b.moveTo(-hw, y);
+      const M = 8;
+      for (let k = 0; k < M; k++) {
+        const x0 = -hw + k * 2 * hw / M, x1 = x0 + 2 * hw / M, xm = (x0 + x1) / 2;
+        if (t.scallop) b.quadraticCurveTo(xm, y + h * 2, x1, y); else { b.lineTo(xm, y + h); b.lineTo(x1, y); }
+      }
+      b.lineTo(hw, y - r * 0.08); b.lineTo(-hw, y - r * 0.08); b.closePath();
+    };
+    val(wallTop + r * 0.02, r * 0.12);
+    b.fillStyle = shade(t.a, 0.92); b.fill();
+    b.strokeStyle = 'rgba(' + t.trim + ',0.95)'; b.lineWidth = Math.max(1, r * 0.045); b.stroke();
+    // canopy: cone with a slight curve, radial stripes from the peak
+    const canopy = () => {
+      b.beginPath(); b.moveTo(-hw, wallTop + r * 0.04);
+      b.quadraticCurveTo(-hw * 0.62, peakY + (wallTop - peakY) * 0.62, 0, peakY);
+      b.quadraticCurveTo(hw * 0.62, peakY + (wallTop - peakY) * 0.62, hw, wallTop + r * 0.04);
+      b.quadraticCurveTo(0, wallTop + r * 0.2, -hw, wallTop + r * 0.04); b.closePath();
+    };
+    canopy(); b.fillStyle = t.b; b.fill();
+    b.save(); canopy(); b.clip();
+    for (let k = 0; k < N; k++) {
+      if (k % 2) continue;
+      const u0 = -1 + 2 * k / N, u1 = -1 + 2 * (k + 1) / N;
+      b.fillStyle = t.a; b.beginPath(); b.moveTo(0, peakY - r * 0.05);
+      b.lineTo(u0 * hw * 1.25, wallTop + r * 0.35); b.lineTo(u1 * hw * 1.25, wallTop + r * 0.35); b.closePath(); b.fill();
+    }
+    const cg = b.createLinearGradient(-hw, 0, hw, 0);
+    cg.addColorStop(0, 'rgba(0,0,20,0.45)'); cg.addColorStop(0.3, 'rgba(255,255,255,0.14)'); cg.addColorStop(0.55, 'rgba(0,0,0,0)'); cg.addColorStop(1, 'rgba(0,0,20,0.52)');
+    b.fillStyle = cg; b.fillRect(-hw * 1.2, peakY - r, hw * 2.4, wallTop - peakY + r * 1.2);
+    const vg = b.createLinearGradient(0, peakY, 0, wallTop);
+    vg.addColorStop(0, 'rgba(255,255,255,0.2)'); vg.addColorStop(1, 'rgba(0,0,20,0.18)');
+    b.fillStyle = vg; b.fillRect(-hw * 1.2, peakY - r, hw * 2.4, wallTop - peakY + r);
+    b.restore();
+    canopy(); b.strokeStyle = 'rgba(20,8,20,0.75)'; b.lineWidth = Math.max(1, r * 0.04); b.stroke();
+    // trim: rings or stripes decoration
+    if (t.style === 'rings') {
+      b.strokeStyle = 'rgba(255,240,170,0.9)'; b.lineWidth = Math.max(1.2, r * 0.05);
+      b.beginPath(); b.ellipse(hw * 0.74, wallTop - r * 0.02, r * 0.17, r * 0.17, 0, 0, 6.2832); b.stroke();
+      b.beginPath(); b.ellipse(hw * 0.86, wallTop + r * 0.04, r * 0.11, r * 0.11, 0, 0, 6.2832); b.stroke();
+    }
+    // pole, finial ball and waving pennant
+    const poleTop = peakY - r * 0.62;
+    b.strokeStyle = '#e8d49a'; b.lineWidth = Math.max(1.2, r * 0.05);
+    b.beginPath(); b.moveTo(0, peakY + r * 0.02); b.lineTo(0, poleTop); b.stroke();
+    b.fillStyle = '#f6d36a'; b.beginPath(); b.arc(0, poleTop - r * 0.05, r * 0.075, 0, 6.2832); b.fill();
+    const fl = r * 0.62, fh = r * 0.2;
+    b.fillStyle = t.flag; b.beginPath(); b.moveTo(r * 0.03, poleTop + r * 0.02); b.quadraticCurveTo(fl * 0.5, poleTop - fh * 0.25, fl, poleTop + fh * 0.45); b.lineTo(fl * 0.6, poleTop + fh * 0.8); b.quadraticCurveTo(fl * 0.3, poleTop + fh * 1.3, r * 0.03, poleTop + fh * 1.1); b.closePath(); b.fill();
+    b.strokeStyle = 'rgba(20,8,20,0.6)'; b.lineWidth = 1; b.stroke();
+    // little bulbs along the eave
+    for (let k = 0; k <= 6; k++) {
+      const x = -hw + k * 2 * hw / 6;
+      b.fillStyle = k % 2 ? 'rgba(' + t.stripe + ',0.95)' : 'rgba(255,255,255,0.9)';
+      b.beginPath(); b.arc(x, wallTop - r * 0.03 + Math.abs(x) / hw * r * 0.0, Math.max(1.2, r * 0.05), 0, 6.2832); b.fill();
+    }
+    return (tentCache[key] = { c, cx, cy, Wd, Hd });
+  }
 
   function planetTex(i, rgb, r) {
     const key = i + ':' + r;
@@ -223,18 +327,24 @@
       this.ch1Btn.x = W / 2 - 236; this.ch1Btn.w = 200; this.ch1Btn.label = 'I  ·  LAST STATION';
       this.ch2Btn.x = W / 2 - 20; this.ch2Btn.w = 200; this.ch2Btn.label = 'II  ·  RIFT WAKE';
       this.ch3Btn = { x: W / 2 + 206, y: this.ch2Btn.y, w: 220, h: this.ch2Btn.h, label: "III  ·  THE STARFORGE", rgb: '255,130,180', size: this.ch2Btn.size, fill: this.ch2Btn.fill, drop: true };
-      this.nebW = [1, 0, 0];
+      this.ch4Btn = { x: W / 2 + 290, y: this.ch2Btn.y, w: 214, h: this.ch2Btn.h, label: "IV  ·  MIDNIGHT FAIR", rgb: '255,200,90', size: this.ch2Btn.size, fill: this.ch2Btn.fill, drop: true };
+      // four chapter buttons in one row
+      this.ch1Btn.x = 148; this.ch1Btn.w = 176; this.ch2Btn.x = 345; this.ch2Btn.w = 170;
+      this.ch3Btn.x = 565; this.ch3Btn.w = 220; this.ch4Btn.x = 802;
+      this.nebW = [1, 0, 0, 0];
       if (shot) {
+        if (this.shotKind === 'carnival') { this.setSector(3); }
         if (this.shotKind === 'levelcard') { this.setSector(1); this.focus = 14; }
         else if (this.shotKind === 'levelcard1') { this.setSector(0); this.focus = 8; }
         else if (this.shotKind === 'levelzoom') { this.setSector(1); this.zoom = { i: 11, t: 0.27, dur: 0.42, frozen: true }; }
         else if (this.shotKind === 'riftwake') this.setSector(1);
         else if (this.shotKind === 'heart') this.setSector(2);
       } else if (opt.sector != null) this.setSector(opt.sector);
+      else if (this.nextIdx() >= 29 && this.chapter4Unlocked()) this.setSector(3);
       else if (this.nextIdx() >= 20 && this.chapter3Unlocked()) this.setSector(2);
       else if (this.nextIdx() >= 9 && this.chapter2Unlocked()) this.setSector(1);
       this.nebMix = this.sector;
-      this.nebW = [0, 1, 2].map(k => (k === this.sector ? 1 : 0));
+      this.nebW = [0, 1, 2, 3].map(k => (k === this.sector ? 1 : 0));
     }
 
     shotProgress2(kind) {
@@ -250,6 +360,7 @@
 
     cleared(i) { return SD.starSlots(this.progress, i).some(Boolean); }
     chapter3Unlocked() { return (this.progress.unlocked | 0) >= 21; }
+    chapter4Unlocked() { return (this.progress.unlocked | 0) >= 30; }
     nextIdx() {
       const top = Math.min(SD.CONFIG.levels.length, this.progress.unlocked | 0);
       for (let i = 0; i < top; i++) if (!this.cleared(i)) return i;
@@ -261,11 +372,12 @@
         [[110, 250], [215, 350], [330, 240], [445, 345], [560, 235], [675, 345], [790, 245], [885, 345], [940, 268]],
         [[70, 245], [158, 345], [246, 240], [334, 345], [422, 235], [510, 345], [598, 240], [686, 345], [774, 245], [862, 345], [945, 268]],
         [[95, 345], [200, 262], [305, 360], [415, 265], [525, 365], [635, 268], [745, 362], [850, 272], [942, 330]],
+        [[210, 345], [512, 296], [814, 345]],
       ];
       const sec = this.sector | 0;
       const start = SEC_START[sec] || 0, end = SEC_END()[sec] || 9;
       const orbit = orbits[sec] || orbits[0];
-      const base = sec === 1 ? 21 : sec === 2 ? 25 : 26;
+      const base = sec === 1 ? 21 : sec === 2 ? 25 : sec === 3 ? 34 : 26;
       this.cards = SD.CONFIG.levels.slice(start, end).map((lv, k) => {
         const i = start + k, pos = orbit[k] || [80 + (k % 6) * 140, 240 + (k % 2) * 140];
         const scale = FINALE[i] ? 1.4 : SIGNATURE[i] ? 1.18 : 1;
@@ -280,7 +392,7 @@
       }
     }
 
-    setSector(s) { this.sector = Math.max(0, Math.min(2, s | 0)); this.buildCards(); this.focus = null; }
+    setSector(s) { this.sector = Math.max(0, Math.min(3, s | 0)); this.buildCards(); this.focus = null; }
 
     cardOf(i) { return this.cards.find(c => c.i === i) || null; }
 
@@ -317,7 +429,7 @@
       const tgt = (m.over && !SD.Input.touchMode) ? (m.x - W / 2) : Math.sin(this.T * 0.25) * 70;
       this.par += (tgt - this.par) * Math.min(1, dt * 3);
       this.nebMix += ((this.sector ? 1 : 0) - this.nebMix) * Math.min(1, dt * 4);
-      for (let k = 0; k < 3; k++) this.nebW[k] += ((k === this.sector ? 1 : 0) - this.nebW[k]) * Math.min(1, dt * 4);
+      for (let k = 0; k < 4; k++) this.nebW[k] += ((k === this.sector ? 1 : 0) - this.nebW[k]) * Math.min(1, dt * 4);
       this.mute.label = SD.Audio.muted ? 'SOUND OFF' : 'SOUND ON';
       if (SD.Input.hit('KeyM')) { SD.Audio.toggleMute(); SD.Audio.click(); }
       if (SD.Input.hit('Escape')) { SD.Audio.click(); if (this.focus != null) this.focus = null; else SD.start('title'); return; }
@@ -351,6 +463,8 @@
           if (this.shot || this.chapter2Unlocked()) { SD.Audio.click(); this.setSector(1); } else SD.Audio.deny();
         } else if (SD.inBtn(this.ch3Btn, p)) {
           if (this.shot || this.chapter3Unlocked()) { SD.Audio.click(); this.setSector(2); } else SD.Audio.deny();
+        } else if (SD.inBtn(this.ch4Btn, p)) {
+          if (this.shot || this.chapter4Unlocked()) { SD.Audio.click(); this.setSector(3); } else SD.Audio.deny();
         } else if (diffBtn) {
           if (this.shot) { this.difficulty = diffBtn.id; SD.Audio.click(); }
           else { this.progress = SD.Progress.setDifficulty(diffBtn.id); this.difficulty = this.progress.difficulty; SD.Audio.click(); }
@@ -391,13 +505,13 @@
 
     /* ---------- drawing ---------- */
     drawBackground(g) {
-      const px = this.par, wts = this.nebW || [1, 0, 0];
+      const px = this.par, wts = this.nebW || [1, 0, 0, 0];
       const put = (img, f, a) => { if (a <= 0.01) return; g.globalAlpha = a; g.drawImage(img, -40 - px * f, -22 - px * f * 0.4, W + 80, H + 44); };
       g.save();
       g.fillStyle = '#04030a'; g.fillRect(0, 0, W, H);
-      for (let k = 0; k < 3; k++) put(nebulaLayer('far', k), 0.05, Math.min(1, wts[k]));
+      for (let k = 0; k < 4; k++) put(nebulaLayer('far', k), 0.05, Math.min(1, wts[k]));
       g.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 3; k++) put(nebulaLayer('near', k), k === 2 ? 0.2 : 0.14, wts[k] * 0.9);
+      for (let k = 0; k < 4; k++) put(nebulaLayer('near', k), k >= 2 ? 0.2 : 0.14, wts[k] * 0.9);
       g.restore();
       g.save(); g.globalCompositeOperation = 'lighter';
       for (const s of this.skyStars) {
@@ -496,6 +610,51 @@
       label(g, String(i + 1), c.x, c.y + 0.5, finale ? 15 : 13, locked ? '170,180,195' : '245,248,255', 'center', 1);
       // boss badge
       if (finale || sig) this.drawBossBadge(g, c.x + r * 0.78, c.y - r * 0.78, finale, locked);
+    }
+
+    drawTentFx(g, c, locked, hover, isNext) {
+      const i = c.i, r = c.r, t = TENT[i] || TENT[29], rgb = PLANET_RGB[c.lv.variant] || '140,160,180';
+      g.save();
+      g.translate(c.x, c.y);
+      const pulse = isNext ? 1 + 0.035 * Math.sin(this.T * 4) : 1;
+      const sc = (hover ? 1.07 : 1) * pulse; g.scale(sc, sc);
+      if (locked) g.globalAlpha = 0.62;
+      if (isNext) SD.glow(g, 0, 0, r * 2.5, r * 2.5, '255,215,120', 0.34 + 0.16 * Math.sin(this.T * 4));
+      else if (!locked) SD.glow(g, 0, 0, r * 1.9, r * 1.9, rgb, 0.16);
+      const sp = tentSprite(i, r);
+      g.drawImage(sp.c, -sp.cx, -sp.cy);
+      // flickering string lights on the eave (dark and still when locked)
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let k = 0; k <= 6; k++) {
+        const x = -r * 1.06 + k * 2 * r * 1.06 / 6, y = r * 0.09;
+        const a = locked ? 0.12 : 0.45 + 0.45 * Math.sin(this.T * 3.2 + k * 1.9 + i);
+        g.fillStyle = 'rgba(' + t.trim + ',' + (0.5 * a) + ')'; g.beginPath(); g.arc(x, y, r * 0.13, 0, 6.2832); g.fill();
+      }
+      g.restore();
+      if (locked) {
+        g.fillStyle = 'rgba(4,6,16,0.42)';
+        g.beginPath(); g.moveTo(-r * 1.12, r * 0.2); g.lineTo(-r * 1.1, -r * (t.roof + 0.05)); g.lineTo(r * 1.1, -r * (t.roof + 0.05)); g.lineTo(r * 1.12, r * 0.2);
+        g.lineTo(r * 1.1, r * 1.05); g.lineTo(-r * 1.1, r * 1.05); g.closePath(); g.fill();
+      }
+      g.restore();
+      // number badge
+      g.save();
+      g.fillStyle = 'rgba(3,5,14,0.66)'; g.beginPath(); g.arc(c.x, c.y - r * 0.32, 10.5, 0, 6.2832); g.fill();
+      g.restore();
+      label(g, String(i + 1), c.x, c.y - r * 0.32 + 0.5, 13, locked ? '170,180,195' : '245,248,255', 'center', 1);
+    }
+
+    drawTentNextMarker(g, c) {
+      // same beacon + arrow + NEXT tag as the planets, but the tag sits beside the arrow so it clears the chapter title
+      const r = c.r, bob = Math.sin(this.T * 3.4) * 3, t = (this.T * 0.9) % 1;
+      g.save();
+      g.strokeStyle = 'rgba(255,220,130,' + (0.6 * (1 - t)) + ')'; g.lineWidth = 2;
+      g.beginPath(); g.arc(c.x, c.y, r * 1.95 + 4 + t * 20, 0, 6.2832); g.stroke();
+      const ay = c.y - r * 1.95 - 16 + bob;
+      g.fillStyle = 'rgb(255,220,120)'; g.shadowColor = 'rgba(255,200,80,0.9)'; g.shadowBlur = 8;
+      g.beginPath(); g.moveTo(c.x - 8, ay - 7); g.lineTo(c.x + 8, ay - 7); g.lineTo(c.x, ay + 4); g.closePath(); g.fill();
+      g.restore();
+      label(g, 'NEXT', c.x - 16, ay - 2, SD.Input.touchMode ? 13 : 12, '255,225,140', 'right', 1);
     }
 
     drawBossBadge(g, x, y, finale, locked) {
@@ -634,11 +793,12 @@
         const locked = c.i >= this.progress.unlocked;
         const isNext = c.i === next && !locked;
         const hover = !locked && this.focus === c.i;
-        this.drawPlanetFx(g, c, locked, hover, isNext);
+        if ((this.sector | 0) === 3 && TENT[c.i]) this.drawTentFx(g, c, locked, hover, isNext); else this.drawPlanetFx(g, c, locked, hover, isNext);
         label(g, c.lv.short || c.lv.name, c.x, c.y + c.r + 14, touch ? 13 : 12, locked ? '150,160,180' : '225,232,245', 'center', locked ? 0.8 : 1);
         if (locked) SD.drawLockIcon(g, c.x + c.r * 0.7, c.y + c.r * 0.7, 11, '205,212,225', 0.95);
         else drawStars(g, c.x, c.y + c.r + 34, SD.starSlots(this.progress, c.i), touch ? 10.5 : 9.5, touch ? 23 : 22);
-        if (isNext) this.drawNextMarker(g, c);
+        if (isNext && (this.sector | 0) === 3 && TENT[c.i]) this.drawTentNextMarker(g, c);
+        else if (isNext) this.drawNextMarker(g, c);
         if (this.focus === c.i) {
           g.save(); g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 1.5; g.setLineDash([3, 5]); g.lineDashOffset = -this.T * 14;
           g.beginPath(); g.arc(c.x, c.y, c.r * 1.12 + 10, 0, 6.2832); g.stroke(); g.restore();
@@ -674,20 +834,23 @@
       this.diffBtns.forEach(b => SD.drawButton(g, b, b.id === this.difficulty || (mouse.over && SD.inBtn(b, mouse)), this.T));
       const ch2on = this.chapter2Unlocked() || !!this.shot;
       const ch3on = this.chapter3Unlocked() || !!this.shot;
+      const ch4on = this.chapter4Unlocked() || !!this.shot;
       SD.drawButton(g, this.ch1Btn, this.sector === 0 || (mouse.over && SD.inBtn(this.ch1Btn, mouse)), this.T);
       SD.drawButton(g, this.ch2Btn, this.sector === 1 || (mouse.over && SD.inBtn(this.ch2Btn, mouse)), this.T);
       SD.drawButton(g, this.ch3Btn, this.sector === 2 || (mouse.over && SD.inBtn(this.ch3Btn, mouse)), this.T);
       if (!ch2on) SD.drawLockIcon(g, this.ch2Btn.x + this.ch2Btn.w / 2 - 14, this.ch2Btn.y, 9, '180,190,200', 0.85);
       if (!ch3on) SD.drawLockIcon(g, this.ch3Btn.x + this.ch3Btn.w / 2 - 14, this.ch3Btn.y, 9, '180,190,200', 0.85);
+      SD.drawButton(g, this.ch4Btn, this.sector === 3 || (mouse.over && SD.inBtn(this.ch4Btn, mouse)), this.T);
+      if (!ch4on) SD.drawLockIcon(g, this.ch4Btn.x + this.ch4Btn.w / 2 - 14, this.ch4Btn.y, 9, '180,190,200', 0.85);
       // pulsing dot on the chapter that holds the next level
       const n = this.nextIdx(), ns = secOf(n);
-      if (n >= 0 && ns !== this.sector && (ns === 0 || (ns === 1 && ch2on) || (ns === 2 && ch3on))) {
-        const b = ns === 2 ? this.ch3Btn : ns === 1 ? this.ch2Btn : this.ch1Btn;
+      if (n >= 0 && ns !== this.sector && (ns === 0 || (ns === 1 && ch2on) || (ns === 2 && ch3on) || (ns === 3 && ch4on))) {
+        const b = ns === 3 ? this.ch4Btn : ns === 2 ? this.ch3Btn : ns === 1 ? this.ch2Btn : this.ch1Btn;
         g.save(); g.fillStyle = `rgba(255,220,120,${0.65 + 0.35 * Math.sin(this.T * 5)})`;
         g.beginPath(); g.arc(b.x + b.w / 2 - 8, b.y - b.h / 2 + 3, 5, 0, 6.2832); g.fill(); g.restore();
       }
-      const secLabel = ['CHAPTER I  ·  LEVELS 1–9', 'CHAPTER II  ·  LEVELS 10–20', "CHAPTER III  ·  THE STARFORGE  ·  LEVELS 21–29"][this.sector | 0];
-      SD.neonText(g, secLabel, W / 2, 172, 12, ['190,205,230', '90,240,215', '255,150,190'][this.sector | 0], { blur: 4, alpha: 0.9 });
+      const secLabel = ['CHAPTER I  ·  LEVELS 1–9', 'CHAPTER II  ·  LEVELS 10–20', "CHAPTER III  ·  THE STARFORGE  ·  LEVELS 21–29", "CHAPTER IV  ·  JOE'S MIDNIGHT CARNIVAL  ·  LEVELS 30–32"][this.sector | 0];
+      SD.neonText(g, secLabel, W / 2, 172, 12, ['190,205,230', '90,240,215', '255,150,190', '255,205,110'][this.sector | 0], { blur: 4, alpha: 0.9 });
       this.drawCard(g, mouse);
       this.drawSiegeCard(g, mouse);
       SD.drawScanlines(g);

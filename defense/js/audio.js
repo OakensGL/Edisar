@@ -23,6 +23,10 @@ SD.Audio = (() => {
     win:    { src: 'assets/victory-tune.ogg',            loop: false, vol: 0.50 },
     lose:   { src: 'assets/defeated.ogg',                loop: false, vol: 0.50 },
     musicbox: { src: 'assets/music-box-spooky-waltz.ogg', loop: true,  vol: 0.46 }, // v0.5.9 hook: Aureolus_Omicron, CC0
+    // v0.6.0 Chapter IV: the same CC0 music box, warped. Slower playback with pitch following the speed = out-of-tune lullaby.
+    carnivalBuild: { src: 'assets/music-box-spooky-waltz.ogg', loop: true, vol: 0.30, rate: 0.94 },
+    carnival:      { src: 'assets/music-box-spooky-waltz.ogg', loop: true, vol: 0.40, rate: 0.86 },
+    carnivalSlow:  { src: 'assets/music-box-spooky-waltz.ogg', loop: true, vol: 0.44, rate: 0.74 },
   };
   const players = {};
   function ensure(id) {
@@ -33,6 +37,7 @@ SD.Audio = (() => {
     a.src = spec.src;
     a.loop = !!spec.loop;
     a.volume = 0;
+    if (spec.rate) { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = spec.rate; a.defaultPlaybackRate = spec.rate; }
     players[id] = a;
     return a;
   }
@@ -131,6 +136,7 @@ SD.Audio = (() => {
     if (SD.game && SD.game.avrillFight) { playMusic('avrillFight', { dur: 0.8 }); return; }
     // LAST STAND stays on the rotating siege playlist, including flagship waves.
     if (SD.game && SD.game.endless) { playMusic(siegeTrackId(), { dur: 0.8 }); return; }
+    if (SD.musicChapter === 4) { playMusic(index % 2 === 0 ? 'carnival' : 'carnivalSlow', { dur: 1.0 }); return; }
     if (index >= 9) playMusic('boss', { dur: 1.0 });
     else playMusic(index % 2 === 0 ? 'fear' : 'battle', { dur: 1.0 });
   }
@@ -138,6 +144,7 @@ SD.Audio = (() => {
     if (SD.game && SD.game.cutscene) return;
     if (SD.game && SD.game.avrillFight) { playMusic('avrillFight', { dur: 0.8 }); return; }
     if (SD.game && SD.game.endless) { playMusic(siegeTrackId(), { dur: 0.8 }); return; }
+    if (SD.musicChapter === 4) { playMusic('carnivalBuild', { dur: 1.0 }); return; }
     playMusic('build', { dur: 1.0 });
   }
   function playScore() { playMusic('score'); }
@@ -198,6 +205,14 @@ SD.Audio = (() => {
     place() { if (!ok()) return; tone('triangle', 520, 880, 0.12, 0.10); },
     upgrade() { if (!ok()) return; [660, 880, 1175].forEach((f, i) => setTimeout(() => ok() && tone('triangle', f, f * 1.05, 0.1, 0.1), i * 60)); },
     sell() { if (!ok()) return; tone('triangle', 700, 280, 0.16, 0.09); },
+    // v0.6.0 carnival cues (synth only, no new files)
+    ringWarn() { if (!ok()) return; tone('sine', 1320, 1180, 0.22, 0.05); tone('sine', 990, 880, 0.30, 0.04); },
+    ringLand() { if (!ok()) return; tone('sine', 220, 70, 0.30, 0.16); tone('triangle', 1760, 1500, 0.70, 0.07); tone('sine', 2637, 2400, 0.55, 0.04); noise(0.14, 3200, 400, 0.10); },
+    carouselWarn() { if (!ok()) return; [523, 622, 523, 466].forEach((f, i) => setTimeout(() => ok() && tone('square', f * 0.97, f * 0.9, 0.16, 0.035), i * 110)); },
+    carouselSpin() { if (!ok()) return; [392, 466, 523, 622, 523, 466, 392, 349].forEach((f, i) => setTimeout(() => ok() && (tone('square', f, f * 0.96, 0.14, 0.04), tone('triangle', f / 2, f / 2.1, 0.16, 0.05)), i * 95)); },
+    pop() { if (!ok()) return; noise(0.07, 4200, 900, 0.16); tone('sine', 900, 260, 0.08, 0.07); },
+    windup() { if (!ok()) return; [0, 1, 2, 3].forEach(i => setTimeout(() => ok() && tone('square', 1500 + i * 220, 1700 + i * 220, 0.03, 0.03), i * 38)); },
+    clownHonk() { if (!ok()) return; tone('sawtooth', 340, 300, 0.18, 0.06); tone('square', 170, 150, 0.2, 0.04); },
     deny() { if (!ok()) return; tone('square', 180, 90, 0.16, 0.1); },
     click() { if (!ok()) return; tone('sine', 1180, 1560, 0.04, 0.04); tone('triangle', 820, 980, 0.03, 0.025); },
     achieve() { if (!ok()) return; tone('sine', 880, 1320, 0.12, 0.07); tone('triangle', 1320, 1760, 0.16, 0.05); },

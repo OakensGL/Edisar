@@ -84,7 +84,8 @@
        Chapter III (21-29) is added only after that level is unlocked, so a
        fresh save never sees the finale early. */
     poolSize(p) {
-      const n = ((SD.CONFIG && SD.CONFIG.levels) || []).length || 20;
+      let n = ((SD.CONFIG && SD.CONFIG.levels) || []).length || 20;
+      if (SD.CONFIG && SD.CONFIG.coreLevels) n = Math.min(n, SD.CONFIG.coreLevels); // Chapter IV is not in the daily pool yet
       const unlocked = Math.max(1, (p && p.unlocked) | 0);
       return Math.max(1, Math.min(n, unlocked > 20 ? unlocked : Math.min(20, n)));
     },

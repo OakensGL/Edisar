@@ -1,6 +1,7 @@
 /* Achievements catalog, backfill, unlocks, icons, and toasts. */
 (() => {
-  const LEVELS = () => (SD.CONFIG && SD.CONFIG.levels) || [];
+  // Chapter IV levels do not count toward the old 29-level sweeps until the chapter is finished (SD.CONFIG.coreLevels).
+  const LEVELS = () => { const l = (SD.CONFIG && SD.CONFIG.levels) || []; const n = SD.CONFIG && SD.CONFIG.coreLevels; return n ? l.slice(0, n) : l; };
   const BOSS = [
     ['boss-orbital', 'ORBITAL WRECK', 'Defeat the boss of Orbital Station.'],
     ['boss-belt', 'BELT BREAKER', 'Defeat the boss of Asteroid Belt.'],
